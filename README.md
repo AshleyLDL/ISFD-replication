@@ -1,0 +1,82 @@
+# Replication package: ISMFD — an infeasible-start sequential method for feasible descent
+
+This repository contains the Julia implementation and all experiment scripts
+accompanying the paper
+
+> [AUTHORS], *[PAPER TITLE]*, [JOURNAL/ARXIV, YEAR].
+> <!-- TODO: fill in the final citation before submission -->
+
+The solver implements the IS-MFD algorithm with the trust-region-ratio warm
+start of the regularization weight M, three feasibility-reduction mechanisms
+(proximal gradient, damped Gauss–Newton, prox-linear) sharing one reduction
+line search, and the optional curvature-enhanced variant (Approach B).
+Stationarity is certified by normalized Fritz–John and KKT residuals whose
+stationarity term is the fixed-point residual of a unit proximal-gradient
+step (see the paper's setup section).
+
+## Layout
+
+```
+src/        Julia package (module ISMFD)
+scripts/    experiment drivers, one subdirectory per paper experiment
+data/       CUTEst problem list and QCQP instance files (see data/README.md)
+results/    raw outputs behind every table and figure of the paper
+docs/       paper-to-code mapping (docs/paper_mapping.md)
+```
+
+## Requirements
+
+* Julia ≥ 1.9 (experiments were run with Julia 1.12.5); `julia --project=. -e
+  'using Pkg; Pkg.instantiate()'` installs all Julia dependencies at the
+  pinned versions in `Manifest.toml`.
+* The CUTEst experiments additionally require a working CUTEst installation
+  (the `CUTEst.jl` artifact handles this automatically on Linux) and the
+  decoded SIF problems for the 344 instances in `data/tasks_cutest_344.txt`.
+* The Ipopt comparison rows (drinking-water experiment) use `NLPModelsIpopt`.
+
+## Replicating the paper's tables and figures
+
+| Paper item | Command |
+|---|---|
+| Table: degenerate drinking-water problem | `julia --project=. scripts/waternet/run_all.jl`; certificate cells: `scripts/waternet/certify.jl` (→ `results/waternet/certify.log`); λ₀ sweep: `scripts/waternet/lambda0_sweep.jl` |
+| Table: Fritz–John example of Birge–Qi–Wei | `julia --project=. scripts/bqw/run_all.jl` |
+| Table: CUTEst benchmark (6 variants × 344 problems) | submit `scripts/cutest/run_cutest.sbatch` for each `(REST, ARM)` in `{PG,GN,PL}×{fo,sob}` (see the header of that file); aggregate the per-problem CSVs under `results/cutest/raw_*` |
+| Figure: iterations scatter (scalar vs curvature-enhanced) | `python3 scripts/figures/make_scatter.py` (reads `results/cutest/fo_so_iterations_*.csv`) |
+| Tables: convex / nonconvex QCQP vs LCPG | `julia --project=. scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{cvx,ncvx} × {500,1000,2000,3000,4000} × {1..5}` |
+
+To reproduce everything that fits on a workstation in one command (BQW,
+drinking-water, one QCQP cell, one CUTEst anchor problem):
+
+```
+bash scripts/reproduce_small.sh
+```
+
+Single-problem sanity anchor (fast; reproduces one campaign row bit-for-bit):
+
+```
+ARM=fo julia --project=. scripts/cutest/run_cutest.jl READING6 PG /tmp/r6.csv
+# expected: success=true iters=498 kkt=9.963044e-05
+```
+
+After the SLURM campaign, `python3 scripts/cutest/aggregate.py` prints the
+per-variant success counts of the benchmark table.
+
+`results/` already contains the raw outputs used in the paper, so every table
+can be re-derived without re-running the (multi-day) CUTEst campaign.
+
+## Configuration used throughout the paper
+
+All experiments use the same algorithm configuration (hard-coded or set in the
+drivers): warm start `M_{k,0} = max(M_lower, M̂_k)` with the trust-region-ratio
+carry (η = 0.1/0.9, factors 2 and 1/2, no shrink on restoration iterations);
+acceptance tests (3a)–(3c) with the numerical slacks stated in the paper;
+success = KKT residual ≤ 1e-4 and feasibility ≤ 1e-5 (CUTEst) or the shared
+KKT residual ≤ 1e-4 (QCQP). Per-experiment settings: CUTEst and the
+drinking-water problem use `M_lower=0.1, β=1e-3, θ=500, κ=0.1`; QCQP uses
+`M_lower=1e-6, θ=1000, ψ₀ = α‖·‖₁, feas_slack=1e-7`; BQW uses `M_lower=1e-6,
+θ=1000`. Each driver hard-codes its configuration, so the tables reproduce
+without further tuning.
+
+## License
+
+MIT — see `LICENSE`.

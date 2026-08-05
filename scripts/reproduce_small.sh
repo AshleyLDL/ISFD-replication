@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Reproduce every non-cluster experiment of the paper in one go:
+#   1. Birge-Qi-Wei Fritz-John examples   (~minutes)
+#   2. degenerate drinking-water network  (~minutes)
+#   3. one QCQP cell, convex n=500 seed 1 (~minutes; needs data/qcqp_instances/)
+#   4. one CUTEst anchor problem          (needs a CUTEst installation)
+# The full CUTEst campaign (6 x 344 cells) is cluster-scale; see
+# scripts/cutest/run_cutest.sbatch and README.md.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+julia --project=. scripts/bqw/run_all.jl
+julia --project=. scripts/bqw/origin_start.jl
+julia --project=. scripts/waternet/run_all.jl
+
+if [ -d data/qcqp_instances/instances_boob ]; then
+    julia --project=. scripts/qcqp/run_qcqp.jl cvx 500 1 results/qcqp/anchor_cvx500s1.csv
+else
+    echo "SKIP qcqp: data/qcqp_instances/ not populated (see data/README.md)"
+fi
+
+if julia --project=. -e 'using CUTEst' 2>/dev/null; then
+    ARM=fo julia --project=. scripts/cutest/run_cutest.jl READING6 PG results/cutest/anchor_READING6.csv
+    echo "expected: success=true iterations=498 kkt=9.963044e-05"
+else
+    echo "SKIP cutest anchor: CUTEst not available on this machine"
+fi

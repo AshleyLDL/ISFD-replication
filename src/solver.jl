@@ -1,0 +1,1532 @@
+using Printf
+using LinearAlgebra
+
+const LAMBDA0_KKT_TOL = 1e-12
+const STAT_FLOOR = 1e-300
+# Trust-region thresholds for the warm-start M carry (Section "Implementation
+# and experimental setup" of the paper). Hard-coded, not solver kwargs: the
+# rule is part of the algorithm, not a tuning surface.
+const TR_ETA_LOW = 0.1      # ρ below this -> model overshoot -> tighten M
+const TR_ETA_HIGH = 0.9     # ρ above this -> good model -> loosen M
+const TR_GROW = 2.0         # M̂_{k+1} = TR_GROW * M_k when tightening
+const TR_SHRINK = 0.5       # M̂_{k+1} = max(M_lower, TR_SHRINK * M_k) when loosening
+const PRINT_ITER_DETAILS = false
+const PRINT_ITER_EVERY = 1
+const SAVE_ITER_HISTORY = true
+
+function safe_log10_reduction(initial, final; floor=STAT_FLOOR)
+    if !isfinite(initial) || !isfinite(final)
+        return NaN
+    end
+    return log10(max(initial, floor) / max(final, floor))
+end
+
+function finite_min_or_inf(v)
+    finite_values = [x for x in v if isfinite(x)]
+    return isempty(finite_values) ? Inf : minimum(finite_values)
+end
+
+function finite_median_or_nan(v)
+    finite_values = sort([x for x in v if isfinite(x)])
+    n = length(finite_values)
+    if n == 0
+        return NaN
+    elseif isodd(n)
+        return finite_values[(n + 1) ÷ 2]
+    else
+        return 0.5 * (finite_values[n ÷ 2] + finite_values[n ÷ 2 + 1])
+    end
+end
+
+function count_increases(v)
+    length(v) < 2 && return 0
+    count = 0
+    for i in 1:(length(v) - 1)
+        if isfinite(v[i]) && isfinite(v[i + 1]) && v[i + 1] > v[i]
+            count += 1
+        end
+    end
+    return count
+end
+
+function safe_ratio(num, denom; floor=STAT_FLOOR)
+    if !isfinite(num) || !isfinite(denom)
+        return NaN
+    end
+    return num / max(denom, floor)
+end
+
+"""
+    ISMFDSolver
+
+Infeasible Sequential Method for Feasible Descent (IS-MFD).
+
+This version uses:
+- inequalities g(x) <= 0,
+- equalities   h(x) = 0,
+
+with Step 1 solving the subproblem using g and the tangential equality
+constraint J_h(x)^T d = 0, and Step 3 / acceptance using
+
+    c(x) = [g_+(x); h(x)].
+"""
+mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractRestorationSolver}
+    nlp::AbstractNLPModel{T, Vector{T}}
+    subproblem_solver::S
+    restoration_solver::R
+    M_lower::Float64
+    M_upper::Union{Float64, Nothing}
+    β::Float64
+    θ::Float64
+    κ::Float64
+    τ::Float64
+    γτ::Float64
+    ε::Float64
+    eps_feas::Float64
+    eps_stat::Float64
+    max_iter::Int
+    time_limit_seconds::Float64
+    verbose::Bool
+    M_prev::Float64
+    adaptive_M::Bool
+    termination::Symbol
+    print_iter_details::Bool
+    psi0::AbstractPsi0
+    slack_abs::Float64
+    slack_rel::Float64
+    feas_slack::Float64
+    rho_last::Float64   # trust-region ratio ρ_k of the latest accepted step (NaN if pred_k not positive)
+    feas_slack_quad::Float64
+    third_test::Symbol
+    c3_rel::Float64
+    c3_abs::Float64
+    second_order::Bool
+    so_prev_λ0::Float64
+    so_prev_λg::Vector{T}
+    so_prev_μh::Vector{T}
+    so_have_prev::Bool
+    eta_F::Float64
+    eig_floor::Float64
+    curvature_normalize::Symbol
+    require_SO_better::Bool
+    reselect_multipliers::Bool   # opt-in, REPORTING-ONLY: certify with the max-λ0̄ dual on the subproblem's dual optimal face
+
+    function ISMFDSolver(
+        nlp::AbstractNLPModel{T, Vector{T}};
+        subproblem_solver::S=ClarabelSolver(),
+        restoration_solver::R=GaussNewtonSolver(),
+        M_lower::Float64=1e-6,
+        M_upper::Union{Float64, Nothing}=nothing,
+        β::Float64=0.05,
+        θ::Float64=1000.0,
+        κ::Float64=1e-2,
+        τ::Float64=1.0,
+        γτ::Float64=2.0,
+        ε::Float64=1e-5,
+        eps_feas::Union{Float64, Nothing}=nothing,
+        eps_stat::Union{Float64, Nothing}=nothing,
+        ε_feas::Union{Float64, Nothing}=nothing,
+        ε_stat::Union{Float64, Nothing}=nothing,
+        max_iter::Int=1000,
+        time_limit_seconds::Float64=Inf,
+        verbose::Bool=false,
+        adaptive_M::Bool=true,
+        termination::Symbol=:fj,
+        print_iter_details::Bool=PRINT_ITER_DETAILS,
+        psi0::AbstractPsi0=NoPsi0(),
+        slack_abs::Float64=1e-6,                 # acceptance slack = slack_abs + slack_rel*(1+|F|)
+        slack_rel::Float64=0.0,                  # default (1e-6, 0) == previous fixed 1e-6 behavior
+        feas_slack::Float64=1e-7,                # (3b) tolerance: accept g_new <= g_plus + feas_slack. DEFAULT 1e-7 (the paper config, aligned across QCQP+CUTEst). Two-regime behavior (measured): the slack is REQUIRED on nonconvex curved constraints (indefinite Hessians make the O(||d||^2) linearization overshoot real, the exact check ratchets M to ~1e8 and stalls — nonconvex QCQP n>=2000 goes 0/5 without it) and on the freeze class (GMNCASE4, DUALC1/2); it costs a few active-set-sensitive CUTEst problems (~8/341 PG: HS90-92/102/103, CRESC100 dither across the boundary), most of which the second-order step recovers. feas_slack=0 restores the exact theoretical check.
+        feas_slack_quad::Float64=0.0,            # QUADRATIC (3b) tolerance: accept g_new <= g_plus + feas_slack + feas_slack_quad*||d||^2. The genuine curvature overshoot of a linearized step is (L/2)||d||^2, so c*||d||^2 absorbs it at EVERY step scale (no freeze) while vanishing quadratically as d->0 (exact check restored asymptotically => no active-set limit cycle, unlike a constant slack). 0 = off.
+        third_test::Symbol=:c3,                  # third acceptance test: :c3 = paper condition (3c) ||h(x+d)|| <= ||h(x)|| + (M/4τ)||d||^2 (DEFAULT, matches Algorithm 1); :merit = legacy merit-decrease surrogate (weaker; pre-2026-07 campaigns used this)
+        c3_rel::Float64=0.0,                     # PROBE: extra RELATIVE (3c) tolerance c3_rel*(1+||h(x)||), added on top of slack_abs. 0 = exact campaign behavior.
+        c3_abs::Float64=-1.0,                    # PROBE: if >=0, REPLACES slack_abs in the (3c) test only ((3a) keeps slack_abs). -1 = shared slack_abs (campaign behavior).
+        second_order::Bool=false,                # optional SQP-like curvature step. false = first-order method exactly.
+        eta_F::Float64=1.0,                      # Armijo fraction in the SO decrease test F(x+d)<=F(x)-0.5*eta_F*d'Qd (1.0 matches the first-order condition)
+        eig_floor::Float64=1e-8,                 # raise M until λ_min(M I + B) >= eig_floor so the second-order QP stays convex
+        curvature_normalize::Symbol=:fritzjohn,  # B_k multipliers: :fritzjohn (λ0,λg,μh as returned, λ0+Σλg=1) or :kkt (divide by λ0)
+        require_SO_better::Bool=false,           # also require F(x+d_SO) <= F(x+d_L) before accepting the SO step
+        reselect_multipliers::Bool=false         # opt-in, REPORTING-ONLY (ClarabelSolver): re-select the dual certificate as the max-λ0̄ point of the subproblem's dual optimal face (Stage 1: max λ0; Stage 2: min ‖μh‖). Changes ONLY kkt_residual and the reported lambda0_bar/lambdaI_bar/lambdaE_bar (and thereby the :kkt/:both certified stop); the trajectory, the FJ residual, acceptance and M updates are bit-for-bit those of the original duals. Falls back to the original duals if reselection fails.
+    ) where {T, S<:AbstractSubproblemSolver, R<:AbstractRestorationSolver}
+        @assert τ > 0.0
+        @assert γτ > 1.0
+        @assert time_limit_seconds > 0.0
+        if !(termination in (:fj, :kkt, :both))
+            throw(ArgumentError("termination must be :fj (normalized Fritz-John residual), :kkt (KKT residual), or :both (stop when BOTH are satisfied); got $(termination)."))
+        end
+        if !(third_test in (:c3, :merit))
+            throw(ArgumentError("third_test must be :c3 (condition (3c)) or :merit (legacy merit surrogate); got $(third_test)."))
+        end
+        if eps_feas !== nothing && ε_feas !== nothing && eps_feas != ε_feas
+            throw(ArgumentError("Specify only one feasibility tolerance: eps_feas or ε_feas."))
+        end
+        if eps_stat !== nothing && ε_stat !== nothing && eps_stat != ε_stat
+            throw(ArgumentError("Specify only one stationarity tolerance: eps_stat or ε_stat."))
+        end
+        feas_tol = eps_feas !== nothing ? eps_feas : (ε_feas !== nothing ? ε_feas : ε)
+        stat_tol = eps_stat !== nothing ? eps_stat : (ε_stat !== nothing ? ε_stat : ε)
+        @assert feas_tol > 0.0
+        @assert stat_tol > 0.0
+        new{T, S, R}(
+            nlp, subproblem_solver, restoration_solver,
+            M_lower, M_upper, β, θ, κ, τ, γτ, ε, feas_tol, stat_tol,
+            max_iter, time_limit_seconds, verbose,
+            2 * M_lower,
+            adaptive_M, termination, print_iter_details,
+            psi0, slack_abs, slack_rel, feas_slack, NaN,
+            feas_slack_quad, third_test, c3_rel, c3_abs, second_order, 0.0, Vector{T}(), Vector{T}(), false,
+            eta_F, eig_floor, curvature_normalize, require_SO_better,
+            reselect_multipliers
+        )
+    end
+end
+
+
+
+# SODIAG: per-outer-iteration second-order curvature diagnostics.
+# Each row = (iter, λ0_prev, λmin(B), λmax(B), ||B||_2, M_before, M_after_PD_lift).
+const SODIAG = Dict{Symbol,Any}(:on => false, :iter => 0, :rows => Any[])
+function reset_sodiag!(on::Bool=true)
+    SODIAG[:on] = on; SODIAG[:iter] = 0; empty!(SODIAG[:rows])
+    return nothing
+end
+
+# Composite objective  F(x) = f(x) + ψ₀(x)  used by the descent test (3a) and merit.
+F_value(solver::ISMFDSolver, x::AbstractVector; on_error::Symbol=:throw) =
+    obj(solver.nlp, x) + psi0_value(solver.psi0, x)
+
+
+# --- Variable-bound feasibility repair -----------------------------------------
+
+"""
+    repair_bounds(x, lvar, uvar)
+
+Return a copy of `x` repaired to satisfy variable bounds.
+"""
+function repair_bounds(x::AbstractVector, lvar::AbstractVector, uvar::AbstractVector)
+    x_new = copy(x)
+    for j in eachindex(x_new, lvar, uvar)
+        lj = lvar[j]
+        uj = uvar[j]
+        xj = x_new[j]
+
+        if isnan(xj)
+            if isfinite(lj) && isfinite(uj)
+                x_new[j] = (lj + uj) / 2
+            elseif isfinite(lj)
+                x_new[j] = lj
+            elseif isfinite(uj)
+                x_new[j] = uj
+            end
+            continue
+        end
+
+        if isfinite(lj) && xj < lj
+            if isfinite(uj)
+                x_new[j] = (lj + uj) / 2
+            else
+                x_new[j] = lj
+            end
+        elseif isfinite(uj) && xj > uj
+            if isfinite(lj)
+                x_new[j] = (lj + uj) / 2
+            else
+                x_new[j] = uj
+            end
+        end
+    end
+    return x_new
+end
+
+
+# --- Constraint handling helpers ------------------------------------------------
+
+@inline is_equality_bound(li, ui) = isfinite(li) && isfinite(ui) && (li == ui)
+
+"""
+    split_constraint_values(nlp, x; on_error=:throw)
+
+Split general constraints into:
+- inequalities g(x) <= 0
+- equalities   h(x) = 0
+
+Rules:
+- if lcon[i] and ucon[i] are finite and equal, treat as equality:
+      h_i(x) = c_i(x) - ucon[i] = 0
+- otherwise each finite upper/lower bound contributes one inequality:
+      c_i(x) - ucon[i] <= 0
+      lcon[i] - c_i(x) <= 0
+"""
+function split_constraint_values(
+    nlp::AbstractNLPModel,
+    x::AbstractVector;
+    on_error::Symbol = :throw,
+)
+    c_vals = try
+        cons(nlp, x)
+    catch e
+        if on_error === :inf
+            lcon = nlp.meta.lcon
+            ucon = nlp.meta.ucon
+            m_g = 0
+            m_h = 0
+            for i in eachindex(lcon)
+                if is_equality_bound(lcon[i], ucon[i])
+                    m_h += 1
+                else
+                    if isfinite(ucon[i])
+                        m_g += 1
+                    end
+                    if isfinite(lcon[i])
+                        m_g += 1
+                    end
+                end
+            end
+            return fill(Inf, m_g), fill(Inf, m_h)
+        end
+        rethrow(e)
+    end
+
+    lcon = nlp.meta.lcon
+    ucon = nlp.meta.ucon
+
+    m_g = 0
+    m_h = 0
+    for i in eachindex(c_vals)
+        if is_equality_bound(lcon[i], ucon[i])
+            m_h += 1
+        else
+            if isfinite(ucon[i])
+                m_g += 1
+            end
+            if isfinite(lcon[i])
+                m_g += 1
+            end
+        end
+    end
+
+    g_vals = similar(c_vals, m_g)
+    h_vals = similar(c_vals, m_h)
+
+    ig = 1
+    ih = 1
+    for i in eachindex(c_vals)
+        if is_equality_bound(lcon[i], ucon[i])
+            h_vals[ih] = c_vals[i] - ucon[i]
+            ih += 1
+        else
+            if isfinite(ucon[i])
+                g_vals[ig] = c_vals[i] - ucon[i]
+                ig += 1
+            end
+            if isfinite(lcon[i])
+                g_vals[ig] = lcon[i] - c_vals[i]
+                ig += 1
+            end
+        end
+    end
+
+    return g_vals, h_vals
+end
+
+"""
+    split_constraint_jacobian(nlp, x)
+
+Return Jacobians corresponding to `split_constraint_values`:
+- Jg for inequalities
+- Jh for equalities
+"""
+function split_constraint_jacobian(nlp::AbstractNLPModel, x::AbstractVector)
+    J = jac(nlp, x)
+    lcon = nlp.meta.lcon
+    ucon = nlp.meta.ucon
+
+    m_g = 0
+    m_h = 0
+    for i in eachindex(lcon)
+        if is_equality_bound(lcon[i], ucon[i])
+            m_h += 1
+        else
+            if isfinite(ucon[i])
+                m_g += 1
+            end
+            if isfinite(lcon[i])
+                m_g += 1
+            end
+        end
+    end
+
+    T = eltype(J)
+    Jg = zeros(T, m_g, size(J, 2))
+    Jh = zeros(T, m_h, size(J, 2))
+
+    ig = 1
+    ih = 1
+    for i in eachindex(lcon)
+        if is_equality_bound(lcon[i], ucon[i])
+            Jh[ih, :] = J[i, :]
+            ih += 1
+        else
+            if isfinite(ucon[i])
+                Jg[ig, :] = J[i, :]
+                ig += 1
+            end
+            if isfinite(lcon[i])
+                Jg[ig, :] = -J[i, :]
+                ig += 1
+            end
+        end
+    end
+
+    return Jg, Jh
+end
+
+"""
+    feasibility_vector(nlp, x; on_error=:throw)
+
+Return the Step-3 acceptance vector
+    c(x) = [g_+(x); h(x)].
+"""
+function feasibility_vector(
+    nlp::AbstractNLPModel,
+    x::AbstractVector;
+    on_error::Symbol = :throw,
+)
+    g_vals, h_vals = split_constraint_values(nlp, x; on_error=on_error)
+    return vcat(max.(g_vals, 0.0), h_vals)
+end
+
+"""
+    feasibility_components(nlp, x; on_error=:throw)
+
+Return the separate mixed-feasibility components
+    (||g_+(x)||, ||h(x)||).
+"""
+function feasibility_components(
+    nlp::AbstractNLPModel,
+    x::AbstractVector;
+    on_error::Symbol = :throw,
+)
+    g_vals, h_vals = split_constraint_values(nlp, x; on_error=on_error)
+    return norm(max.(g_vals, 0.0)), norm(h_vals)
+end
+
+"""
+    constraint_violation_norm(nlp, x; on_error=:throw)
+
+Return `||c^+(x)||_2` for the mixed inequality/equality formulation used here,
+namely `sqrt(||g_+(x)||^2 + ||h(x)||^2)`.
+"""
+function constraint_violation_norm(
+    nlp::AbstractNLPModel,
+    x::AbstractVector;
+    on_error::Symbol = :throw,
+)
+    return norm(feasibility_vector(nlp, x; on_error=on_error))
+end
+
+"""
+    merit_theta(nlp, x, τ; on_error=:throw)
+
+Compute `Θ_τ(x) = F(x) + τ ||c^+(x)||_2`. Since generated iterates are kept
+inside the variable bounds, the indicator term in `F(x) = f(x) + ψ₀(x)` is zero.
+"""
+function merit_theta(
+    nlp::AbstractNLPModel,
+    x::AbstractVector,
+    τ::Float64;
+    on_error::Symbol = :throw,
+)
+    return obj(nlp, x) + τ * constraint_violation_norm(nlp, x; on_error=on_error)
+end
+
+# ψ₀-aware merit:  Θ_τ(x) = F(x) + τ ||c^+(x)||_2  with F = f + ψ₀.
+function merit_theta(
+    solver::ISMFDSolver,
+    x::AbstractVector,
+    τ::Float64;
+    on_error::Symbol = :throw,
+)
+    return F_value(solver, x) + τ * constraint_violation_norm(solver.nlp, x; on_error=on_error)
+end
+
+"""
+    restoration_residual(nlp, x; on_error=:throw)
+
+Return the raw restoration residual
+    τ(x) = [g(x); h(x); -h(x)].
+
+The restoration solver then applies positive-part internally, so
+    (1/2)||τ(x)_+||^2 = (1/2)(||g_+(x)||^2 + ||h(x)||^2).
+"""
+function restoration_residual(
+    nlp::AbstractNLPModel,
+    x::AbstractVector;
+    on_error::Symbol = :throw,
+)
+    g_vals, h_vals = split_constraint_values(nlp, x; on_error=on_error)
+    return vcat(g_vals, h_vals, -h_vals)
+end
+
+"""
+    restoration_jacobian(nlp, x)
+
+Return Jacobian of
+    τ(x) = [g(x); h(x); -h(x)].
+"""
+function restoration_jacobian(nlp::AbstractNLPModel, x::AbstractVector)
+    Jg, Jh = split_constraint_jacobian(nlp, x)
+    return vcat(Jg, Jh, -Jh)
+end
+
+
+# --- Residuals ------------------------------------------------------------------
+
+"""
+    raw_residual(solver, x, λ0, λg, μh)
+
+Compute
+
+    R1(x, λ0, λg, μh)
+      = dist_2( -λ0∇f(x) - Jg(x)'λg - Jh(x)'μh, N_[l,u](x) )
+
+    R2(x, λg)
+      = | λg' g(x) | + ||h(x)||_2
+
+    r(x, λ0, λg, μh) = max(R1, R2)
+
+Since ψ₀ is not modeled explicitly here, R1 uses only the box normal cone
+term N_[l,u](x), implemented via the projection identity.
+"""
+function raw_residual(
+    solver::ISMFDSolver,
+    x::AbstractVector,
+    λ0::Float64,
+    λg::AbstractVector,
+    μh::AbstractVector;
+    include_h_feas::Bool=true,
+)
+    R1, R2, r, _, _ = residual_components(solver, x, λ0, λg, μh; include_h_feas=include_h_feas)
+    return r
+end
+
+# Backward-compatible name for callers that used the old raw multiplier residual.
+compute_r = raw_residual
+
+function residual_components(
+    solver::ISMFDSolver,
+    x::AbstractVector,
+    λ0::Float64,
+    λg::AbstractVector,
+    μh::AbstractVector;
+    include_h_feas::Bool=true,
+)
+    nlp = solver.nlp
+
+    grad_f_val = grad(nlp, x)   # genuine gradient for the criticality (no EMA in the success criterion)
+    g_vals, h_vals = split_constraint_values(nlp, x)
+    Jg, Jh = split_constraint_jacobian(nlp, x)
+
+    weighted_grad = λ0 .* grad_f_val
+    if !isempty(λg)
+        weighted_grad .+= Jg' * λg
+    end
+    if !isempty(μh)
+        weighted_grad .+= Jh' * μh
+    end
+
+    # Prox-gradient stationarity mapping for F = f + ψ₀ over the box:
+    #   y = clamp( prox_{λ0 ψ₀}(x - wgrad), ℓ, u ),   R1 = ||x - y||.
+    # For NoPsi0 the prox is the identity, so this is the previous projected
+    # gradient mapping bit-for-bit.
+    y = clamp.(psi0_prox(solver.psi0, x .- weighted_grad, λ0), nlp.meta.lvar, nlp.meta.uvar)
+    R1_vec = x .- y
+    R1 = norm(R1_vec)
+
+    # R2 = complementarity (a dual KKT condition) + equality primal feasibility.
+    # The equality-feasibility term ||h|| is kept for the Fritz-John residual
+    # (its recursion needs it) but dropped for the KKT residual, where primal
+    # feasibility is owned by the separate eps_feas tolerance.
+    comp_term = isempty(λg) ? zero(eltype(x)) : sum(abs.(λg .* g_vals))
+    R2 = comp_term + (include_h_feas ? norm(h_vals) : 0.0)
+
+    return R1, R2, max(R1, R2), R1_vec, weighted_grad
+end
+
+"""
+    normalize_fj_multipliers(λ0, λg, μh)
+
+Normalize raw Step-1 subproblem multipliers after the subproblem solve by
+`χ = 1 + ||μh||₂`. The raw multipliers are never fed back into Step 1; the
+normalized multipliers are used for the Fritz-John-type residual and related
+algorithmic tests. If there are no equality constraints, `χ = 1`.
+"""
+function normalize_fj_multipliers(
+    λ0::Float64,
+    λg::AbstractVector,
+    μh::AbstractVector,
+)
+    if !isfinite(λ0) || any(!isfinite, λg) || any(!isfinite, μh)
+        return (
+            ok = false,
+            reason = "nonfinite_step1_multiplier",
+            chi = NaN,
+            λ0_bar = NaN,
+            λg_bar = similar(λg, 0),
+            μh_bar = similar(μh, 0),
+        )
+    end
+
+    chi = 1.0 + (isempty(μh) ? 0.0 : norm(μh))
+    if !isfinite(chi) || chi < 1.0
+        return (
+            ok = false,
+            reason = "invalid_fj_normalization",
+            chi = chi,
+            λ0_bar = NaN,
+            λg_bar = similar(λg, 0),
+            μh_bar = similar(μh, 0),
+        )
+    end
+
+    return (
+        ok = true,
+        reason = "",
+        chi = chi,
+        λ0_bar = λ0 / chi,
+        λg_bar = λg ./ chi,
+        μh_bar = μh ./ chi,
+    )
+end
+
+"""
+    normalized_fj_residual(solver, x, λ0, λg, μh)
+
+Compute the normalized Fritz-John-type residual using post-solve normalized
+multipliers. Its second term intentionally keeps `||h(x)||₂` unscaled:
+
+    R2_nFJ = sum_i λg_bar[i] * abs(g_i(x)) + ||h(x)||₂.
+
+This preserves the algorithmic recursion involving the full equality
+feasibility term while removing dependence on bounded raw equality multipliers.
+"""
+function normalized_fj_residual(
+    solver::ISMFDSolver,
+    x::AbstractVector,
+    λ0::Float64,
+    λg::AbstractVector,
+    μh::AbstractVector,
+)
+    normalized = normalize_fj_multipliers(λ0, λg, μh)
+    normalized.ok || error(normalized.reason)
+    R1, R2, r, R1_vec, weighted_grad = residual_components(
+        solver, x, normalized.λ0_bar, normalized.λg_bar, normalized.μh_bar,
+    )
+    return (;
+        r = r,
+        R1 = R1,
+        R2 = R2,
+        R1_vec = R1_vec,
+        weighted_grad = weighted_grad,
+        normalized...,
+    )
+end
+
+"""
+    compute_kkt_residual(solver, x, λ0, λg, μh)
+
+Pure dual KKT residual. The (normalized) Fritz-John multipliers are divided by
+λ0 to recover the true KKT multipliers μg = λg/λ0, νh = μh/λ0, and the residual
+measures stationarity together with complementarity only:
+
+    max( dist_2(-∇f(x) - Jg(x)'μg - Jh(x)'νh, N_[l,u](x)),  Σ_i |μg_i g_i(x)| ).
+
+Primal feasibility (||g_+(x)|| and ||h(x)||) is deliberately *excluded* — it is
+owned by the separate `eps_feas` tolerance, so callers must check feasibility
+alongside this residual to certify a KKT point. Returns `+Inf` when λ0 collapses
+(`λ0 <= LAMBDA0_KKT_TOL`), i.e. for a Fritz-John point that is not a genuine KKT
+point.
+"""
+function compute_kkt_residual(
+    solver::ISMFDSolver,
+    x::AbstractVector,
+    λ0::Float64,
+    λg::AbstractVector,
+    μh::AbstractVector,
+)
+    if !isfinite(λ0) || λ0 <= LAMBDA0_KKT_TOL
+        return Inf
+    end
+
+    try
+        μg = λg ./ λ0
+        νh = μh ./ λ0
+        r_kkt = raw_residual(solver, x, 1.0, μg, νh; include_h_feas=false)
+        return isfinite(r_kkt) ? r_kkt : Inf
+    catch
+        return Inf
+    end
+end
+
+function variable_bound_violation_inf(x::AbstractVector, lvar::AbstractVector, uvar::AbstractVector)
+    violation = 0.0
+    for j in eachindex(x, lvar, uvar)
+        if isfinite(lvar[j])
+            violation = max(violation, lvar[j] - x[j])
+        end
+        if isfinite(uvar[j])
+            violation = max(violation, x[j] - uvar[j])
+        end
+    end
+    return max(violation, 0.0)
+end
+
+function ipopt_like_kkt_components(
+    solver::ISMFDSolver,
+    x::AbstractVector,
+    λ0::Float64,
+    λg::AbstractVector,
+    μh::AbstractVector,
+)
+    if !isfinite(λ0) || λ0 <= LAMBDA0_KKT_TOL
+        inf = Inf
+        return (
+            dual_infeas = inf,
+            constraint_violation = inf,
+            bound_violation = inf,
+            complementarity = inf,
+            overall = inf,
+        )
+    end
+
+    nlp = solver.nlp
+    try
+        μg = λg ./ λ0
+        νh = μh ./ λ0
+
+        grad_lag = grad(nlp, x)
+        g_vals, h_vals = split_constraint_values(nlp, x)
+        Jg, Jh = split_constraint_jacobian(nlp, x)
+
+        if !isempty(μg)
+            grad_lag .+= Jg' * μg
+        end
+        if !isempty(νh)
+            grad_lag .+= Jh' * νh
+        end
+
+        y = clamp.(x .- grad_lag, nlp.meta.lvar, nlp.meta.uvar)
+        dual_infeas = norm(x .- y, Inf)
+        constraint_violation = norm(vcat(max.(g_vals, 0.0), h_vals), Inf)
+        bound_violation = variable_bound_violation_inf(x, nlp.meta.lvar, nlp.meta.uvar)
+        complementarity = isempty(μg) ? 0.0 : norm(μg .* g_vals, Inf)
+        overall = max(dual_infeas, constraint_violation, bound_violation, complementarity)
+
+        return (
+            dual_infeas = dual_infeas,
+            constraint_violation = constraint_violation,
+            bound_violation = bound_violation,
+            complementarity = complementarity,
+            overall = overall,
+        )
+    catch
+        inf = Inf
+        return (
+            dual_infeas = inf,
+            constraint_violation = inf,
+            bound_violation = inf,
+            complementarity = inf,
+            overall = inf,
+        )
+    end
+end
+
+
+# --- Step 1: choose M_k and solve subproblem ------------------------------------
+
+"""
+    find_M_and_solve_subproblem!(solver, x)
+
+Backtrack on M_k until the Step-1 conditions hold.
+
+Returns:
+    (x_tilde, d, M, λ0, λg, μh, msg, resel)
+
+where `resel` is `nothing` unless `solver.reselect_multipliers` is set, in
+which case it is the reporting-only reselected dual certificate from
+`reselect_max_lambda0` for the returned subproblem solve (`resel.ok == false`
+means reselection fell back and the original duals stand).
+
+Assumes the updated subproblem solver returns
+    (x_new, d, λ0, λg, μh)
+(plus a trailing `resel` element when called with `reselect = true`)
+and supports the keyword
+    grad_h = Jh
+for the tangential equality condition Jh * d = 0.
+"""
+function find_M_and_solve_subproblem!(
+    solver::ISMFDSolver,
+    x::AbstractVector
+)
+    nlp = solver.nlp
+
+    grad_f_val = grad(nlp, x)
+    step_grad = grad_f_val
+    g_vals, h_vals = split_constraint_values(nlp, x)
+    Jg, Jh = split_constraint_jacobian(nlp, x)
+
+    g_plus = max.(g_vals, 0.0)
+
+    lvar = nlp.meta.lvar
+    uvar = nlp.meta.uvar
+
+    # Choice of the starting M (M acts as an inverse trust-region radius, since
+    # the step length is ~1/M).  Two regimes, neither of which alters the
+    # acceptance conditions below — they only pick where the M search starts:
+    #   * Infeasible phase: an infeasibility-coupled floor forces a large M so
+    #     the objective-descent step stays short and feasibility is established
+    #     first; the floor relaxes to M_lower as infeasibility falls to eps_feas.
+    #   * Feasible phase: warm-start from M_prev, which is carried across
+    #     iterations by the trust-region ratio update (see acceptance block).
+    # The search only ever increases M from here, so every accepted step still
+    # satisfies the original sufficient-decrease / feasibility / merit tests.
+    if solver.adaptive_M
+        # Warm start of the Step-1 backtracking (paper, setup section):
+        #   M_{k,0} = max(M_lower, M̂_k),
+        # where M̂_k is the carry set by the trust-region-ratio rule below.
+        M = max(solver.M_lower, solver.M_prev)
+        if solver.M_upper !== nothing
+            M = min(M, solver.M_upper)
+        end
+    else
+        M = solver.M_lower
+    end
+
+    # Curvature-enhanced variant: the Lagrangian curvature B, built from the
+    # PREVIOUS iteration's accepted multipliers, enters the MAIN subproblem
+    # (Q = M·I + B).  The warm-start M is floored so Q ⪰ eig_floor·I; the
+    # backtracking doublings below only add convexity.  With no stored
+    # multipliers yet (first iteration, or hess unavailable), B = nothing and
+    # the subproblem is the first-order one.
+    B_prev = nothing
+    if solver.second_order && solver.so_have_prev
+        B_prev = build_lagrangian_hessian(nlp, x, solver.so_prev_λ0,
+                                          solver.so_prev_λg, solver.so_prev_μh;
+                                          normalize = solver.curvature_normalize)
+        if B_prev !== nothing
+            Bmat = Symmetric(Matrix(B_prev))
+            λminB = eigmin(Bmat)
+            # SODIAG: record the curvature model's conditioning BEFORE M lifts it PD.
+            if SODIAG[:on] && length(SODIAG[:rows]) < 200000
+                ev = eigen(Bmat).values
+                push!(SODIAG[:rows], (SODIAG[:iter], solver.so_prev_λ0,
+                      minimum(ev), maximum(ev), opnorm(Bmat), M, max(M, solver.eig_floor - λminB)))
+            end
+            M = max(M, solver.eig_floor - λminB)
+        end
+    end
+    SODIAG[:on] && (SODIAG[:iter] += 1)
+
+    d = zeros(eltype(x), length(x))
+    x_tilde = copy(x)
+    λ0 = 1.0
+    λg = zeros(eltype(x), length(g_vals))
+    μh = zeros(eltype(x), length(h_vals))
+    resel = nothing   # reporting-only reselected certificate (reselect_multipliers)
+
+    for _ in 1:20
+        sub_ret = solve_subproblem(
+            solver.subproblem_solver,
+            step_grad, g_vals, Jg, M,
+            x, lvar, uvar;
+            grad_h = isempty(h_vals) ? nothing : Jh,
+            h_vals = isempty(h_vals) ? nothing : h_vals,
+            linearize_h = false,
+            psi0 = solver.psi0,
+            B = B_prev,
+            reselect = solver.reselect_multipliers,
+        )
+        x_tilde, d, λ0, λg, μh = sub_ret
+        resel = length(sub_ret) >= 6 ? sub_ret[6] : nothing
+
+        d_eff = x_tilde .- x
+
+        try
+            f_new = F_value(solver, x_tilde)
+            f_curr = F_value(solver, x)
+
+            d_norm_sq = dot(d_eff, d_eff)
+            dec_slack = solver.slack_abs + solver.slack_rel * (1 + abs(f_curr))
+            decrease_satisfied = (f_new - f_curr) <= -(M / 2) * d_norm_sq + dec_slack
+
+            if abs(f_new - f_curr) > 0 &&
+               (abs(f_new) + abs(f_curr)) / abs(f_new - f_curr) > 1e12
+                decrease_satisfied = true
+            end
+
+            # Step-1 feasibility check only for inequalities, matching condition (3b).
+            # A small tolerance absorbs the O(||d||^2) curvature overshoot at tightly-active
+            # constraints (the linearized step is slightly infeasible); without it, exact
+            # g_new<=0 forces a pointless M-blowup. feas_slack=0 recovers the old exact check.
+            g_new, h_new = split_constraint_values(nlp, x_tilde; on_error=:inf)
+            feas_tol_step = solver.feas_slack + solver.feas_slack_quad * d_norm_sq
+            feasibility_satisfied = all(g_new .<= g_plus .+ feas_tol_step)
+
+            # Third acceptance test. :c3 (default) = the paper's condition (3c) literally:
+            #   ||c_E(x+d)||_2 <= ||c_E(x)||_2 + (M/(4τ))||d||^2  (vacuous without equalities).
+            # :merit = the legacy surrogate Θτ(x+d) <= Θτ(x) - (M/4)||d||^2, which is implied
+            # by (3a)&(3b)&(3c) but strictly weaker on equality-constrained problems.
+            if solver.third_test === :c3
+                h_norm_curr = isempty(h_vals) ? 0.0 : norm(h_vals)
+                h_norm_new  = isempty(h_new)  ? 0.0 : norm(h_new)
+                c3_slack = (solver.c3_abs >= 0.0 ? solver.c3_abs : solver.slack_abs) +
+                           (solver.slack_rel + solver.c3_rel) * (1 + h_norm_curr)
+                merit_satisfied = h_norm_new <= h_norm_curr + (M / (4 * solver.τ)) * d_norm_sq + c3_slack
+            else
+                theta_curr = merit_theta(solver, x, solver.τ; on_error=:inf)
+                theta_new = merit_theta(solver, x_tilde, solver.τ; on_error=:inf)
+                mer_slack = solver.slack_abs + solver.slack_rel * (1 + abs(theta_curr))
+                merit_satisfied = theta_new <= theta_curr - (M / 4) * d_norm_sq + mer_slack
+            end
+
+            if M > 1e8
+                feasibility_satisfied = all(g_new .<= g_plus .+ 1e-6)
+            end
+            if solver.verbose
+                @info "M=$M, dec=$decrease_satisfied, feas=$feasibility_satisfied, merit=$merit_satisfied, τ=$(solver.τ), norm(d)=$(norm(d_eff))"
+            end
+
+
+            if decrease_satisfied && feasibility_satisfied && merit_satisfied
+                # Option B (version A): carry M to the next iteration via a
+                # trust-region ratio.  This only sets the *warm start* M_prev;
+                # it never relaxes the acceptance tests above or M_lower below.
+                if solver.adaptive_M
+                    # Trust-region ratio of the accepted step (paper, setup section):
+                    #   pred_k = -( ∇f(x̃ᵏ)ᵀdᵏ + ψ₀(x^{k+1}) - ψ₀(x̃ᵏ) ),
+                    #   ρ_k    = ( F(x̃ᵏ) - F(x^{k+1}) ) / pred_k,  F = f + ψ₀.
+                    # The carry M̂_{k+1} is applied in solve! once q_k (whether the
+                    # feasibility-reduction step is invoked at Step 3) is known:
+                    #   M̂_{k+1} = 2 M_k                    if ρ_k < 0.1,
+                    #   M̂_{k+1} = max(M_lower, M_k / 2)    if ρ_k ≥ 0.9 and q_k = 0,
+                    #   M̂_{k+1} = M_k                      otherwise.
+                    pred = -(dot(grad_f_val, d_eff)
+                             + psi0_value(solver.psi0, x_tilde) - psi0_value(solver.psi0, x))
+                    solver.rho_last = pred > 1e-14 ? (f_curr - f_new) / pred : NaN
+                    solver.M_prev = M
+                end
+                # Approach B: remember the accepted subproblem's multipliers for the
+                # next iteration's curvature (stored only on acceptance; a warn-exit
+                # keeps the previous estimates).
+                # Curvature-enhanced variant: remember the accepted subproblem's
+                # multipliers; the next iteration builds B_{k+1} from them
+                # (stored only on acceptance; a warn-exit keeps the previous
+                # estimates, so B is always formed from the most recent
+                # accepted iteration).
+                if solver.second_order
+                    solver.so_prev_λ0 = λ0
+                    solver.so_prev_λg = copy(λg)
+                    solver.so_prev_μh = copy(μh)
+                    solver.so_have_prev = true
+                end
+                return x_tilde, d_eff, M, λ0, λg, μh, "", resel
+            end
+
+        catch e
+            if isa(e, DomainError)
+                M = 2 * M
+                if solver.M_upper !== nothing
+                    M = min(M, solver.M_upper)
+                end
+                continue
+            else
+                rethrow(e)
+            end
+        end
+
+        M = 2 * M
+        if solver.M_upper !== nothing
+            M = min(M, solver.M_upper)
+            if M >= solver.M_upper
+                break
+            end
+        end
+    end
+
+    if solver.verbose
+        @error "Failed to find suitable M after maximum backtracking iterations"
+    end
+    if solver.adaptive_M
+        M_cap = solver.M_upper === nothing ? 1e12 : solver.M_upper
+        solver.M_prev = clamp(M, solver.M_lower, M_cap)   # struggled -> stay conservative
+    end
+    return x_tilde, d, M, λ0, λg, μh, "warn", resel
+end
+
+function update_tau_for_merit_acceptance!(
+    solver::ISMFDSolver,
+    x_trial::AbstractVector,
+    xbar_next::AbstractVector,
+)
+    nlp = solver.nlp
+
+    theta_trial = merit_theta(solver, x_trial, solver.τ; on_error=:inf)
+    theta_next = merit_theta(solver, xbar_next, solver.τ; on_error=:inf)
+    tau_updates = 0
+
+    if theta_next <= theta_trial
+        return theta_trial, theta_next, tau_updates
+    end
+
+    f_trial = F_value(solver, x_trial)
+    f_next = F_value(solver, xbar_next)
+    infeas_trial = constraint_violation_norm(nlp, x_trial; on_error=:inf)
+    infeas_next = constraint_violation_norm(nlp, xbar_next; on_error=:inf)
+
+    if infeas_next >= infeas_trial
+        if solver.verbose
+            @warn "Cannot enforce Θτ(tilde_next) <= Θτ(trial) by increasing τ because restoration did not reduce infeasibility."
+        end
+        return theta_trial, theta_next, tau_updates
+    end
+
+    while theta_next > theta_trial && tau_updates < 1000
+        solver.τ *= solver.γτ
+        tau_updates += 1
+        theta_trial = f_trial + solver.τ * infeas_trial
+        theta_next = f_next + solver.τ * infeas_next
+    end
+
+    if theta_next > theta_trial && solver.verbose
+        @warn "Adaptive τ update reached the iteration limit before satisfying merit acceptance."
+    end
+
+    return theta_trial, theta_next, tau_updates
+end
+
+
+# --- Diagnostics ----------------------------------------------------------------
+
+function numeric_rank_qr(J; rtol::Float64 = 1e-10)
+    m, n = size(J)
+    if m == 0 || n == 0
+        return 0
+    end
+    F = qr(J)
+    d = abs.(diag(F.R))
+    dmax = maximum(d; init=0.0)
+    tol = rtol * max(dmax, 1.0)
+    return count(>(tol), d)
+end
+function compute_r_components(
+    solver::ISMFDSolver,
+    x::AbstractVector,
+    λ0::Float64,
+    λg::AbstractVector,
+    μh::AbstractVector,
+)
+    return residual_components(solver, x, λ0, λg, μh)
+end
+
+function check_mu_fit(solver, x, λ0, λg; tol_active=1e-4)
+    nlp = solver.nlp
+    grad_f_val = grad(nlp, x)
+    g_vals, h_vals = split_constraint_values(nlp, x)
+    Jg, Jh = split_constraint_jacobian(nlp, x)
+
+    lvar = nlp.meta.lvar
+    uvar = nlp.meta.uvar
+
+    F = findall(k -> x[k] > lvar[k] + tol_active &&
+                     x[k] < uvar[k] - tol_active, eachindex(x))
+
+    base = λ0 .* grad_f_val
+    if !isempty(λg)
+        base .+= Jg' * λg
+    end
+
+    # Solve least squares on free variables:
+    # Jh[:,F]' * μ ≈ -base[F]
+    A = Matrix(Jh[:, F]')   # |F| × p
+    b = -base[F]
+
+    μ_ls = A \ b
+    res = A * μ_ls - b
+
+    println("free set F = ", F)
+    println("size(A) = ", size(A))
+    println("rank(A) = ", rank(A))
+    println("LS residual norm = ", norm(res))
+    println("μ_ls = ", μ_ls)
+
+    return μ_ls, norm(res), F
+end
+
+# --- Main solver interface ------------------------------------------------------
+
+"""
+    solve!(solver::ISMFDSolver)
+
+Solve the optimization problem.
+
+Returns a NamedTuple containing:
+- x: Final solution
+- f_val: Final objective value
+- c_vals: Final original constraint values
+- iterations: Number of iterations
+- success: Whether convergence was achieved
+- elapsed_time: Wall-clock runtime in seconds
+- status: "SOLVED", "MAX_ITER", "TIME_LIMIT", or "ERROR"
+- failure_reason: Empty on success, otherwise the stopping/failure reason
+- history: Vector of iteration data
+"""
+function solve!(solver::ISMFDSolver)
+    nlp = solver.nlp
+    start_time = time()
+
+    # Paper-style initialization:
+    # xbar = \tilde{x}^0, and choose x^0 in [l,u]
+    xbar = clamp.(nlp.meta.x0, nlp.meta.lvar, nlp.meta.uvar)
+    history = []
+
+    elapsed() = time() - start_time
+
+    function time_limit_result(x, iterations)
+        elapsed_time = elapsed()
+        if solver.verbose
+            @warn "Wall-clock time limit ($(solver.time_limit_seconds)s) reached after $(elapsed_time)s"
+        end
+        return (
+            x = x,
+            f_val = obj(nlp, x),
+            c_vals = cons(nlp, x),
+            iterations = iterations,
+            success = false,
+            elapsed_time = elapsed_time,
+            status = "TIME_LIMIT",
+            failure_reason = "wall_clock_time_limit_exceeded",
+            history = history,
+        )
+    end
+
+    function failure_result(x, iterations, reason)
+        if solver.verbose
+            @error "Solver failure: $reason"
+        end
+        return (
+            x = x,
+            f_val = obj(nlp, x),
+            c_vals = cons(nlp, x),
+            iterations = iterations,
+            success = false,
+            elapsed_time = elapsed(),
+            status = "ERROR",
+            failure_reason = reason,
+            history = history,
+        )
+    end
+
+    lcon = nlp.meta.lcon
+    ucon = nlp.meta.ucon
+    has_equalities = any(is_equality_bound(lcon[i], ucon[i]) for i in eachindex(lcon))
+    if has_equalities
+        @warn "The problem has equality constraints; using mixed feasibility vector c(x) = [g_+(x); h(x)]."
+    end
+
+    fj_ever = false   # cumulative: FJ criterion ever satisfied (any iterate)
+    kkt_ever = false  # cumulative: KKT criterion ever satisfied (any iterate)
+    for k in 0:(solver.max_iter - 1)
+        if elapsed() >= solver.time_limit_seconds
+            return time_limit_result(xbar, k)
+        end
+
+        # ------------------------------------------------------------
+        # Step 1: starting from \tilde{x}^k = xbar, compute trial point
+        #          x_trial = x^{k+1} = \tilde{x}^k + d^k
+        # ------------------------------------------------------------
+        # Note: if the subproblem solver calls an external solver that hangs,
+        # Julia cannot always interrupt it cleanly from this same thread.  In
+        # that case, the wall-clock limit is enforced as soon as the call returns.
+        x_trial, d, M_k, λ0, λg, μh, msg, resel = find_M_and_solve_subproblem!(solver, xbar)
+        # solver.M_prev is now carried/updated inside find_M_and_solve_subproblem!
+        # (trust-region warm-start); do not reset it here.
+
+        if elapsed() >= solver.time_limit_seconds
+            return time_limit_result(x_trial, k + 1)
+        end
+
+        # Paper-style termination should be checked at the trial point
+        c_trial = feasibility_vector(nlp, x_trial; on_error = :inf)
+        infeas_trial = norm(c_trial)
+        gplus_trial, h_trial = feasibility_components(nlp, x_trial; on_error = :inf)
+        raw_multiplier_check = normalize_fj_multipliers(λ0, λg, μh)
+        if !raw_multiplier_check.ok
+            return failure_result(x_trial, k + 1, raw_multiplier_check.reason)
+        end
+
+        r_raw_trial = raw_residual(solver, x_trial, λ0, λg, μh)
+        nfj_trial = normalized_fj_residual(solver, x_trial, λ0, λg, μh)
+        r_trial = nfj_trial.r
+        R1_trial = nfj_trial.R1
+        R2_trial = nfj_trial.R2
+        theta_trial = merit_theta(nlp, x_trial, solver.τ; on_error = :inf)
+        fj_measure_trial = max(r_trial, infeas_trial)
+        kkt_residual_trial = compute_kkt_residual(
+            solver,
+            x_trial,
+            nfj_trial.λ0_bar,
+            nfj_trial.λg_bar,
+            nfj_trial.μh_bar,
+        )
+        # Reporting-only max-λ0 reselection: when enabled and the dual-face
+        # reselection succeeded, the CERTIFICATE — kkt_residual (hence the
+        # :kkt/:both certified stop) and the normalized multipliers stored in
+        # history — comes from the reselected duals. Everything algorithmic
+        # (r_trial, acceptance, restoration trigger, M carry) stays on the
+        # original Step-1 duals, so the trajectory is unchanged.
+        nfj_report = nfj_trial
+        if solver.reselect_multipliers && resel !== nothing && resel.ok
+            try
+                nfj_report = normalized_fj_residual(solver, x_trial, resel.λ0, resel.λg, resel.μh)
+                kkt_residual_trial = compute_kkt_residual(
+                    solver,
+                    x_trial,
+                    nfj_report.λ0_bar,
+                    nfj_report.λg_bar,
+                    nfj_report.μh_bar,
+                )
+            catch
+                nfj_report = nfj_trial   # reselection must never break a run
+            end
+        end
+        ipopt_kkt_trial = ipopt_like_kkt_components(
+            solver,
+            x_trial,
+            nfj_trial.λ0_bar,
+            nfj_trial.λg_bar,
+            nfj_trial.μh_bar,
+        )
+
+        # Optional logging
+        if solver.verbose
+            @info "Iter $k trial: infeas=$(Printf.@sprintf("%.6e", infeas_trial)), " *
+                  "||g_+||=$(Printf.@sprintf("%.6e", gplus_trial)), " *
+                  "||h||=$(Printf.@sprintf("%.6e", h_trial)), " *
+                  "r_nFJ=$(Printf.@sprintf("%.6e", r_trial)), " *
+                  "χ=$(Printf.@sprintf("%.6e", nfj_trial.chi)), " *
+                  "R1=$(Printf.@sprintf("%.6e", R1_trial)), " *
+                  "R2=$(Printf.@sprintf("%.6e", R2_trial)), " *
+                  "Θ=$(Printf.@sprintf("%.6e", theta_trial)), " *
+                  "τ=$(Printf.@sprintf("%.6e", solver.τ)), " *
+                  "M=$(Printf.@sprintf("%.6e", M_k)), " *
+                  "norm(d)=$(Printf.@sprintf("%.6e", norm(d)))"
+        end
+
+        # ------------------------------------------------------------
+        # Step 2: terminate at x^{k+1} = x_trial
+        #
+        # The stationarity measure that drives termination depends on
+        # solver.termination:
+        #   :fj   -> normalized Fritz-John residual r_trial (default).
+        #   :kkt  -> KKT residual kkt_residual_trial, which divides the
+        #            multipliers by λ0 and is +Inf when λ0 collapses, so a
+        #            Fritz-John point that is not a genuine KKT point will not
+        #            satisfy this stop.
+        #   :both -> stop only when BOTH the FJ and KKT criteria hold; the
+        #            run keeps going until both are satisfied (or max_iter),
+        #            so the per-iterate history lets callers recover, after the
+        #            fact, whether each criterion was ever met individually.
+        # ------------------------------------------------------------
+        feas_ok = infeas_trial <= solver.eps_feas
+        fj_stop = feas_ok && r_trial <= solver.eps_stat
+        kkt_stop = feas_ok && kkt_residual_trial <= solver.eps_stat
+        fj_ever = fj_ever || fj_stop
+        kkt_ever = kkt_ever || kkt_stop
+        if solver.termination === :both
+            stop_now = fj_ever && kkt_ever   # both fired at some iterate (not necessarily same)
+            success_status = "BOTH_success"
+        elseif solver.termination === :kkt
+            stop_now = kkt_stop
+            success_status = "KKT_success"
+        else
+            stop_now = fj_stop
+            success_status = "FJ_success"
+        end
+        if stop_now
+            f_val = obj(nlp, x_trial)
+            c_original = cons(nlp, x_trial)
+
+            push!(history, (
+                iter = k + 1,
+                x_trial = copy(x_trial),
+                x_tilde = copy(x_trial),
+                fval_main = f_val,
+                fval_tilde = f_val,
+                f_trial = f_val,
+                f_tilde = f_val,
+                r_fj = r_trial,
+                infeas_main = infeas_trial,
+                infeas_tilde = infeas_trial,
+                fj_measure = fj_measure_trial,
+                kkt_residual = kkt_residual_trial,
+                ipopt_dual_infeas = ipopt_kkt_trial.dual_infeas,
+                ipopt_constraint_violation = ipopt_kkt_trial.constraint_violation,
+                ipopt_bound_violation = ipopt_kkt_trial.bound_violation,
+                ipopt_complementarity = ipopt_kkt_trial.complementarity,
+                ipopt_overall_error = ipopt_kkt_trial.overall,
+                lambda0 = nfj_trial.λ0_bar,
+                dnorm = norm(d),
+                M_k = M_k,
+                infeas_trial = infeas_trial,
+                gplus_trial = gplus_trial,
+                gplus_tilde = gplus_trial,
+                h_trial = h_trial,
+                h_tilde = h_trial,
+                r_trial = r_trial,
+                r_tilde = r_trial,
+                r_raw_trial = r_raw_trial,
+                r_nFJ_trial = r_trial,
+                R1_trial = R1_trial,
+                R1_tilde = R1_trial,
+                R2_trial = R2_trial,
+                R2_tilde = R2_trial,
+                lambda_chi = nfj_trial.chi,
+                lambda0_raw = λ0,
+                lambdaI_raw = copy(λg),
+                lambdaE_raw = copy(μh),
+                lambda0_bar = nfj_report.λ0_bar,
+                lambdaI_bar = copy(nfj_report.λg_bar),
+                lambdaE_bar = copy(nfj_report.μh_bar),
+                theta_trial = theta_trial,
+                theta_tilde = theta_trial,
+                tau = solver.τ,
+                tau_updates = 0,
+                M = M_k,
+                restoration_called = false,
+                restoration_steps = 0,
+                restoration_success = true,
+                restoration_ratio = 1.0,
+                accepted_without_restoration = true,
+            ))
+
+            if solver.print_iter_details && ((k + 1) % PRINT_ITER_EVERY == 0)
+                @printf(
+                    "%5d  f=% .3e  r=% .3e  infeas=% .3e  FJ=% .3e  KKT=% .3e  ip_du=% .3e  ip_pr=% .3e  ip_comp=% .3e  ip_err=% .3e  λ0=% .2e  ||d||=% .2e  rest=%s(%d)  ratio=% .2e\n",
+                    k + 1,
+                    f_val,
+                    r_trial,
+                    infeas_trial,
+                    fj_measure_trial,
+                    kkt_residual_trial,
+                    ipopt_kkt_trial.dual_infeas,
+                    ipopt_kkt_trial.constraint_violation,
+                    ipopt_kkt_trial.complementarity,
+                    ipopt_kkt_trial.overall,
+                    nfj_trial.λ0_bar,
+                    norm(d),
+                    "no",
+                    0,
+                    1.0,
+                )
+            end
+
+            if solver.verbose
+                @info "Converged in $(k + 1) iterations."
+            end
+
+            return (
+                x = x_trial,                 # terminal main-sequence point x^{k+1}
+                f_val = f_val,
+                c_vals = c_original,
+                iterations = k + 1,
+                success = true,
+                elapsed_time = elapsed(),
+                status = success_status,
+                failure_reason = "",
+                history = history,
+            )
+        end
+
+        # ------------------------------------------------------------
+        # Step 3: decide \tilde{x}^{k+1}
+        # If infeasibility is small enough relative to the normalized
+        # Fritz-John residual r_trial, accept x_trial;
+        # otherwise restore from x_trial.
+        # ------------------------------------------------------------
+        accepted_without_restoration = (infeas_trial <= solver.β * r_trial) && (msg != "warn")
+
+        restoration_called = !accepted_without_restoration
+        restoration_steps = 0
+        restoration_success = true
+
+        if accepted_without_restoration
+            xbar_next = x_trial
+        else
+            # As with subproblem solves, this call may contain long inner work
+            # that cannot always be interrupted from this thread; the limit is
+            # checked immediately after it returns.
+            xbar_next = solve_restoration(
+                solver.restoration_solver,
+                x_trial,
+                x -> restoration_residual(nlp, x; on_error = :inf),
+                x -> restoration_jacobian(nlp, x),
+                solver.θ,
+                solver.κ,
+                nlp,
+            )
+            restoration_info = last_restoration_info()
+            restoration_steps = restoration_info.steps
+            restoration_success = restoration_info.success
+
+            # safeguard for variable bounds
+            lvar = nlp.meta.lvar
+            uvar = nlp.meta.uvar
+            if any(xbar_next .< lvar) || any(xbar_next .> uvar)
+                @warn "Restoration produced infeasible variable bounds; repairing."
+                xbar_next = repair_bounds(xbar_next, lvar, uvar)
+            end
+        end
+
+        if elapsed() >= solver.time_limit_seconds
+            return time_limit_result(xbar_next, k + 1)
+        end
+
+        # Diagnostics / history should now clearly distinguish:
+        # - x_trial   = main-sequence point x^{k+1}
+        # - xbar_next = restored/accepted point \tilde{x}^{k+1}
+        c_bar_next = feasibility_vector(nlp, xbar_next; on_error = :inf)
+        infeas_bar_next = norm(c_bar_next)
+        gplus_bar_next, h_bar_next = feasibility_components(nlp, xbar_next; on_error = :inf)
+        f_bar_next = obj(nlp, xbar_next)
+        nfj_bar_next = normalized_fj_residual(solver, xbar_next, λ0, λg, μh)
+        r_bar_next = nfj_bar_next.r
+        R1_bar_next = nfj_bar_next.R1
+        R2_bar_next = nfj_bar_next.R2
+        restoration_ratio = restoration_called ? safe_ratio(infeas_bar_next, infeas_trial) : 1.0
+        τ_before_update = solver.τ
+        theta_trial, theta_bar_next, tau_updates =
+            update_tau_for_merit_acceptance!(solver, x_trial, xbar_next)
+
+        # Warm-start carry M̂_{k+1} (paper, setup section). The trust-region
+        # ratio ρ_k was computed at acceptance inside find_M_and_solve_subproblem!;
+        # q_k = 1 iff the feasibility-reduction step was invoked at Step 3
+        # (restoration_called). Shrinking is disabled on restoration iterations.
+        if solver.adaptive_M
+            ρq = solver.rho_last
+            grow = !isnan(ρq) && ρq < TR_ETA_LOW
+            shrink = !restoration_called && !isnan(ρq) && ρq >= TR_ETA_HIGH
+            solver.M_prev = grow ? TR_GROW * M_k :
+                            shrink ? max(solver.M_lower, M_k * TR_SHRINK) : M_k
+        end
+
+        push!(history, (
+            iter = k + 1,
+            x_trial = copy(x_trial),
+            x_tilde = copy(xbar_next),
+            fval_main = obj(nlp, x_trial),
+            fval_tilde = f_bar_next,
+            f_trial = obj(nlp, x_trial),
+            f_tilde = f_bar_next,
+            r_fj = r_trial,
+            infeas_main = infeas_trial,
+            infeas_tilde = infeas_bar_next,
+            fj_measure = fj_measure_trial,
+            kkt_residual = kkt_residual_trial,
+            ipopt_dual_infeas = ipopt_kkt_trial.dual_infeas,
+            ipopt_constraint_violation = ipopt_kkt_trial.constraint_violation,
+            ipopt_bound_violation = ipopt_kkt_trial.bound_violation,
+            ipopt_complementarity = ipopt_kkt_trial.complementarity,
+            ipopt_overall_error = ipopt_kkt_trial.overall,
+            lambda0 = nfj_trial.λ0_bar,
+            dnorm = norm(d),
+            M_k = M_k,
+            infeas_trial = infeas_trial,
+            gplus_trial = gplus_trial,
+            gplus_tilde = gplus_bar_next,
+            h_trial = h_trial,
+            h_tilde = h_bar_next,
+            r_trial = r_trial,
+            r_tilde = r_bar_next,
+            r_raw_trial = r_raw_trial,
+            r_nFJ_trial = r_trial,
+            R1_trial = R1_trial,
+            R1_tilde = R1_bar_next,
+            R2_trial = R2_trial,
+            R2_tilde = R2_bar_next,
+            lambda_chi = nfj_trial.chi,
+            lambda0_raw = λ0,
+            lambdaI_raw = copy(λg),
+            lambdaE_raw = copy(μh),
+            lambda0_bar = nfj_report.λ0_bar,
+            lambdaI_bar = copy(nfj_report.λg_bar),
+            lambdaE_bar = copy(nfj_report.μh_bar),
+            theta_trial = theta_trial,
+            theta_tilde = theta_bar_next,
+            tau = solver.τ,
+            tau_updates = tau_updates,
+            M = M_k,
+            restoration_called = restoration_called,
+            restoration_steps = restoration_steps,
+            restoration_success = restoration_success,
+            restoration_ratio = restoration_ratio,
+            accepted_without_restoration = accepted_without_restoration,
+        ))
+
+        if solver.print_iter_details && ((k + 1) % PRINT_ITER_EVERY == 0)
+            @printf(
+                "%5d  f=% .3e  r=% .3e  infeas=% .3e  FJ=% .3e  KKT=% .3e  ip_du=% .3e  ip_pr=% .3e  ip_comp=% .3e  ip_err=% .3e  λ0=% .2e  ||d||=% .2e  rest=%s(%d)  ratio=% .2e\n",
+                k + 1,
+                obj(nlp, x_trial),
+                r_trial,
+                infeas_trial,
+                fj_measure_trial,
+                kkt_residual_trial,
+                ipopt_kkt_trial.dual_infeas,
+                ipopt_kkt_trial.constraint_violation,
+                ipopt_kkt_trial.complementarity,
+                ipopt_kkt_trial.overall,
+                nfj_trial.λ0_bar,
+                norm(d),
+                restoration_called ? "yes" : "no",
+                restoration_steps,
+                restoration_ratio,
+            )
+        end
+
+        if solver.verbose
+            @info "Iter $k update: accepted=$(accepted_without_restoration), " *
+                  "||c(trial)||=$(Printf.@sprintf("%.6e", infeas_trial)), " *
+                  "||c(tilde_next)||=$(Printf.@sprintf("%.6e", infeas_bar_next)), " *
+                  "||g_+(tilde_next)||=$(Printf.@sprintf("%.6e", gplus_bar_next)), " *
+                  "||h(tilde_next)||=$(Printf.@sprintf("%.6e", h_bar_next)), " *
+                  "r_nFJ_trial=$(Printf.@sprintf("%.6e", r_trial)), " *
+                  "χ=$(Printf.@sprintf("%.6e", nfj_trial.chi)), " *
+                  "R1_tilde=$(Printf.@sprintf("%.6e", R1_bar_next)), " *
+                  "R2_tilde=$(Printf.@sprintf("%.6e", R2_bar_next)), " *
+                  "r_nFJ_tilde=$(Printf.@sprintf("%.6e", r_bar_next)), " *
+                  "Θ_trial=$(Printf.@sprintf("%.6e", theta_trial)), " *
+                  "Θ_tilde=$(Printf.@sprintf("%.6e", theta_bar_next)), " *
+                  "τ=$(Printf.@sprintf("%.6e", solver.τ)), " *
+                  "τ_updates=$tau_updates"
+        end
+
+        # next outer iteration starts from \tilde{x}^{k+1}
+        xbar = xbar_next
+    end
+
+    if solver.verbose
+        @warn "Maximum iterations ($(solver.max_iter)) reached"
+    end
+
+    return (
+        x = xbar,
+        f_val = obj(nlp, xbar),
+        c_vals = cons(nlp, xbar),
+        iterations = solver.max_iter,
+        success = false,
+        elapsed_time = elapsed(),
+        status = "MAX_ITER",
+        failure_reason = "maximum_iterations_reached",
+        history = history,
+    )
+end

@@ -1,0 +1,8 @@
+# QCQP instance files (~9 GB, exceeds GitHub limits). Regenerate per
+# data/README.md or obtain from the authors' archive.
+data/qcqp_instances/
+
+.DS_Store
+slurm_logs/
+*.jl.cov
+*.jl.mem

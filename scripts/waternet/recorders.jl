@@ -1,0 +1,62 @@
+# Per-iteration max-dual-variable recorders for the three solvers. Each returns
+# (iters::Vector{Int}, ynorm::Vector{Float64}, extra) so run_all.jl can plot them
+# on one Fig.-2-style axis.
+
+using LinearAlgebra
+include(joinpath(@__DIR__, "waternet.jl"))
+
+# ---------------------------------------------------------------- ISMFD ----------
+using ISMFD
+
+"Run ISMFD on the ADNLPModel and return its per-iteration dual trajectory.
+Config = the paper's waternet run (run_pace_ismfd_ipopt.jl). NOTE: M_lower
+matters for the REPORTED duals here even though the primal trajectory is
+M-independent (Jh is square nonsingular, so the Step-1 QP returns d≈0 and
+restoration does the primal work; the degenerate dual face at d≈0 shifts with
+the M·I scaling). M_lower=1e-1 reproduces the paper's ≈0.58 max dual."
+function record_ismfd(; max_iter = 5000, eps = 1e-6)
+    nlp = waternet_nlp()
+    solver = ISMFDSolver(nlp;
+        verbose = false, print_iter_details = false,
+        max_iter = max_iter, ε = eps, termination = :kkt,
+        subproblem_solver  = ClarabelSolver(),
+        restoration_solver = ProxLinearSolver(),
+        M_lower = 1e-1, adaptive_M = true, β = 1e-3, θ = 500.0, κ = 1e-1)
+    res = solve!(solver)
+    iters, ynorm, lambda0 = ismfd_dual_trajectory(res)
+    return iters, ynorm, (result = res, lambda0 = lambda0)
+end
+
+# ---------------------------------------------------------------- IPOPT ----------
+using JuMP, Ipopt
+
+# Faithful port of the authors' extraction (shared.jl IPOPT_solver_history):
+# re-solve capping max_iter = k for k = 0,1,...,K and read the raw inner
+# multipliers after each capped solve.
+#   y_norm = max(||mult_g||_inf, ||mult_x_L||_inf, ||mult_x_U||_inf)
+# Authors' options: tol=1e-6, max_iter=300, acceptable_iter=99999 (acceptable
+# termination disabled), and for "w/o perturb" bound_relax_factor = 0.0;
+# "w/ perturb" leaves IPOPT's default (1e-8). No scaling override, no start point.
+function record_ipopt(; perturb::Bool, max_iter::Int = 60)
+    iters = Int[]; ynorm = Float64[]
+    for k in 0:max_iter
+        m = waternet_jump()
+        set_optimizer(m, Ipopt.Optimizer)
+        set_silent(m)
+        set_optimizer_attribute(m, "max_iter", k)
+        set_optimizer_attribute(m, "tol", 1e-6)
+        set_optimizer_attribute(m, "acceptable_iter", 99999)
+        perturb || set_optimizer_attribute(m, "bound_relax_factor", 0.0)
+        try
+            optimize!(m)
+        catch
+            # a capped solve can throw before populating; record the last known point
+        end
+        inner = unsafe_backend(m).inner            # Ipopt.IpoptProblem
+        yk = max(norm(inner.mult_g, Inf),
+                 norm(inner.mult_x_L, Inf),
+                 norm(inner.mult_x_U, Inf))
+        push!(iters, k); push!(ynorm, yk)
+    end
+    return iters, ynorm, nothing
+end

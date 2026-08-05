@@ -1,0 +1,9 @@
+status=KKT_success  iterations=3
+max dual (tail 20%)      = 0.585241
+|h1 - h1*|               = 2.958e-11
+sign convention s        = +1
+stationarity ||.||_inf   = 4.554e-11   (grad f + s J'y - z, z = positive part)
+eq-system max residual   = 1.553e-07   (y4+y5-1, y1+y2+a*y4, y1+y3+a*y5)
+complementarity max|v.z| = 4.459e-08
+strict comp min(v+z)     = 0.058146
+lambda0_bar              = 0.531896   ||y||_inf = 0.585241
