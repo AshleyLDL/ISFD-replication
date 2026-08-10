@@ -32,11 +32,26 @@ budget. Success/failure verdicts are reproducible.
 ## `qcqp/`
 
 * `cells/cell_{cvx,ncvx}_n<N>_s<SEED>.csv` — the 50 instance cells written by
-  `scripts/qcqp/run_qcqp.jl`; each holds the ISMFD and the LCPG row at the
+  `scripts/qcqp/run_qcqp.jl`; each holds the ISMFD row and the LCPG row at the
   shared tolerance 1e-4.
-* `qcqp_qshrink_all.csv` — ISMFD rows collected across the grid (paper table).
-* `results_lcpg_subtol/` — LCPG run to the tighter subproblem tolerance
-  1e-10, the comparison rows discussed in the text.
+* `lcpg_subtol/` — the same 50 instances with LCPG's *subproblem* tolerance
+  tightened to 1e-10 (the value ISMFD uses), from
+  `scripts/qcqp/run_qcqp_subtol.jl`.
+* `qcqp_summary.csv` — all three methods in one table, built from the cells by
+  `python3 scripts/qcqp/aggregate.py`, which also prints the per-(setting, n)
+  means behind the paper's comparison:
+
+  | setting | n | ISMFD | LCPG | LCPG (subtol 1e-10) |
+  |---|---|---|---|---|
+  | cvx | 500 | 157.4 (5/5) | 576.6 (4/5) | 576.4 (4/5) |
+  | cvx | 1000 | 126.4 (5/5) | 655.2 (4/5) | 651.2 (5/5) |
+  | cvx | 2000–4000 | 125–153 (5/5) | cap (0/5) | cap (0/5) |
+  | ncvx | 500 | 170.4 (5/5) | 841.0 (2/5) | 762.8 (4/5) |
+  | ncvx | 1000 | 144.4 (5/5) | 920.4 (3/5) | 876.2 (5/5) |
+  | ncvx | 2000–4000 | 182–289 (5/5) | cap (0/5) | cap (0/5) |
+
+  (mean iterations over the 5 seeds, in brackets the number certified at
+  1e-4; "cap" = all seeds hit the 1000-iteration budget.)
 
 ## `waternet/`
 
@@ -46,14 +61,11 @@ budget. Success/failure verdicts are reproducible.
   complementarity) at the returned point.
 * `lambda0_sweep.csv` — `scripts/waternet/lambda0_sweep.jl`, 56 starting
   points × {reselection off, on}.
-* `ismfd.csv`, `ipopt_noperturb.csv`, `ipopt_perturb.csv`, `run.log` — earlier
-  per-iteration dual records kept for provenance; superseded by
-  `dual_trajectories.csv`.
 
 ## `bqw/`
 
 * `summary.csv`, `trajectories.csv` — `scripts/bqw/run_all.jl`.
-* `fig_multipliers.png` — multiplier-behavior figure built from
+* `fig_multipliers.png` — `python3 scripts/bqw/plot_results.py`, from
   `trajectories.csv`.
 
 The ISMFD and BQW-Algorithm-1 rows are deterministic. The Ipopt rows on P1
