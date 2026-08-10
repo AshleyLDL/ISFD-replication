@@ -1,6 +1,6 @@
 # Driver: waternet dual-trajectory comparison, ISMFD + IPOPT legs.
 # Writes ismfd.csv, ipopt_noperturb.csv, ipopt_perturb.csv to ~/scratch/myproject/waternet_results.
-# Includes ONLY waternet.jl (recorders.jl needs OnePhase, which is not installed).
+# Includes ONLY waternet.jl (standalone ISMFD + Ipopt recorder).
 
 using LinearAlgebra, Printf
 include(joinpath(@__DIR__, "waternet.jl"))

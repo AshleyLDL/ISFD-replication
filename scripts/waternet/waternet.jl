@@ -2,7 +2,7 @@
 # 3-node, 3-pipe toy where MFCQ fails at the (physically meaningful) optimum, so
 # the Lagrange-multiplier set is unbounded and IPMs that reduce primal feasibility
 # too fast let ||y||_inf blow up. Used to compare the dual trajectories of ISMFD,
-# OnePhase (Hinder-Ye "well-behaved" IPM) and IPOPT.
+# and IPOPT.
 #
 # IMPORTANT — we reproduce the AUTHORS' CODE instance (build_drink() in
 # github.com/ohinder/lagrange-multipliers-behavior, results/results.jl), NOT the
@@ -40,7 +40,7 @@ ploss(x) = sign(x) * abs(x)^THETA
 "Analytic optimum, for validation. Order [x1,x2,x3,h1,h2,h3]."
 const WATERNET_XSTAR = [0.5, 0.5, 0.0, 0.5^THETA, 0.0, 0.0]
 
-"Build the drinking-water problem as an ADNLPModel (feeds ISMFD and OnePhase).
+"Build the drinking-water problem as an ADNLPModel (feeds ISMFD).
 Default x0 mimics IPOPT's effective start: JuMP gives no start point (zeros) and
 IPOPT's bound_push moves it ~1e-2 inside the nonnegativity bounds."
 function waternet_nlp(; x0 = fill(1e-2, 6))

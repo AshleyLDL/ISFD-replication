@@ -3,7 +3,7 @@
 Every file here was produced by the scripts in `scripts/` running against the
 single `src/` tree of this repository, in one full campaign on a Linux cluster
 (Julia 1.12.5, 4 cores per cell, 3600 s per CUTEst cell). Nothing is carried
-over from development runs, with the one exception noted under `waternet/`.
+over from development runs.
 
 ## `cutest/`
 
@@ -46,11 +46,6 @@ budget. Success/failure verdicts are reproducible.
   complementarity) at the returned point.
 * `lambda0_sweep.csv` — `scripts/waternet/lambda0_sweep.jl`, 56 starting
   points × {reselection off, on}.
-* `onephase.csv` — **the one archived file**: the OnePhase (Hinder–Ye) row
-  needs OnePhase.jl, which pins an incompatible JuMP/MOI generation and is
-  therefore not in this repository's `Manifest.toml`. See
-  `scripts/waternet/recorders_onephase.jl` to regenerate it in a separate
-  environment.
 * `ismfd.csv`, `ipopt_noperturb.csv`, `ipopt_perturb.csv`, `run.log` — earlier
   per-iteration dual records kept for provenance; superseded by
   `dual_trajectories.csv`.

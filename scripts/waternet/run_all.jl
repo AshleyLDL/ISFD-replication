@@ -3,10 +3,7 @@
 # at the optimum, the multiplier set is unbounded, and interior-point methods
 # let ||y||_inf blow up; ISMFD keeps bounded multipliers.
 #
-# Runs ISMFD and IPOPT (with/without bound relaxation) under this repository's
-# pinned environment; the OnePhase row additionally requires OnePhase.jl (see
-# recorders_onephase.jl), otherwise it is skipped and the paper's archived row
-# in results/waternet/onephase.csv stands in.
+# Runs ISMFD and IPOPT (with and without bound relaxation).
 #
 # Writes (repo-level):
 #   results/waternet/dual_trajectories.csv   (long: solver, iter, y_norm)
@@ -15,13 +12,6 @@
 # Run:  julia --project=. scripts/waternet/run_all.jl
 include(joinpath(@__DIR__, "recorders.jl"))
 using Printf
-
-const HAVE_ONEPHASE = try
-    include(joinpath(@__DIR__, "recorders_onephase.jl")); true
-catch e
-    @warn "OnePhase.jl not available; skipping the OnePhase row" exception=e
-    false
-end
 
 const RESULTS = joinpath(@__DIR__, "..", "..", "results", "waternet")
 mkpath(RESULTS)
@@ -44,19 +34,11 @@ function main()
     h1err = abs(res.x[4] - 0.5^1.8)
     h1err <= 1e-4 || @warn "ISMFD h1 deviates from analytic optimum" h1err
 
-    if HAVE_ONEPHASE
-        println("[2] OnePhase ...")
-        o_it, o_y, o_extra = record_onephase()
-        push!(runs, ("OnePhase", o_it, o_y))
-        @printf("    status=%s  iters=%d  tail-max ||y||=%.4f\n",
-                o_extra.status, length(o_it), tail_max(o_y))
-    end
-
-    println("[3] IPOPT (w/o perturb) ...")
+    println("[2] IPOPT (w/o perturb) ...")
     p0_it, p0_y, _ = record_ipopt(perturb = false)
     push!(runs, ("Ipopt w/o perturb", p0_it, p0_y))
 
-    println("[4] IPOPT (w/ perturb) ...")
+    println("[3] IPOPT (w/ perturb) ...")
     p1_it, p1_y, _ = record_ipopt(perturb = true)
     push!(runs, ("Ipopt w/ perturb", p1_it, p1_y))
 
