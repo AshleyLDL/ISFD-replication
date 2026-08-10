@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+MADSEN,GN-sob,true,KKT_success,16,24.6,8.164739e-05,0.000000e+00,6.165141e-01

@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ALLINITC,PL-fo,false,TIME_LIMIT,17231,3600.2,3.266639e+00,6.121281e-11,3.967935e+00

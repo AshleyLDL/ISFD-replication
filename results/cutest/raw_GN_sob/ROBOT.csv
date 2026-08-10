@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ROBOT,GN-sob,true,KKT_success,6,27.2,6.018372e-12,6.069599e-07,6.593295e+00

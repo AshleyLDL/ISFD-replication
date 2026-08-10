@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+BT8,PG-fo,false,MAX_ITER,50000,25.3,2.220463e-16,1.582476e-05,4.999965e-01

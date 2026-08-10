@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+FCCU,PG-fo,true,KKT_success,134,11.4,9.365142e-05,8.354393e-08,3.716435e-02

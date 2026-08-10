@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+KIWCRESC,PL-sob,true,KKT_success,14,24.3,8.898056e-05,0.000000e+00,8.898214e-05

@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ERRINBAR,PG-sob,false,MAX_ITER,50000,59.7,5.019013e-03,6.555182e-06,9.546169e+00

@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+QPCBLEND,PG-sob,true,KKT_success,9,11.9,2.520277e-05,5.146751e-12,-1.459758e-03

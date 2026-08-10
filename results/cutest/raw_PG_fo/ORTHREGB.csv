@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ORTHREGB,PG-fo,true,KKT_success,551,13.2,1.370381e-10,9.897834e-06,4.693107e-21

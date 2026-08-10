@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+EIGMINB,PL-fo,true,KKT_success,7,27.5,5.477302e-13,2.440788e-08,9.674354e-04

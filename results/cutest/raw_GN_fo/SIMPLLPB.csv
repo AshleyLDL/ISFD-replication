@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+SIMPLLPB,GN-fo,true,KKT_success,9,28.0,6.518098e-05,0.000000e+00,7.333985e-01

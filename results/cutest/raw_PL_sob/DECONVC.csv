@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DECONVC,PL-sob,true,KKT_success,721,44.6,9.997365e-05,1.335459e-07,2.434291e-06

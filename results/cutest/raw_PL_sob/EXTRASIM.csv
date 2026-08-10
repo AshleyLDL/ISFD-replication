@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+EXTRASIM,PL-sob,true,KKT_success,3,24.9,2.507483e-12,9.124284e-10,1.000000e+00

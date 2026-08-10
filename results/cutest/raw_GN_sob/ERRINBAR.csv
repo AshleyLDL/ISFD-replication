@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ERRINBAR,GN-sob,false,TIME_LIMIT,11130,3600.6,2.955245e-03,7.494921e-06,8.302538e+00

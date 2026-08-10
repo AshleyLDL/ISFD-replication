@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+POLAK6,PL-sob,true,KKT_success,22,26.5,5.141714e-05,0.000000e+00,-4.399995e+01

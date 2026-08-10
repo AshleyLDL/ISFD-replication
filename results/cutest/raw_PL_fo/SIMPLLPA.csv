@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+SIMPLLPA,PL-fo,true,KKT_success,8,23.9,8.756613e-05,0.000000e+00,5.000876e-01

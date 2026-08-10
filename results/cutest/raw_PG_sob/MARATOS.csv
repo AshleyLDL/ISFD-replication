@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+MARATOS,PG-sob,true,KKT_success,25,13.4,6.328855e-05,1.235472e-07,-1.000000e+00

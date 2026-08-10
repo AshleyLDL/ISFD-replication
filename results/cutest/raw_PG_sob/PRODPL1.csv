@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+PRODPL1,PG-sob,false,MAX_ITER,50000,147.4,4.089223e+00,8.981509e-04,1.587221e+01

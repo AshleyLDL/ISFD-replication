@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+HS34,PG-sob,true,KKT_success,20,11.1,3.607638e-05,0.000000e+00,-8.339964e-01

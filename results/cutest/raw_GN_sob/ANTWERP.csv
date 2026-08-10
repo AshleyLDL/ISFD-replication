@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ANTWERP,GN-sob,true,KKT_success,38,38.6,9.484549e-05,5.150161e-07,9.814025e-06

@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+TARGUS,GN-sob,false,TIME_LIMIT,1176,3600.4,6.153350e+00,3.197555e-06,1.145040e+03

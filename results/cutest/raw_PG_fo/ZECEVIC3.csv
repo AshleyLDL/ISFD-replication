@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ZECEVIC3,PG-fo,true,KKT_success,8,11.2,4.327557e-05,0.000000e+00,1.178081e+00

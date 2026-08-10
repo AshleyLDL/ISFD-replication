@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DALLASM,GN-fo,false,TIME_LIMIT,12624,3602.3,1.487942e-03,1.566294e-06,-3.229048e-01

@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+A4X12,PG-fo,false,MAX_ITER,50000,863.1,1.506518e+00,6.797097e-04,-4.585682e-01

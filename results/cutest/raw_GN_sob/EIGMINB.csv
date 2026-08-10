@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+EIGMINB,GN-sob,true,KKT_success,135,31.9,5.528660e-13,9.945686e-06,9.674485e-04

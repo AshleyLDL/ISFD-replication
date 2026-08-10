@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+HIMMELP3,PG-sob,true,KKT_success,5,12.5,4.210119e-11,0.000000e+00,-5.901318e+01

@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+LEAKNET,GN-sob,false,TIME_LIMIT,3060,3601.3,2.957566e-03,4.985320e-06,8.066851e+00

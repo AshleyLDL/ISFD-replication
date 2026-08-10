@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+MRIBASIS,PG-fo,true,KKT_success,16411,54.0,1.377869e-06,9.950630e-06,1.821790e+01

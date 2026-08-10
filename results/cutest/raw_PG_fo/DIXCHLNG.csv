@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DIXCHLNG,PG-fo,true,KKT_success,564,11.7,9.997676e-05,3.320637e-07,2.573458e-02

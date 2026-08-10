@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ALLINITA,PG-sob,true,KKT_success,3110,16.8,1.462654e-05,9.842022e-06,4.154982e+00

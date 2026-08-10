@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+HAIFAM,PG-sob,true,KKT_success,34054,211.6,9.999538e-05,0.000000e+00,-4.495174e-01

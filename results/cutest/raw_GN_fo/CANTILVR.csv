@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+CANTILVR,GN-fo,true,KKT_success,32,24.5,8.069969e-05,0.000000e+00,1.339956e+00

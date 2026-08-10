@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+LAUNCH,GN-fo,false,TIME_LIMIT,3723,3600.1,2.884199e-04,1.976498e-06,1.149428e-01

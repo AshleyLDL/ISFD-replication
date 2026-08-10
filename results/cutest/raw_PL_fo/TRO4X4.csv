@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+TRO4X4,PL-fo,false,MAX_ITER,50000,1426.9,8.060853e-03,4.427371e-07,9.000561e+00

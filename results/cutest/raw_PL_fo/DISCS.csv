@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DISCS,PL-fo,false,MAX_ITER,50000,804.4,4.454539e+01,3.266068e+00,3.258742e+01

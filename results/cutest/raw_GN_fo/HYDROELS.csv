@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+HYDROELS,GN-fo,false,MAX_ITER,50000,587.3,3.937767e-01,0.000000e+00,-3.448463e+06

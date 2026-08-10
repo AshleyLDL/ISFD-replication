@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+CHACONN2,PG-fo,true,KKT_success,41,10.9,3.722592e-05,0.000000e+00,2.000037e+00

@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ROBOT,PG-fo,true,KKT_success,209,11.5,2.699829e-13,9.678765e-06,6.593231e+00

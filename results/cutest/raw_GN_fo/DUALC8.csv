@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DUALC8,GN-fo,true,KKT_success,63,27.8,8.398635e-05,1.346146e-10,6.210733e-01

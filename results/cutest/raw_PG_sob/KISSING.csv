@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+KISSING,PG-sob,true,KKT_success,60,17.7,6.419632e-05,2.242100e-08,1.000064e+00

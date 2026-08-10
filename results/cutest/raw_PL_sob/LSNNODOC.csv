@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+LSNNODOC,PL-sob,true,KKT_success,31,13.0,5.099970e-10,8.331852e-15,4.808004e-02

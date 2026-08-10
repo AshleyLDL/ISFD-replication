@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+HS79,PL-fo,true,KKT_success,30,25.5,9.066584e-05,1.917957e-08,3.938842e-02

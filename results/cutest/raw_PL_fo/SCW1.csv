@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+SCW1,PL-fo,true,KKT_success,34,25.2,4.632633e-05,0.000000e+00,-2.376790e+00

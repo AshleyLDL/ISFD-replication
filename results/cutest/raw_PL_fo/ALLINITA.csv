@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ALLINITA,PL-fo,true,KKT_success,11,25.7,5.103322e-05,2.979819e-07,4.161062e+00

@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DISC2,GN-sob,true,KKT_success,690,212.7,9.861423e-05,4.519177e-06,1.562498e+00

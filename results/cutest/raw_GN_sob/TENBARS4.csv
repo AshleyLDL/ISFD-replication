@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+TENBARS4,GN-sob,true,KKT_success,9606,1239.9,9.974304e-05,5.079369e-06,6.635047e+02

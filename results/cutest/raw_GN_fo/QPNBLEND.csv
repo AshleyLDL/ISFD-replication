@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+QPNBLEND,GN-fo,true,KKT_success,36,11.3,6.571897e-05,5.309229e-12,-1.704402e-03

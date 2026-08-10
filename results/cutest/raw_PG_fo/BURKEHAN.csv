@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+BURKEHAN,PG-fo,false,MAX_ITER,50000,28.5,1.324009e+03,1.000000e+00,0.000000e+00

@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+LOOTSMA,GN-sob,true,KKT_success,52,26.8,8.985708e-05,0.000000e+00,7.071081e-01

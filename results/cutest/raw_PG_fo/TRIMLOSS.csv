@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+TRIMLOSS,PG-fo,false,MAX_ITER,50000,417.5,1.638032e+06,9.224966e+00,1.277851e-01

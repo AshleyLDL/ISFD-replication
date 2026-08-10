@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ODFITS,GN-fo,true,KKT_success,629,25.3,9.928578e-05,1.494766e-10,-2.380027e+03

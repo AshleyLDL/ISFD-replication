@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+AIRPORT,PG-sob,false,MAX_ITER,50000,395.9,5.169540e+06,0.000000e+00,4.878656e+04

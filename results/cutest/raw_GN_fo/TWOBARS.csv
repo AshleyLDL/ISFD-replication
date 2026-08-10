@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+TWOBARS,GN-fo,true,KKT_success,16,25.4,8.193295e-05,0.000000e+00,1.066778e+00

@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+SYNTHES1,GN-sob,true,KKT_success,14,11.6,7.818463e-05,0.000000e+00,8.260910e-02

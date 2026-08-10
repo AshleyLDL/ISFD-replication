@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DNIEPER,PG-sob,true,KKT_success,5801,26.4,3.658755e-07,9.038242e-09,9.395496e+02

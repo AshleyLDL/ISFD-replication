@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DISC2,PG-sob,false,MAX_ITER,50000,78.8,2.894521e-02,2.640585e+00,1.820922e-12

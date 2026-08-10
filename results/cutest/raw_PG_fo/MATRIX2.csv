@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+MATRIX2,PG-fo,true,KKT_success,121,10.0,9.347047e-05,0.000000e+00,3.534948e-09

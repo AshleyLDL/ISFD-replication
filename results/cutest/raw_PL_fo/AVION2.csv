@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+AVION2,PL-fo,false,MAX_ITER,50000,382.9,1.035433e-03,1.272542e-08,4.115108e+03

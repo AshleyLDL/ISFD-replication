@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+HIMMELBI,PL-sob,true,KKT_success,47559,176.4,9.805637e-05,0.000000e+00,-6.231299e+01

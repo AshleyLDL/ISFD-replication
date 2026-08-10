@@ -1,0 +1,3 @@
+setting,n,seed,method,obj,kkt,iters,time,certified
+ncvx,500,3,ISMFD,-2.9930336495e+01,7.961688e-05,192,21.4,true
+ncvx,500,3,LCPG,-2.9930333274e+01,6.431569e-04,1000,196.6,false

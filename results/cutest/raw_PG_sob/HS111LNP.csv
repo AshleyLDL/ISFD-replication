@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+HS111LNP,PG-sob,true,KKT_success,1062,15.2,9.981338e-05,1.403661e-08,-1.310292e+01

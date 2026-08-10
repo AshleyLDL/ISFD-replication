@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+OPTCNTRL,PG-fo,true,KKT_success,1028,12.2,9.497516e-08,9.662787e-06,5.499978e+02

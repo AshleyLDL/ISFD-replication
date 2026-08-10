@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+MADSEN,PL-sob,true,KKT_success,16,24.2,8.166521e-05,0.000000e+00,6.165141e-01

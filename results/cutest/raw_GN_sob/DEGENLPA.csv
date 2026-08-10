@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DEGENLPA,GN-sob,false,TIME_LIMIT,3889,3600.5,1.280513e-06,8.174762e-05,2.003131e-02

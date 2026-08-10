@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+CSFI1,GN-fo,true,KKT_success,418,121.7,9.907008e-05,1.943831e-06,-4.907511e+01

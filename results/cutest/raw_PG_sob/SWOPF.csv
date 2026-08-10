@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+SWOPF,PG-sob,false,MAX_ITER,50000,194.0,1.351530e-05,1.076705e+00,-2.485146e+00

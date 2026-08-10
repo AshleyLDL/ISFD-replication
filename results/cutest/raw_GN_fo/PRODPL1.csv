@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+PRODPL1,GN-fo,true,KKT_success,110,75.5,9.777999e-05,9.163166e-06,7.147878e+00

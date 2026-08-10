@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+GMNCASE4,PG-sob,false,TIME_LIMIT,26145,3600.1,1.260810e+00,2.316564e-07,3.220800e+01

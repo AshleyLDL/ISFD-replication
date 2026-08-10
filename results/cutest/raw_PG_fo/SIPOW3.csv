@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+SIPOW3,PG-fo,true,KKT_success,22,11.5,9.615642e-05,0.000000e+00,5.347548e-01

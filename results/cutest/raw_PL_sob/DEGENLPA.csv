@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DEGENLPA,PL-sob,true,KKT_success,3,26.5,5.965358e-08,1.310797e-07,2.295347e-02

@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+MESH,GN-fo,false,MAX_ITER,50000,135.8,7.812590e+02,1.494077e-06,-1.954169e+04

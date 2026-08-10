@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+POLYGON,PL-sob,true,KKT_success,196,86.9,9.968390e-05,0.000000e+00,-7.850441e-01

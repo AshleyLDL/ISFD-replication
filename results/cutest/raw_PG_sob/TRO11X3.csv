@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+TRO11X3,PG-sob,false,MAX_ITER,50000,533.4,6.692164e-01,6.546537e-01,-2.877693e+00

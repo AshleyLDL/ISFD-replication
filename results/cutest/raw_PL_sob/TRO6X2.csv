@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+TRO6X2,PL-sob,false,TIME_LIMIT,4778,3600.6,8.777288e+02,5.903261e-01,7.607532e+00

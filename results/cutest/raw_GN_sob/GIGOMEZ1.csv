@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+GIGOMEZ1,GN-sob,true,KKT_success,17,25.2,6.618568e-05,0.000000e+00,-2.999934e+00

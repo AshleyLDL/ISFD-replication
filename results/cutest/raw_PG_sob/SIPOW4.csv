@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+SIPOW4,PG-sob,true,KKT_success,23,11.5,8.265576e-05,0.000000e+00,2.724447e-01

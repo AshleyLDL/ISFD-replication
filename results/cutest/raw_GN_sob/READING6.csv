@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+READING6,GN-sob,false,TIME_LIMIT,2201,3601.6,1.865470e-03,1.192639e-05,-1.446592e+02

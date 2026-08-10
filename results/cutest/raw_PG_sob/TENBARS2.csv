@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+TENBARS2,PG-sob,false,MAX_ITER,50000,61.6,8.824914e-02,1.126904e+02,5.060388e+02

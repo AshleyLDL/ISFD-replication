@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+LOTSCHD,GN-fo,true,KKT_success,4,25.8,4.310595e-11,6.527007e-06,2.398415e+03

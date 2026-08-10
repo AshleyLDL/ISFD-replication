@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+MARATOS,GN-fo,true,KKT_success,24,29.3,4.040990e-05,1.136647e-07,-1.000000e+00

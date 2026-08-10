@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+FLT,GN-fo,true,KKT_success,52,28.6,0.000000e+00,9.886980e-06,0.000000e+00

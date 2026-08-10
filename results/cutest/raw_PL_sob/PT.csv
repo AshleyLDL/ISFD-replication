@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+PT,PL-sob,true,KKT_success,9,28.9,6.073587e-05,0.000000e+00,1.784550e-01

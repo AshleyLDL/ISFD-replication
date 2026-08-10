@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+WACHBIEG,PG-fo,true,KKT_success,34,12.0,1.306134e-11,8.310791e-06,1.000001e+00

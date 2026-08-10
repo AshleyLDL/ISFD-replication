@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+TENBARS2,GN-sob,false,TIME_LIMIT,8982,3600.2,3.128458e-03,4.884028e-06,6.432677e+02

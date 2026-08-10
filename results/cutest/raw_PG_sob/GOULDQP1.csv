@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+GOULDQP1,PG-sob,true,KKT_success,5264,17.1,4.460777e-05,1.517452e-11,-3.477672e+00

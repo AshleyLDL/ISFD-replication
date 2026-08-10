@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+WATER,GN-sob,false,TIME_LIMIT,7309,3600.4,1.348889e-03,2.324879e-06,5.026163e+01

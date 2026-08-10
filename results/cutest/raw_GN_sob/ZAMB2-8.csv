@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ZAMB2-8,GN-sob,false,TIME_LIMIT,1207,3601.7,1.620907e-04,8.728719e-06,-1.526020e-01

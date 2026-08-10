@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DEMYMALO,PL-fo,true,KKT_success,15,24.1,9.620191e-05,0.000000e+00,-2.999904e+00

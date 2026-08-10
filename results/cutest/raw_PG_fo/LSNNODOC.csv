@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+LSNNODOC,PG-fo,true,KKT_success,29,10.8,1.714167e-09,9.024959e-15,4.808004e-02

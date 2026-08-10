@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+QCNEW,PG-sob,true,KKT_success,1,10.5,5.631632e-10,0.000000e+00,-8.173932e-02

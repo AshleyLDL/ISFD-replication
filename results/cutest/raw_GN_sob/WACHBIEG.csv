@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+WACHBIEG,GN-sob,true,KKT_success,12,25.6,5.056029e-11,7.131290e-07,1.000000e+00

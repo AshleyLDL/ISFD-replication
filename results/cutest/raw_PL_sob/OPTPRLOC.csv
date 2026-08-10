@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+OPTPRLOC,PL-sob,true,KKT_success,60,26.9,6.462336e-05,0.000000e+00,-1.641977e+01

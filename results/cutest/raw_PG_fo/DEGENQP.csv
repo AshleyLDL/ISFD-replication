@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DEGENQP,PG-fo,true,KKT_success,17,10.7,7.534634e-05,3.188086e-19,7.534597e-05

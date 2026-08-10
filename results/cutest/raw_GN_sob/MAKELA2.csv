@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+MAKELA2,GN-sob,true,KKT_success,10,26.7,5.248650e-05,0.000000e+00,7.200052e+00

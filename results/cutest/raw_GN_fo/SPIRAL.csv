@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+SPIRAL,GN-fo,true,KKT_success,7953,13.6,9.752011e-05,0.000000e+00,5.085153e-07

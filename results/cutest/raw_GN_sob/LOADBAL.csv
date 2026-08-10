@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+LOADBAL,GN-sob,true,KKT_success,1183,13.1,9.986691e-05,1.733896e-12,4.528782e-01

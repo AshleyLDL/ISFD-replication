@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+HIMMELP5,PL-fo,true,KKT_success,18,25.5,2.215947e-11,0.000000e+00,-1.976146e+01

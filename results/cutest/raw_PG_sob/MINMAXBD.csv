@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+MINMAXBD,PG-sob,true,KKT_success,89,12.5,5.012176e-05,0.000000e+00,1.157065e+02

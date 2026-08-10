@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+HALDMADS,PG-fo,true,KKT_success,16,11.0,7.846223e-05,0.000000e+00,2.008347e-04

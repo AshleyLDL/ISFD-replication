@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+A4X12,GN-fo,false,TIME_LIMIT,17849,3600.2,1.322769e+00,2.615384e-04,-6.287904e-01

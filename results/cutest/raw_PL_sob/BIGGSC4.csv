@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+BIGGSC4,PL-sob,true,KKT_success,90,27.5,9.637020e-05,0.000000e+00,-2.449990e+01

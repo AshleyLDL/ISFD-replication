@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+BATCH,PG-fo,false,MAX_ITER,50000,230.5,7.051558e+00,6.472200e-04,2.140564e+03

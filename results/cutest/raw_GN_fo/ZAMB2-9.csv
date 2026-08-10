@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ZAMB2-9,GN-fo,false,TIME_LIMIT,1479,3601.3,1.406749e-04,4.055200e-06,-3.503516e-01

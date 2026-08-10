@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DALLASS,GN-sob,false,MAX_ITER,50000,107.6,2.409344e-04,4.319617e-09,-3.877391e-01

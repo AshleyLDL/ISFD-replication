@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ACOPR14,GN-sob,true,KKT_success,53,64.1,9.713543e-05,1.938655e-06,2.020382e+00

@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+SSEBNLN,PL-sob,false,TIME_LIMIT,1114,3603.1,9.292297e+00,1.216637e-10,1.669249e+04

@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+CRESC50,PG-sob,true,KKT_success,36618,88.2,9.999833e-05,0.000000e+00,1.292738e-01

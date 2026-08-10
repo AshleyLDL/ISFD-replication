@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DEGENQP,GN-sob,true,KKT_success,17,11.6,7.534547e-05,1.412489e-19,7.534596e-05

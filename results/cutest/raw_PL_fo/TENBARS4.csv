@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+TENBARS4,PL-fo,true,KKT_success,5481,39.5,9.903500e-05,9.399250e-10,6.635047e+02

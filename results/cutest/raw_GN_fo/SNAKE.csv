@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+SNAKE,GN-fo,false,MAX_ITER,50000,46.0,6.923846e-02,0.000000e+00,7.053024e-02

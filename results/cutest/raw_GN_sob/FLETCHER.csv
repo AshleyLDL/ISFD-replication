@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+FLETCHER,GN-sob,true,KKT_success,1061,71.0,9.807726e-05,4.965859e-07,1.952546e+01

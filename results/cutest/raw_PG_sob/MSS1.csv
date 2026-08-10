@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+MSS1,PG-sob,false,MAX_ITER,50000,284.9,1.429550e-01,4.209576e-07,-1.076626e-01

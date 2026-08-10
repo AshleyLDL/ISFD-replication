@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+TAME,PG-fo,true,KKT_success,5,11.4,1.770318e-11,3.017485e-07,0.000000e+00

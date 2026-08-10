@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+MRIBASIS,PG-sob,true,KKT_success,16410,61.8,1.370592e-06,9.954328e-06,1.821790e+01

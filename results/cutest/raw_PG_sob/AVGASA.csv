@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+AVGASA,PG-sob,true,KKT_success,16,12.1,6.275221e-05,0.000000e+00,-1.323345e+00

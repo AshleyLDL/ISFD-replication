@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+SMBANK,PG-fo,false,MAX_ITER,50000,264.9,5.098523e-01,2.104038e-09,-1.966582e+05

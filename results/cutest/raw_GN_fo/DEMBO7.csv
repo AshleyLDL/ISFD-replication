@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DEMBO7,GN-fo,false,MAX_ITER,50000,310.4,1.778078e-01,1.735176e-05,3.116163e-01

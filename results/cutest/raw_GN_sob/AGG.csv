@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+AGG,GN-sob,false,TIME_LIMIT,29404,3600.1,1.952309e+05,2.816334e+00,-1.891312e+05

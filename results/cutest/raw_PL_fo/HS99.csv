@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+HS99,PL-fo,false,MAX_ITER,50000,556.1,1.797989e-03,1.700019e-06,-3.456346e+00

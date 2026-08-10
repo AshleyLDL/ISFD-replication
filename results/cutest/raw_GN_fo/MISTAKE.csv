@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+MISTAKE,GN-fo,true,KKT_success,24,24.8,3.683805e-05,0.000000e+00,-1.000000e+00

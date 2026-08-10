@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+HS109,PG-sob,false,MAX_ITER,50000,78.6,1.377008e+05,3.970071e+04,3.090303e+02

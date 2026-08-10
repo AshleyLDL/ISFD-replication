@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+TRY-B,GN-fo,true,KKT_success,7,24.9,1.860977e-07,3.669707e-06,5.555576e-02

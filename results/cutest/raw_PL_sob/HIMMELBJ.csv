@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+HIMMELBJ,PL-sob,true,KKT_success,9698,49.1,9.999362e-05,1.466941e-09,-4.518264e+01

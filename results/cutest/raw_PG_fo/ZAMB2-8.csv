@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ZAMB2-8,PG-fo,true,KKT_success,2575,21.4,9.996402e-05,8.709133e-08,-1.528781e-01

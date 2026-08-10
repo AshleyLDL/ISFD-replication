@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+TRO4X4,GN-fo,true,KKT_success,3849,3536.1,9.997622e-05,9.423924e-06,8.999885e+00

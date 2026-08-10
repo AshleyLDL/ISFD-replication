@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+BURKEHAN,PL-fo,false,TIME_LIMIT,22381,3600.2,2.432358e+01,1.000000e+00,-3.033763e-06

@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DIPIGRI,GN-fo,true,KKT_success,855,10.6,9.972733e-05,0.000000e+00,6.806301e+00

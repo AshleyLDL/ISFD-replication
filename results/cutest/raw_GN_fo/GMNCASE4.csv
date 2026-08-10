@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+GMNCASE4,GN-fo,false,TIME_LIMIT,31030,3600.1,9.246323e-01,1.816478e-07,3.220800e+01

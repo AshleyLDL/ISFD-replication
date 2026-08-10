@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+POLAK3,GN-fo,true,KKT_success,60,26.0,8.484165e-05,0.000000e+00,5.933003e+00

@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+GENHS28,PL-fo,true,KKT_success,19,24.3,9.227496e-05,1.550656e-08,1.158968e-01

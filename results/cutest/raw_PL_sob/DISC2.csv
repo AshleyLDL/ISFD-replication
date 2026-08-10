@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DISC2,PL-sob,true,KKT_success,492,32.4,9.697593e-05,6.260350e-08,1.562500e+00

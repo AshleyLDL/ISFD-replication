@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ACOPP14,PL-fo,true,KKT_success,64,26.6,5.655478e-05,4.245221e-10,2.020381e+00

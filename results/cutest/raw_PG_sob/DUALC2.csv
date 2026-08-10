@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DUALC2,PG-sob,true,KKT_success,30308,165.1,9.743016e-05,1.575205e-07,1.483705e-02

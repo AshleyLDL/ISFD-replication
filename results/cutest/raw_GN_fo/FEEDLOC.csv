@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+FEEDLOC,GN-fo,false,MAX_ITER,50000,963.3,7.521160e-01,6.012695e-06,5.821060e-01

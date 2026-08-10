@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+RK23,GN-sob,true,KKT_success,16,28.0,1.917584e-11,2.047768e-06,8.332861e-02

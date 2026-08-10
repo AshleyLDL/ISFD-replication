@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+HS35MOD,GN-fo,true,KKT_success,28,10.0,9.190003e-05,0.000000e+00,6.250002e-02

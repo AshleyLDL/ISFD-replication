@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+HS56,GN-fo,false,MAX_ITER,50000,125.9,1.891425e-03,4.091956e-07,-3.456001e+00

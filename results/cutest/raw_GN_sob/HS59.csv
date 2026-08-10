@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+HS59,GN-sob,true,KKT_success,20,27.8,9.978848e-05,0.000000e+00,-6.497637e+00

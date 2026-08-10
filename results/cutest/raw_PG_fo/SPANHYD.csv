@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+SPANHYD,PG-fo,true,KKT_success,1120,14.4,9.955950e-05,1.066866e-11,9.650650e-06

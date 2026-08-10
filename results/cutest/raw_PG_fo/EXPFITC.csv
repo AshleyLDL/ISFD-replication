@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+EXPFITC,PG-fo,true,KKT_success,1529,19.6,9.999099e-05,0.000000e+00,2.227500e-04

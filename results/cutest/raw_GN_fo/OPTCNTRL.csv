@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+OPTCNTRL,GN-fo,false,TIME_LIMIT,3268,3601.1,6.645022e-08,1.568542e-05,5.499968e+02

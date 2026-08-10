@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+PORTSNQP,PL-sob,true,KKT_success,11,25.8,8.656799e-05,3.590597e-12,6.466435e-01

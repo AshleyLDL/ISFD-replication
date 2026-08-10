@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ELATTAR,PG-fo,false,MAX_ITER,50000,139.9,1.625089e+01,1.433324e+02,1.110919e+00

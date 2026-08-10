@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+PORTFL3,GN-sob,true,KKT_success,37,11.5,9.548954e-05,4.006462e-12,3.275024e-02

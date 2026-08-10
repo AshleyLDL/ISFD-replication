@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+BYRDSPHR,PG-sob,true,KKT_success,55,12.7,2.089627e-06,4.020110e-06,-4.683301e+00

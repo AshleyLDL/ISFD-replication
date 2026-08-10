@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+SUPERSIM,PL-sob,true,KKT_success,2,25.5,1.136136e-11,5.746315e-10,6.666667e-01

@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+ALSOTAME,PL-fo,true,KKT_success,6,25.0,1.663236e-09,3.840261e-12,4.104250e-02

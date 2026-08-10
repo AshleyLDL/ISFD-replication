@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+TRUSPYR2,PL-sob,true,KKT_success,2132,39.0,9.941068e-05,4.700715e-10,1.122884e+01

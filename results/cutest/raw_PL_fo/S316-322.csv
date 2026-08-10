@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+S316-322,PL-fo,true,KKT_success,4,23.9,0.000000e+00,3.003652e-06,8.357851e+00

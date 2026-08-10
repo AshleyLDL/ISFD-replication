@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+PORTFL1,PG-sob,true,KKT_success,38,13.5,9.443539e-05,4.011153e-12,2.048680e-02

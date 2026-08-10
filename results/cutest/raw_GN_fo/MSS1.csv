@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+MSS1,GN-fo,true,KKT_success,1067,30.6,7.203689e-05,3.059162e-09,-1.666667e-01

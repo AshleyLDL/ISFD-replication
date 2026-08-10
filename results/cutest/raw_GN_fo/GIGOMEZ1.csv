@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+GIGOMEZ1,GN-fo,true,KKT_success,17,25.4,6.618567e-05,0.000000e+00,-2.999934e+00

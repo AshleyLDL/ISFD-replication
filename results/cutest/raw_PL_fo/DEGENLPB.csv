@@ -1,0 +1,2 @@
+problem,variant,success,status,iterations,time,kkt,infeas,f
+DEGENLPB,PL-fo,true,KKT_success,3,27.7,1.909601e-07,2.153167e-10,-2.304901e-01
