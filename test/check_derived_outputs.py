@@ -10,7 +10,7 @@ change to the raw cells is caught even if every script is rerun consistently.
 
 Run from the repository root:  python3 test/check_derived_outputs.py
 """
-import csv, filecmp, glob, os, shutil, subprocess, sys, tempfile
+import csv, filecmp, glob, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -119,6 +119,19 @@ check("metadata parsed for every problem",
 check("the benchmark cells cover the same problems",
       sorted(os.path.basename(f)[:-4]
              for f in glob.glob("results/cutest/raw_PG_fo/*.csv")) == sorted(names))
+
+# ------------------------------------------------------------- dead source --
+# Every file in src/ must actually be loaded by the module; an orphan is dead
+# code that no test can reach.
+included = set()
+for line in open("src/ISMFD.jl"):
+    m = re.match(r'\s*include\("([^"]+)"\)', line)
+    if m:
+        included.add(m.group(1))
+included.add("ISMFD.jl")
+on_disk = {os.path.basename(f) for f in glob.glob("src/*.jl")}
+check("every src/ file is included by the module", on_disk <= included,
+      f"orphans: {sorted(on_disk - included)}")
 
 # ------------------------------------------------------------------ verdict --
 print()
