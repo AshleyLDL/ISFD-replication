@@ -17,7 +17,7 @@ The code uses the paper's symbols directly.
 | F = f + ψ₀ | `F_value`, `psi0` | objective plus the prox-friendly term |
 | (λ₀, λ_I, λ_E) | `λ0`, `λI`, `λE` | Fritz–John multipliers of the Step-1 subproblem |
 | (λ̄₀, λ̄_I, λ̄_E) | `lambda0_bar`, `lambdaI_bar`, `lambdaE_bar` | the same, normalized by χ = 1 + ‖λ_E‖ (history fields) |
-| y = λ_I/λ₀, λ_E/λ₀ | — | KKT multipliers; formed by the callers that report them |
+| y_I = λ_I/λ₀, y_E = λ_E/λ₀ | `yI`, `yE` | KKT multipliers, formed wherever a KKT quantity is computed or reported |
 | τ(x) = [c_I; c_E; −c_E] | `tau_func`, `restoration_residual` | the restoration residual, whose positive part drives Step 3 |
 | c(x) = [c_I₊(x); c_E(x)] | `feasibility_vector` | the stacked feasibility vector of the acceptance tests |
 
