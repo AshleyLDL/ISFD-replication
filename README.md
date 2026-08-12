@@ -68,6 +68,14 @@ ARM=fo julia --project=scripts scripts/cutest/run_cutest.jl READING6 PG /tmp/r6.
 After the SLURM campaign, `python3 scripts/cutest/aggregate.py` prints the
 per-variant success counts of the benchmark table.
 
+Two further checks that back up claims in the text rather than a table:
+
+```
+julia --project=scripts scripts/anchors_cutest.jl     # two campaign rows, bit-for-bit
+julia --project=scripts scripts/bqw/multistart.jl     # the FJ conclusions do not depend on x0
+julia --project=scripts scripts/waternet/lambda0_sweep.jl   # 56 starts, certified reselection
+```
+
 `results/` already contains the raw outputs used in the paper, so every table
 can be re-derived without re-running the (multi-day) CUTEst campaign.
 

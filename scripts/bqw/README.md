@@ -1,7 +1,8 @@
 # BQW Examples 1.1/1.2 — multiplier behavior comparison
 
-Compares **BQW Algorithm 1** (Birge–Qi–Wei, TR 97-11 / Appl. Math. Optim. 41
-(2000) 309–330 — no public code exists, implemented here in `bqw.jl`),
+Compares **BQW Algorithm 1** (Birge, Qi and Wei, Appl. Math. Optim. 41 (2000)
+309–330; `Birge2000` in `docs/references.bib` — no public code exists, so it is
+implemented here in `bqw.jl`),
 **ISMFD**, and **Ipopt** (w/ and w/o bound relaxation) on the paper's two
 FJ-not-KKT examples:
 
@@ -12,6 +13,16 @@ FJ-not-KKT examples:
   {x₂ ≥ 1, −x₂⁵ ≤ x₁ ≤ −(x₂²+x₃²)}, whose minimizer is the KKT point
   (−1,1,0), f₀ = 2. No feasible-descent or interior-point method started on
   the branch can reach (0,0,0).
+
+## Running
+
+```
+julia --project=scripts scripts/bqw/run_all.jl      # the comparison -> results/bqw/
+julia --project=scripts scripts/bqw/origin_start.jl # every solver started AT (0,0,0)
+julia --project=scripts scripts/bqw/multistart.jl   # random feasible starts: the
+                                                    # conclusions do not depend on x0
+python3 scripts/bqw/plot_results.py                 # -> results/bqw/fig_multipliers.png
+```
 
 ## Files
 - `problems.jl` — P1/P2 as raw callbacks (BQW), ADNLPModel (ISMFD), JuMP (Ipopt)
