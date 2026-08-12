@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The solver itself, on problems small enough to build in the test file:
+  # analytic solutions, the algorithmic rules of the paper, and the headline
+  # behaviour of the two degenerate examples.
+  julia-tests:
+    name: Julia ${{ matrix.julia-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        julia-version: ['1.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: ${{ matrix.julia-version }}
+          arch: x64
+      - uses: julia-actions/cache@v2
+      - uses: julia-actions/julia-buildpkg@v1
+      - uses: julia-actions/julia-runtest@v1
+
+  # The tables and figures shipped in results/ must still follow from the raw
+  # per-cell outputs shipped alongside them.
+  derived-outputs:
+    name: results/ consistency
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install plotting dependencies
+        run: python -m pip install --upgrade pip matplotlib
+      - name: Raw data, tables and derived CSVs agree
+        run: python3 test/check_derived_outputs.py
+      - name: Benchmark table reproduces from the raw cells
+        run: python3 scripts/cutest/aggregate.py results/cutest
+      - name: QCQP summary reproduces from the cells
+        run: python3 scripts/qcqp/aggregate.py results/qcqp
+      - name: Scatter figure regenerates
+        working-directory: results/cutest
+        run: python3 ../../scripts/figures/make_scatter.py
+      - name: BQW figure regenerates
+        run: python3 scripts/bqw/plot_results.py
+      - name: No derived file drifted from its source
+        run: |
+          git diff --stat --exit-code -- results/cutest/fo_so_iterations_*.csv \
+                                          results/qcqp/tables.tex \
+                                          results/qcqp/qcqp_summary.csv
+
+  # Cheap static checks: every script must at least parse.
+  syntax:
+    name: scripts parse
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Julia sources and drivers parse
+        run: |
+          for f in $(git ls-files '*.jl'); do
+            julia -e "Meta.parseall(read(\"$f\", String))" || exit 1
+          done
+          echo "all Julia files parse"
+      - name: Python scripts compile
+        run: |
+          for f in $(git ls-files '*.py'); do
+            python3 -m py_compile "$f" || exit 1
+          done
+          echo "all Python files compile"
+      - name: Shell scripts parse
+        run: |
+          for f in $(git ls-files '*.sh' '*.sbatch'); do
+            bash -n "$f" || exit 1
+          done
+          echo "all shell scripts parse"

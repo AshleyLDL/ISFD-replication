@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Check that every derived artifact in results/ still matches the raw data.
+
+The repository ships both the per-cell raw outputs and the tables/CSVs built
+from them. This test regenerates the derived files into a scratch directory and
+compares, so a raw-data update that forgets to rebuild a table fails loudly.
+
+Also pins the headline numbers of the paper's benchmark table, so an accidental
+change to the raw cells is caught even if every script is rerun consistently.
+
+Run from the repository root:  python3 test/check_derived_outputs.py
+"""
+import csv, filecmp, glob, os, shutil, subprocess, sys, tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT)
+fails = []
+
+
+def check(name, ok, detail=""):
+    print(f"{'PASS' if ok else 'FAIL'}  {name}" + (f"  — {detail}" if detail and not ok else ""))
+    if not ok:
+        fails.append(name)
+
+
+# ---------------------------------------------------------------- CUTEst ----
+EXPECTED = {"PG_fo": 267, "PG_sob": 270, "GN_fo": 286,
+            "GN_sob": 289, "PL_fo": 294, "PL_sob": 305}
+
+counts = {}
+for d in sorted(glob.glob("results/cutest/raw_*")):
+    variant = os.path.basename(d)[len("raw_"):]
+    rows = []
+    for f in glob.glob(os.path.join(d, "*.csv")):
+        r = list(csv.DictReader(open(f)))
+        if r:
+            rows.append(r[0])
+    counts[variant] = (sum(r["success"] == "true" for r in rows), len(rows))
+
+check("CUTEst: all six arms present", set(counts) == set(EXPECTED),
+      f"found {sorted(counts)}")
+for v, exp in EXPECTED.items():
+    got, n = counts.get(v, (None, None))
+    check(f"CUTEst {v}: {exp}/344 solved", (got, n) == (exp, 344),
+          f"got {got}/{n}")
+
+# fo_so_iterations_*.csv must be reproducible from the raw cells
+with tempfile.TemporaryDirectory() as tmp:
+    for d in glob.glob("results/cutest/raw_*"):
+        os.symlink(os.path.abspath(d), os.path.join(tmp, os.path.basename(d)))
+    subprocess.run([sys.executable, "scripts/cutest/build_fo_so_csv.py", tmp],
+                   check=True, stdout=subprocess.DEVNULL)
+    for arm in ("PG", "GN", "PL"):
+        a = os.path.join(tmp, f"fo_so_iterations_{arm}.csv")
+        b = f"results/cutest/fo_so_iterations_{arm}.csv"
+        check(f"fo_so_iterations_{arm}.csv matches the raw cells",
+              filecmp.cmp(a, b, shallow=False))
+
+# ------------------------------------------------------------------ QCQP ----
+cells = glob.glob("results/qcqp/cells/*.csv")
+check("QCQP: 50 instance cells", len(cells) == 50, f"found {len(cells)}")
+
+methods, dims = set(), set()
+for f in cells:
+    for r in csv.DictReader(open(f)):
+        methods.add(r["method"])
+        dims.add((r["setting"], int(r["n"])))
+check("QCQP: both methods in every cell", methods == {"ISMFD", "LCPG"},
+      f"found {methods}")
+check("QCQP: 2 settings x 5 dimensions", len(dims) == 10, f"found {len(dims)}")
+
+ismfd_certified = sum(
+    1 for f in cells for r in csv.DictReader(open(f))
+    if r["method"] == "ISMFD" and float(r["kkt"]) <= 1e-4)
+check("QCQP: ISMFD certifies all 50 instances", ismfd_certified == 50,
+      f"got {ismfd_certified}")
+
+out = subprocess.run([sys.executable, "scripts/qcqp/make_tables.py",
+                      "results/qcqp"], check=True, capture_output=True, text=True)
+committed = open("results/qcqp/tables.tex").read()
+check("results/qcqp/tables.tex matches the cells", out.stdout == committed)
+
+# --------------------------------------------------------------- waternet ---
+summary = {r["solver"]: r for r in
+           csv.DictReader(open("results/waternet/summary.csv"))}
+ismfd = summary.get("ISMFD")
+check("waternet: ISMFD solves in 3 iterations",
+      ismfd is not None and int(ismfd["iterations"]) == 3,
+      f"got {ismfd and ismfd['iterations']}")
+check("waternet: ISMFD keeps the multipliers bounded",
+      ismfd is not None and float(ismfd["max_dual"]) < 1.0,
+      f"got {ismfd and ismfd['max_dual']}")
+check("waternet: Ipopt without bound relaxation blows up",
+      float(summary["Ipopt w/o perturb"]["max_dual"]) > 1e6)
+
+# -------------------------------------------------------------------- BQW ---
+bqw = {(r["problem"], r["solver"]): r for r in
+       csv.DictReader(open("results/bqw/summary.csv"))}
+p2 = bqw[("P2", "ISMFD")]
+check("BQW P2: ISMFD certifies the reachable KKT point",
+      p2["status"] == "KKT_success" and abs(float(p2["final_tau"]) - 3/19) < 1e-3,
+      f"status={p2['status']} tau={p2['final_tau']}")
+p1 = bqw[("P1", "ISMFD")]
+check("BQW P1: no KKT point, so the objective multiplier collapses",
+      float(p1["final_tau"]) < 1e-2, f"tau={p1['final_tau']}")
+check("BQW P1: Ipopt exits successfully with huge multipliers",
+      float(bqw[("P1", "Ipopt w/o perturb")]["tail_max_y"]) > 1e6)
+
+# ------------------------------------------------------------------ verdict --
+print()
+if fails:
+    print(f"{len(fails)} check(s) failed: " + ", ".join(fails))
+    sys.exit(1)
+print("all derived outputs are consistent with the raw data")

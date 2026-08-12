@@ -64,6 +64,25 @@ per-variant success counts of the benchmark table.
 `results/` already contains the raw outputs used in the paper, so every table
 can be re-derived without re-running the (multi-day) CUTEst campaign.
 
+## Tests
+
+```
+julia --project=. -e 'using Pkg; Pkg.test()'   # solver, on problems with known solutions
+python3 test/check_derived_outputs.py          # results/ still follows from the raw data
+```
+
+The Julia suite builds its problems in code, so it needs neither the CUTEst
+collection nor the QCQP instance files: it checks the solver against analytic
+solutions, the algorithmic rules of the paper (Fritz–John normalization, the M
+carry, the restoration trigger, the termination modes), and the headline
+behaviour of the two degenerate examples — the drinking-water problem solved in
+three steps with bounded multipliers, and the Birge–Qi–Wei pair where one
+problem has a KKT point and the other does not.
+
+The Python check regenerates every derived artifact in `results/` from the raw
+per-cell outputs and compares, so a data update that forgets to rebuild a table
+fails loudly. Both run on every push via `.github/workflows/CI.yml`.
+
 ## Configuration used throughout the paper
 
 All experiments use the same algorithm configuration (hard-coded or set in the
