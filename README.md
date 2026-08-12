@@ -3,8 +3,12 @@
 This repository contains the Julia implementation and all experiment scripts
 accompanying the paper
 
-> [AUTHORS], *[PAPER TITLE]*, [JOURNAL/ARXIV, YEAR].
-> <!-- TODO: fill in the final citation before submission -->
+> Danlin Li and Johannes Milz, *[PAPER TITLE]*, [JOURNAL/ARXIV, YEAR].
+> <!-- TODO: fill in title and venue before submission -->
+>
+> H. Milton Stewart School of Industrial and Systems Engineering,
+> Georgia Institute of Technology, Atlanta, Georgia 30332
+> (dli620@gatech.edu, Johannes.Milz@gatech.edu)
 
 The solver implements the IS-MFD algorithm with the trust-region-ratio warm
 start of the regularization weight M, three feasibility-reduction mechanisms

@@ -1,7 +1,7 @@
 name = "ISMFD"
 uuid = "8b5e3d2a-1234-5678-9abc-def012345678"
 version = "0.1.0"
-authors = ["IS-MFD Contributors"]
+authors = ["Danlin Li <dli620@gatech.edu>", "Johannes Milz <Johannes.Milz@gatech.edu>"]
 
 [deps]
 ADNLPModels = "54578032-b7ea-4c30-94aa-7cbd1cce6c9a"
