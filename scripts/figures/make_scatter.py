@@ -33,9 +33,9 @@ OFF = {
     ("PL", "HS70"): (3, 2), ("PL", "SPIRAL"): (-26, -2),
 }
 
-fig, axall = plt.subplots(2, 3, figsize=(6.3, 4.0), sharex="row", sharey="row",
+fig, axall = plt.subplots(2, 3, figsize=(6.3, 4.15), sharex="row", sharey="row",
                           gridspec_kw={"height_ratios": [2.6, 1.0],
-                                       "hspace": 0.34, "wspace": 0.12})
+                                       "hspace": 0.52, "wspace": 0.12})
 axes, haxes = axall[0], axall[1]
 
 for ax, v in zip(axes, VARIANTS):
@@ -120,6 +120,18 @@ for hax, v in zip(haxes, VARIANTS):
     hax.hist([r for r in ratios if r < 0], bins=bins, color="tab:red", alpha=0.65)
     hax.hist([r for r in ratios if r == 0], bins=bins, color="0.6", alpha=0.8)
     hax.axvline(0, color="0.4", lw=0.6)
+    # spell out the split, so the reader does not have to count bars: the two
+    # sides are close in COUNT, and the asymmetry is in the SIZE of the wins.
+    slower = sum(1 for r in ratios if r < 0)
+    equal = sum(1 for r in ratios if r == 0)
+    faster = sum(1 for r in ratios if r > 0)
+    wins = [10 ** r for r in ratios if r > 0]
+    hax.text(0.5, 1.13, f"{faster} faster · {equal} equal · {slower} slower",
+             transform=hax.transAxes, fontsize=5.4, color="0.25",
+             ha="center", va="bottom")
+    hax.text(0.5, 1.01, f"median 1.00× · best {max(wins):.0f}×",
+             transform=hax.transAxes, fontsize=5.4, color="0.25",
+             ha="center", va="bottom")
     hax.set_xlim(-3, 3)
     hax.set_xticks(range(-3, 4))
     hax.set_xticklabels(["$10^{3}$", "$10^{2}$", "$10$", "=", "$10$", "$10^{2}$", "$10^{3}$"],
