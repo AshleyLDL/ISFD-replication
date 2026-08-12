@@ -12,7 +12,7 @@ Base type for restoration phase solvers in Step 3 of the IS-MFD algorithm.
 abstract type AbstractRestorationSolver end
 
 """
-    solve_restoration(solver, x, g_func, jacobian_func, θ, κ)
+    solve_restoration(solver, x, tau_func, tau_jac, θ, κ)
 
 Compute restoration step s satisfying:
 The intended usage is:
@@ -91,33 +91,33 @@ end
 function solve_restoration(
     solver::GaussNewtonSolver,
     x::AbstractVector,
-    g_func::Function,
-    jacobian_func::Function,
+    tau_func::Function,
+    tau_jac::Function,
     θ::Float64,
     κ::Float64,
     nlp
 )
-    g_x = g_func(x)                       # τ(x) = [g; h; −h]
-    g_x_plus = max.(g_x, 0.0)
-    current_val = 0.5 * sum(abs2, g_x_plus)          # υ(y⁰)
-    cplus_norm = norm(g_x_plus)                      # = ‖c⁺(y⁰)‖₂ under [g; h; −h]
+    tau_x = tau_func(x)                       # τ(x) = [cI; cE; −cE]
+    tau_x_plus = max.(tau_x, 0.0)
+    current_val = 0.5 * sum(abs2, tau_x_plus)          # υ(y⁰)
+    cplus_norm = norm(tau_x_plus)                      # = ‖c⁺(y⁰)‖₂ under [g; h; −h]
 
-    J = jacobian_func(x)
+    J = tau_jac(x)
     n = length(x)
-    m = length(g_x)
+    m = length(tau_x)
     lvar = nlp.meta.lvar
     uvar = nlp.meta.uvar
 
     α = solver.α0
     for it in 1:solver.max_iter
-        # GN trial point: min ½‖(g_x + J d)₊‖² + (α/2)‖d‖², s.t. ℓ ≤ x + d ≤ u.
-        # Epigraph form r ≥ g_x + J d, r ≥ 0 keeps the problem DCP-clean; at the
-        # optimum r = (g_x + J d)₊ because r only appears through ½‖r‖².
+        # GN trial point: min ½‖(tau_x + J d)₊‖² + (α/2)‖d‖², s.t. ℓ ≤ x + d ≤ u.
+        # Epigraph form r ≥ tau_x + J d, r ≥ 0 keeps the problem DCP-clean; at the
+        # optimum r = (tau_x + J d)₊ because r only appears through ½‖r‖².
         d = Variable(n)
         r = Variable(m)
 
         obj = 0.5 * sumsquares(r) + (α / 2.0) * sumsquares(d)
-        constr = Constraint[r >= g_x + J * d, r >= 0]
+        constr = Constraint[r >= tau_x + J * d, r >= 0]
         for i in 1:n
             if isfinite(lvar[i])
                 push!(constr, x[i] + d[i] >= lvar[i])
@@ -143,8 +143,8 @@ function solve_restoration(
 
         # Decrease test: υ(y⁺) ≤ υ(y⁰) − (σα/2)‖y⁺ − y⁰‖²
         # (with H = α(y⁰ − y⁺) this is exactly υ(y⁺) ≤ υ(y⁰) − (σ/2α)‖H‖²).
-        g_new_plus = max.(g_func(x_new), 0.0)
-        new_val = 0.5 * sum(abs2, g_new_plus)
+        tau_new_plus = max.(tau_func(x_new), 0.0)
+        new_val = 0.5 * sum(abs2, tau_new_plus)
         if new_val <= current_val - (solver.σ * α / 2.0) * sum(abs2, s)
             record_restoration_info!(steps=it, success=true)
             return x_new
@@ -199,8 +199,8 @@ end
     solve_restoration(
         solver::ProximalGradientSolver,
         x::AbstractVector,
-        g_func::Function,
-        jacobian_func::Function,
+        tau_func::Function,
+        tau_jac::Function,
         θ::Float64,
         κ::Float64,
         nlp
@@ -212,8 +212,8 @@ Proximal-gradient restoration step for
 Inputs
 ------
 - `x`: current point
-- `g_func(x)`: returns inequality vector g(x)
-- `jacobian_func(x)`: returns Jacobian of g at x, size m x n
+- `tau_func(x)`: returns inequality vector g(x)
+- `tau_jac(x)`: returns Jacobian of g at x, size m x n
 - `θ`: optional step-size cap parameter
 - `κ`: currently unused here, kept only for interface compatibility
 - `nlp`: must contain `nlp.meta.lvar`, `nlp.meta.uvar`
@@ -225,8 +225,8 @@ Returns
 function solve_restoration(
     solver::ProximalGradientSolver,
     x::AbstractVector,
-    g_func::Function,
-    jacobian_func::Function,
+    tau_func::Function,
+    tau_jac::Function,
     θ::Float64,
     κ::Float64,
     nlp,
@@ -236,9 +236,9 @@ function solve_restoration(
     uvar = nlp.meta.uvar
 
     # Evaluate current merit φ(x) = 0.5||g(x)_+||^2
-    g_x = g_func(x)
-    g_x_plus = max.(g_x, 0.0)
-    phi_x = 0.5 * sum(abs2, g_x_plus)
+    tau_x = tau_func(x)
+    tau_x_plus = max.(tau_x, 0.0)
+    phi_x = 0.5 * sum(abs2, tau_x_plus)
 
     # Already sufficiently feasible
     #if phi_x <= solver.tol
@@ -247,8 +247,8 @@ function solve_restoration(
 
     # Compute gradient of ν(x)=0.5||g(x)_+||²:
     # ∇ν(x) = J(x)' * g(x)_+
-    J = jacobian_func(x)
-    grad_nu = J' * g_x_plus
+    J = tau_jac(x)
+    grad_nu = J' * tau_x_plus
 
     # If the PG residual is tiny, return x
     #if norm(grad_nu) <= solver.tol
@@ -270,15 +270,15 @@ function solve_restoration(
 
         # Optional safeguard: keep the step controlled
         # You can delete this block if you do not want the θ-condition in the code.
-        if norm(s) > θ * max(norm(g_x_plus), 1e-16)
+        if norm(s) > θ * max(norm(tau_x_plus), 1e-16)
             α *= solver.β
             continue
         end
 
         # Evaluate new merit
-        g_new = g_func(x_new)
-        g_new_plus = max.(g_new, 0.0)
-        phi_new = 0.5 * sum(abs2, g_new_plus)
+        tau_new = tau_func(x_new)
+        tau_new_plus = max.(tau_new, 0.0)
+        phi_new = 0.5 * sum(abs2, tau_new_plus)
 
         # Backtracking sufficient decrease:
         # φ(x⁺) ≤ φ(x) - σ/(2α) * ||H_α(x)||²
@@ -326,17 +326,17 @@ end
 function solve_restoration(
     solver::ProxLinearSolver,
     x::AbstractVector,
-    g_func::Function,
-    jacobian_func::Function,
+    tau_func::Function,
+    tau_jac::Function,
     θ::Float64,
     κ::Float64,
     nlp,
 )
-    g_x = g_func(x)
-    g_x_plus = max.(g_x, 0.0)
-    current_val = sqrt(sum(g_x_plus .^ 2))
+    tau_x = tau_func(x)
+    tau_x_plus = max.(tau_x, 0.0)
+    current_val = sqrt(sum(tau_x_plus .^ 2))
 
-    J = jacobian_func(x)
+    J = tau_jac(x)
 
     n = length(x)
 
@@ -350,7 +350,7 @@ function solve_restoration(
 
         d = Variable(n)
 
-        linearized = g_x + J * d
+        linearized = tau_x + J * d
         pos_part = pos(linearized)
 
         obj = norm(pos_part, 2) + (α / 2.0) * square(norm(d, 2))
@@ -377,19 +377,19 @@ function solve_restoration(
         x_new_val .+= d_val
 
         # Step size guard
-        if norm(d_val) > θ * norm(g_x_plus)
+        if norm(d_val) > θ * norm(tau_x_plus)
             α *= solver.β
             continue
         end
 
         # Decrease check (kept as you wrote it)
-        g_new = g_func(x_new_val)
-        g_new_plus = max.(g_new, 0.0)
-        new_val = sqrt(sum(g_new_plus .^ 2))
+        tau_new = tau_func(x_new_val)
+        tau_new_plus = max.(tau_new, 0.0)
+        new_val = sqrt(sum(tau_new_plus .^ 2))
 
         # predicted by linearization
-        pred = norm(max.(g_x .+ J * d_val, 0.0))
-        cur  = norm(g_x_plus)
+        pred = norm(max.(tau_x .+ J * d_val, 0.0))
+        cur  = norm(tau_x_plus)
 
         H = α * d_val
 

@@ -9,23 +9,23 @@ Base type for subproblem solvers in Step 1 of the IS-MFD algorithm.
 abstract type AbstractSubproblemSolver end
 
 """
-    solve_subproblem(solver, grad_f, g_vals, grad_g, M, x, lvar, uvar;
-                     grad_h=nothing, h_vals=nothing, linearize_h=false)
+    solve_subproblem(solver, grad_f, cI_vals, JI, M, x, lvar, uvar;
+                     JE=nothing, cE_vals=nothing, linearize_h=false)
 
 Solve the model subproblem
 
     min_d  max{ grad_f' d,
-                g_i + grad_g[i,:]' d - (g_i)_+,  i=1,...,m } + (M/2)||d||^2
+                cI_i + JI[i,:]' d - (cI_i)_+,  i=1,...,m } + (M/2)||d||^2
 
 subject to
 
     lvar <= x + d <= uvar,
-    grad_h[i,:] * d = rhs_i,   i=1,...,p
+    JE[i,:] * d = rhs_i,   i=1,...,p
 
 where:
-- if `grad_h === nothing`, there are no equality constraints;
-- if `linearize_h == false`, then rhs_i = 0, i.e. J_h(x)^T d = 0;
-- if `linearize_h == true`, then rhs_i = -h_i(x), i.e. h(x) + J_h(x)^T d = 0.
+- if `JE === nothing`, there are no equality constraints;
+- if `linearize_h == false`, then rhs_i = 0, i.e. JE(x) d = 0;
+- if `linearize_h == true`, then rhs_i = -h_i(x), i.e. h(x) + JE(x) d = 0.
 
 Notes:
 - This routine does NOT enforce the nonlinear acceptance checks (4) and (5).
@@ -52,20 +52,20 @@ end
 function solve_subproblem(
     solver::FrankWolfeSolver,
     grad_f::AbstractVector,
-    g_vals::AbstractVector,
-    grad_g::AbstractMatrix,
+    cI_vals::AbstractVector,
+    JI::AbstractMatrix,
     M::Float64,
     x::AbstractVector,
     lvar::AbstractVector,
     uvar::AbstractVector;
-    grad_h=nothing,
-    h_vals=nothing,
+    JE=nothing,
+    cE_vals=nothing,
     linearize_h::Bool=false,
     psi0::AbstractPsi0=NoPsi0(),
     reselect::Bool=false,
 )
     n = length(grad_f)
-    m = length(g_vals)
+    m = length(cI_vals)
     if reselect
         error("FrankWolfeSolver does not support multiplier reselection; use ClarabelSolver instead.")
     end
@@ -77,8 +77,8 @@ function solve_subproblem(
         error("FrankWolfeSolver does not support a general ψ₀ term; use ClarabelSolver instead.")
     end
 
-    if grad_h !== nothing
-        p = size(grad_h, 1)
+    if JE !== nothing
+        p = size(JE, 1)
         if p > 0
             error("FrankWolfeSolver does not support equality constraints; use ClarabelSolver instead.")
         end
@@ -87,11 +87,11 @@ function solve_subproblem(
     # Construct the dual problem following Python implementation:
     # We solve: min_x max(grad_f^T x, g_i + grad_g_i^T x - (g_i)_+, i ∈ [m]) + (M/2)||x||^2
     # 
-    # Stack up c = [0; g - g_+] and matrix M_mat = [grad_f, grad_g^T]
-    # where a = grad_f, b = 0, C = grad_g, d = g - g_+
+    # Stack up c = [0; g - g_+] and matrix M_mat = [grad_f, JI^T]
+    # where a = grad_f, b = 0, C = JI, d = g - g_+
     
-    c = vcat([0.0], -max.(-g_vals, 0))  # shape (m+1,)
-    M_mat = hcat(grad_f, grad_g')      # shape (n, m+1)
+    c = vcat([0.0], -max.(-cI_vals, 0))  # shape (m+1,)
+    M_mat = hcat(grad_f, JI')      # shape (n, m+1)
     
     # Initialize dual variables at vertex 0 of the simplex
     λ = zeros(m + 1)
@@ -148,9 +148,9 @@ end
 Clarabel-based solver for the subproblem using a conic/QP formulation.
 This solver reformulates the epigraph problem as a second-order cone program (SOCP).
 Supports:
-- inequality model terms from g,
+- inequality model terms from cI,
 - box bounds lvar <= x + d <= uvar,
-- linear equality constraints grad_h * d = rhs.
+- linear equality constraints JE * d = rhs.
 """
 struct ClarabelSolver <: AbstractSubproblemSolver
     verbose::Bool
@@ -171,14 +171,14 @@ end
 function solve_subproblem(
     solver::ClarabelSolver,
     grad_f::AbstractVector,
-    g_vals::AbstractVector,
-    grad_g::AbstractMatrix,
+    cI_vals::AbstractVector,
+    JI::AbstractMatrix,
     M::Float64,
     x::AbstractVector,
     lvar::AbstractVector,
     uvar::AbstractVector;
-    grad_h=nothing,
-    h_vals=nothing,
+    JE=nothing,
+    cE_vals=nothing,
     linearize_h::Bool=false,
     psi0::AbstractPsi0=NoPsi0(),
     B=nothing,
@@ -186,12 +186,12 @@ function solve_subproblem(
 )
 
     n = length(grad_f)
-    m = length(g_vals)
+    m = length(cI_vals)
 
     # We solve the epigraph reformulation of the max-model + (M/2)||d||^2:
     #   min  t + (M/2)||d||^2
     #   s.t. grad_f^T d + [ψ₀(x+d) - ψ₀(x)] ≤ t            (objective row)
-    #        g_i + grad_g_i^T d - (g_i)_+ ≤ t,  i ∈ [m]
+    #        cI_i + JI_i^T d - (cI_i)_+ ≤ t,  i ∈ [m]
     #        box on d, linearized equalities on d.
     #
     # ψ₀ is injected via psi0_clarabel(psi0, x): auxiliary variables u (e.g.
@@ -210,15 +210,15 @@ function solve_subproblem(
     # Equality block
     p = 0
     eq_rhs = zeros(0)
-    if grad_h !== nothing
-        p = size(grad_h, 1)
-        size(grad_h, 2) == n || error("grad_h must have n columns.")
+    if JE !== nothing
+        p = size(JE, 1)
+        size(JE, 2) == n || error("JE must have n columns.")
         if linearize_h
-            h_vals === nothing && error("h_vals is required when linearize_h=true.")
-            length(h_vals) == p || error("h_vals length must match the number of equality rows.")
-            eq_rhs = -collect(h_vals)    # h + J_h d = 0
+            cE_vals === nothing && error("cE_vals is required when linearize_h=true.")
+            length(cE_vals) == p || error("cE_vals length must match the number of equality rows.")
+            eq_rhs = -collect(cE_vals)    # cE + JE d = 0
         else
-            eq_rhs = zeros(p)            # J_h d = 0
+            eq_rhs = zeros(p)            # JE d = 0
         end
     end
 
@@ -275,10 +275,10 @@ function solve_subproblem(
     @inbounds for i in 1:m
         row += 1
         for j in 1:n
-            pushnz!(row, j, grad_g[i, j])
+            pushnz!(row, j, JI[i, j])
         end
         pushnz!(row, tcol, -1.0)
-        b[row] = max(g_vals[i], 0.0) - g_vals[i]
+        b[row] = max(cI_vals[i], 0.0) - cI_vals[i]
     end
 
     # 3) Box on d:  d_j <= uvar_j - x_j ;  -d_j <= -(lvar_j - x_j)
@@ -314,7 +314,7 @@ function solve_subproblem(
         @inbounds for i in 1:p
             row += 1
             for j in 1:n
-                pushnz!(row, j, grad_h[i, j])
+                pushnz!(row, j, JE[i, j])
             end
             b[row] = eq_rhs[i]
         end
@@ -345,27 +345,27 @@ function solve_subproblem(
     x_new = clamp.(x .+ d, lvar, uvar)
     d_feas = x_new .- x
 
-    # Multipliers: λ0 = obj row, λg = inequality model rows, μh = equality rows.
+    # Multipliers: λ0 = obj row, λI = inequality model rows, μE = equality rows.
     # The box / ψ₀-auxiliary rows sit in between and are intentionally ignored.
     zdual = solution.z
     λ0 = length(zdual) >= 1 ? zdual[1] : 0.0
 
-    λg = zeros(eltype(q), m)
+    λI = zeros(eltype(q), m)
     if m > 0 && length(zdual) >= m + 1
-        λg .= zdual[2:(m+1)]
+        λI .= zdual[2:(m+1)]
     end
 
-    μh = zeros(eltype(q), p)
+    μE = zeros(eltype(q), p)
     if p > 0 && length(zdual) >= num_ineq_rows + p
-        μh .= zdual[(num_ineq_rows + 1):(num_ineq_rows + p)]
+        μE .= zdual[(num_ineq_rows + 1):(num_ineq_rows + p)]
     end
 
     if !reselect
-        return x_new, d_feas, λ0, λg, μh
+        return x_new, d_feas, λ0, λI, μE
     end
 
     # REPORTING-ONLY dual reselection: re-pick the certificate on the dual
-    # optimal face of the QP just solved (max λ0, then min ‖μh‖) instead of
+    # optimal face of the QP just solved (max λ0, then min ‖μE‖) instead of
     # whatever interior point Clarabel happened to return. The primal step and
     # the original duals above are untouched; on any failure the caller keeps
     # the original duals (reselection must never break a run).
@@ -376,10 +376,10 @@ function solve_subproblem(
     if !resel.ok
         RESELECT_FALLBACK_COUNT[] += 1
         @warn "Multiplier reselection fell back to the original duals ($(resel.reason))." maxlog=3
-        resel = (ok = false, λ0 = λ0, λg = copy(λg), μh = copy(μh), reason = resel.reason)
+        resel = (ok = false, λ0 = λ0, λI = copy(λI), μE = copy(μE), reason = resel.reason)
     end
 
-    return x_new, d_feas, λ0, λg, μh, resel
+    return x_new, d_feas, λ0, λI, μE, resel
 end
 
 # --- Reporting-only dual reselection (max-λ0 certificate) -----------------------
@@ -396,16 +396,16 @@ Nonnegative(num_ineq_rows) × Zero(p)) with primal optimum `zstar` and dual
 optimum `ydual`, the dual optimal face is characterized against `zstar` as
 
     D = { y : A'y = -(Sym(P) zstar + q),           (stationarity, incl. the
-                                                    t-row  λ0 + Σλg = 1)
-          y_i >= 0 on inequality rows,             (cone signs; μh rows free)
+                                                    t-row  λ0 + ΣλI = 1)
+          y_i >= 0 on inequality rows,             (cone signs; μE rows free)
           y_i  = 0 on inequality rows whose slack b_i - (A zstar)_i exceeds
                  the active tolerance }            (complementarity)
 
 and the reported certificate is re-picked to maximize the normalized
-Fritz-John weight λ0_bar = λ0 / (1 + ‖μh‖₂), in two stages:
+Fritz-John weight λ0_bar = λ0 / (1 + ‖μE‖₂), in two stages:
 
   Stage 1 (LP): maximize λ0 (the objective-row dual) over D.
-  Stage 2 (QP): minimize ‖μh‖₂² over D ∩ { λ0 >= λ0_max - 1e-9 }.
+  Stage 2 (QP): minimize ‖μE‖₂² over D ∩ { λ0 >= λ0_max - 1e-9 }.
 
 Both stages are solved with Clarabel over the KEPT duals only (active
 inequality rows + all equality rows); the stationarity equalities are relaxed
@@ -413,12 +413,12 @@ row-wise just enough that the original duals are feasible, so a face
 misidentification cannot manufacture an infeasible stage. If the objective row
 is inactive, λ0 = 0 is forced (an honest FJ certificate — never clamped up).
 
-Returns `(ok, λ0, λg, μh, reason)`. On ANY failure (solver error, bad status)
+Returns `(ok, λ0, λI, μE, reason)`. On ANY failure (solver error, bad status)
 `ok = false` and the caller must keep the original duals. The result is never
 used in an algorithmic decision — trajectory is identical with or without it.
 """
 function reselect_max_lambda0(P, q, A, b, zstar, ydual, m, p, num_ineq_rows, tol_gap)
-    fail(reason) = (ok = false, λ0 = 0.0, λg = zeros(m), μh = zeros(p), reason = reason)
+    fail(reason) = (ok = false, λ0 = 0.0, λI = zeros(m), μE = zeros(p), reason = reason)
     try
         total_rows, nz = size(A)
         (length(ydual) == total_rows && length(zstar) == nz) || return fail("dimension_mismatch")
@@ -429,7 +429,7 @@ function reselect_max_lambda0(P, q, A, b, zstar, ydual, m, p, num_ineq_rows, tol
 
         # Complementarity via active sets: keep an inequality-row dual iff the
         # row is active at zstar (slack <= tol, scaled per row); equality-row
-        # duals (μh) are always kept. Dropped duals are fixed to zero.
+        # duals (μE) are always kept. Dropped duals are fixed to zero.
         slack = b .- A * zstar
         act_base = max(1e-8, 10 * tol_gap)
         keep = Int[]
@@ -478,7 +478,7 @@ function reselect_max_lambda0(P, q, A, b, zstar, ydual, m, p, num_ineq_rows, tol
             λ0_max = max(w_stage1[obj_pos], 0.0)
         end
 
-        # Stage 2 (QP): minimize ‖μh‖² over the face with λ0 held at its max.
+        # Stage 2 (QP): minimize ‖μE‖² over the face with λ0 held at its max.
         # Without equalities the objective is vacuous, so stage 1 already
         # selected the certificate (w0 if λ0 is forced 0 and nothing to pick).
         w_final = w_stage1
@@ -502,16 +502,16 @@ function reselect_max_lambda0(P, q, A, b, zstar, ydual, m, p, num_ineq_rows, tol
 
         all(isfinite, w_final) || return fail("nonfinite_reselected_duals")
         λ0_sel = obj_pos > 0 ? max(w_final[obj_pos], 0.0) : 0.0
-        λg_sel = zeros(m)
+        λI_sel = zeros(m)
         @inbounds for j in 1:n_ineq_keep
             i = keep[j]
             if 2 <= i <= m + 1
-                λg_sel[i - 1] = max(w_final[j], 0.0)
+                λI_sel[i - 1] = max(w_final[j], 0.0)
             end
         end
-        μh_sel = Float64.(w_final[(n_ineq_keep + 1):K])
+        μE_sel = Float64.(w_final[(n_ineq_keep + 1):K])
 
-        return (ok = true, λ0 = λ0_sel, λg = λg_sel, μh = μh_sel, reason = "")
+        return (ok = true, λ0 = λ0_sel, λI = λI_sel, μE = μE_sel, reason = "")
     catch e
         return fail("exception_$(typeof(e))")
     end
@@ -528,14 +528,14 @@ end
 function solve_subproblem(
     solver::ConvexSolver,
     grad_f::AbstractVector,
-    g_vals::AbstractVector,
-    grad_g::AbstractMatrix,
+    cI_vals::AbstractVector,
+    JI::AbstractMatrix,
     M::Float64,
     x::AbstractVector,
     lvar::AbstractVector,
     uvar::AbstractVector;
-    grad_h=nothing,
-    h_vals=nothing,
+    JE=nothing,
+    cE_vals=nothing,
     linearize_h::Bool=false,
     psi0::AbstractPsi0=NoPsi0(),
     reselect::Bool=false,

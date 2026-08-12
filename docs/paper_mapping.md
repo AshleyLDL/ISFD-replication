@@ -3,6 +3,28 @@
 Quick reference for reviewers relating the paper's notation to this
 implementation. All file references are relative to the repository root.
 
+## Notation
+
+The code uses the paper's symbols directly.
+
+| Paper | Code | Meaning |
+|---|---|---|
+| c_I(x) ≤ 0 | `cI_vals` | inequality constraints |
+| c_E(x) = 0 | `cE_vals` | equality constraints |
+| J_I(x) | `JI` | Jacobian of c_I |
+| J_E(x) | `JE` | Jacobian of c_E |
+| ℓ ≤ x ≤ u | `lvar`, `uvar` | variable bounds |
+| F = f + ψ₀ | `F_value`, `psi0` | objective plus the prox-friendly term |
+| (λ₀, λ_I, μ_E) | `λ0`, `λI`, `μE` | Fritz–John multipliers of the Step-1 subproblem |
+| (λ̄₀, λ̄_I, μ̄_E) | `lambda0_bar`, `lambdaI_bar`, `lambdaE_bar` | the same, normalized by χ = 1 + ‖μ_E‖ (history fields) |
+| y = λ_I/λ₀, μ_E/λ₀ | — | KKT multipliers; formed by the callers that report them |
+| τ(x) = [c_I; c_E; −c_E] | `tau_func`, `restoration_residual` | the restoration residual, whose positive part drives Step 3 |
+| c(x) = [c_I₊(x); c_E(x)] | `feasibility_vector` | the stacked feasibility vector of the acceptance tests |
+
+Note that `tau_func` in `src/restoration.jl` is the *stacked* residual τ, not the
+inequality block alone: the feasibility-reduction solvers minimize
+½‖τ(x)₊‖², which equals ½(‖c_I₊(x)‖² + ‖c_E(x)‖²).
+
 ## Solver constructor (`ISMFDSolver`, `src/solver.jl`)
 
 | Paper symbol | Constructor keyword | Paper role |

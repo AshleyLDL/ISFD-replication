@@ -28,33 +28,33 @@
 using LinearAlgebra
 
 # ----------------------------------------------------------------------------
-# Map the split model multipliers (λg for the inequality rows, μh for the
+# Map the split model multipliers (λI for the inequality rows, μE for the
 # equality rows — in the order produced by `split_constraint_values`) back to a
 # single per-NLP-constraint multiplier vector y such that
 #
-#     sum_i  y_i * ∇²c_i(x)  ==  sum over g-rows λg * ∇²g  +  sum over h-rows μh * ∇²h
+#     sum_i  y_i * ∇²c_i(x)  ==  sum over g-rows λI * ∇²g  +  sum over h-rows μE * ∇²h
 #
 # using the exact sign conventions of `split_constraint_jacobian`:
-#   equality  (lcon==ucon):  h  = c_i - ucon   ⇒ ∇²h = +∇²c_i   ⇒ coeff +μh
-#   ineq upper (c_i<=ucon):  g  = c_i - ucon   ⇒ ∇²g = +∇²c_i   ⇒ coeff +λg
-#   ineq lower (c_i>=lcon):  g  = lcon - c_i   ⇒ ∇²g = -∇²c_i   ⇒ coeff -λg
+#   equality  (lcon==ucon):  h  = c_i - ucon   ⇒ ∇²h = +∇²c_i   ⇒ coeff +μE
+#   ineq upper (c_i<=ucon):  g  = c_i - ucon   ⇒ ∇²g = +∇²c_i   ⇒ coeff +λI
+#   ineq lower (c_i>=lcon):  g  = lcon - c_i   ⇒ ∇²g = -∇²c_i   ⇒ coeff -λI
 # ----------------------------------------------------------------------------
 function nlp_constraint_multipliers(nlp::AbstractNLPModel,
-                                    λg::AbstractVector, μh::AbstractVector)
+                                    λI::AbstractVector, μE::AbstractVector)
     lcon = nlp.meta.lcon
     ucon = nlp.meta.ucon
     y = zeros(Float64, length(lcon))
-    ig = 1  # cursor into λg (inequality model rows)
-    ih = 1  # cursor into μh (equality  model rows)
+    ig = 1  # cursor into λI (inequality model rows)
+    ih = 1  # cursor into μE (equality  model rows)
     @inbounds for i in eachindex(lcon)
         if is_equality_bound(lcon[i], ucon[i])
-            ih <= length(μh) && (y[i] += μh[ih]); ih += 1
+            ih <= length(μE) && (y[i] += μE[ih]); ih += 1
         else
             if isfinite(ucon[i])
-                ig <= length(λg) && (y[i] += λg[ig]); ig += 1
+                ig <= length(λI) && (y[i] += λI[ig]); ig += 1
             end
             if isfinite(lcon[i])
-                ig <= length(λg) && (y[i] -= λg[ig]); ig += 1
+                ig <= length(λI) && (y[i] -= λI[ig]); ig += 1
             end
         end
     end
@@ -89,24 +89,24 @@ end
 
 # ----------------------------------------------------------------------------
 # build_lagrangian_hessian:  B_k from the FIRST-ORDER subproblem multipliers.
-#   normalize = :fritzjohn  → use (λ0, λg, μh) as returned (max-model / FSQP:
-#                             λ0 + Σλg = 1, so λ0 may be < 1). obj_weight = λ0.
+#   normalize = :fritzjohn  → use (λ0, λI, μE) as returned (max-model / FSQP:
+#                             λ0 + ΣλI = 1, so λ0 may be < 1). obj_weight = λ0.
 #   normalize = :kkt        → divide by λ0 (KKT multipliers): obj_weight = 1,
-#                             λg/λ0, μh/λ0. Returns `nothing` if λ0 ≈ 0 (a
+#                             λI/λ0, μE/λ0. Returns `nothing` if λ0 ≈ 0 (a
 #                             genuine Fritz-John point, where KKT is undefined).
 # psi0 is NOT included in B_k (kept in the model/prox structure).
 # ----------------------------------------------------------------------------
 function build_lagrangian_hessian(nlp::AbstractNLPModel, x::AbstractVector,
-                                  λ0::Float64, λg::AbstractVector, μh::AbstractVector;
+                                  λ0::Float64, λI::AbstractVector, μE::AbstractVector;
                                   normalize::Symbol = :fritzjohn)
     obj_weight = λ0
-    sg = λg
-    sh = μh
+    sg = λI
+    sh = μE
     if normalize === :kkt
         (isfinite(λ0) && λ0 > 1e-12) || return nothing
         obj_weight = 1.0
-        sg = λg ./ λ0
-        sh = μh ./ λ0
+        sg = λI ./ λ0
+        sh = μE ./ λ0
     elseif normalize !== :fritzjohn
         error("normalize must be :fritzjohn or :kkt (got $normalize).")
     end
