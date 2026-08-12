@@ -1,4 +1,7 @@
-# Multiplier-behavior comparison on BQW Examples 1.1 (P1) and 1.2 (P2):
+# Multiplier-behavior comparison on Examples 1.1 (P1) and 1.2 (P2) of
+#   J. R. Birge, L. Qi, Z. Wei, "A variant of the Topkis-Veinott method for
+#   solving inequality constrained optimization problems", Appl. Math. Optim.
+#   41 (2000) 309-330  [Birge2000 in docs/references.bib]:
 #   BQW Algorithm 1  |  ISMFD  |  Ipopt (w/ and w/o bound relaxation)
 #
 # P1 has NO KKT point (unique FJ point (0,0,0)); P2's unique solution (0,0,0)

@@ -18,12 +18,18 @@ The code uses the paper's symbols directly.
 | (λ₀, λ_I, λ_E) | `λ0`, `λI`, `λE` | Fritz–John multipliers of the Step-1 subproblem |
 | (λ̄₀, λ̄_I, λ̄_E) | `lambda0_bar`, `lambdaI_bar`, `lambdaE_bar` | the same, normalized by χ = 1 + ‖λ_E‖ (history fields) |
 | y_I = λ_I/λ₀, y_E = λ_E/λ₀ | `yI`, `yE` | KKT multipliers, formed wherever a KKT quantity is computed or reported |
-| τ(x) = [c_I; c_E; −c_E] | `tau_func`, `restoration_residual` | the restoration residual, whose positive part drives Step 3 |
+| c⁺(x) | `tau_func`, `restoration_residual` | the violation vector of Step 3. The code stacks it as τ(x) = [c_I; c_E; −c_E] so that a single positive part covers both constraint types: ‖τ(x)₊‖ = ‖c⁺(x)‖, and the restoration merit υ(x) = ½‖c⁺(x)‖² is ½‖τ(x)₊‖². τ is an implementation device, not paper notation. |
 | c(x) = [c_I₊(x); c_E(x)] | `feasibility_vector` | the stacked feasibility vector of the acceptance tests |
 
-Note that `tau_func` in `src/restoration.jl` is the *stacked* residual τ, not the
-inequality block alone: the feasibility-reduction solvers minimize
-½‖τ(x)₊‖², which equals ½(‖c_I₊(x)‖² + ‖c_E(x)‖²).
+Note that `tau_func` in `src/restoration.jl` receives the *stacked* vector τ,
+not the inequality block alone. Writing an equality as the pair c_E, −c_E lets
+one positive part express both constraint types at once, so the three
+feasibility-reduction solvers all minimize the same quantity,
+
+    ½‖τ(x)₊‖² = ½(‖c_I₊(x)‖² + ‖c_E(x)‖²) = ½‖c⁺(x)‖² = υ(x),
+
+the squared violation of the paper. Reading `tau_func` as "the inequality
+constraints" would therefore be wrong.
 
 ## Solver constructor (`ISMFDSolver`, `src/solver.jl`)
 
@@ -35,7 +41,7 @@ inequality block alone: the feasibility-reduction solvers minimize
 | κ | `κ` | line-search / step-acceptance constant |
 | ε (ε_feas, ε_stat) | `ε` or `eps_feas`/`eps_stat` | stopping tolerances |
 | — | `termination` | `:fj` normalized Fritz–John residual, `:kkt` KKT residual, `:both` |
-| — | `second_order` | `false` = scalar main step, `true` = curvature-enhanced (Approach B) |
+| — | `second_order` | `false` = first-order main step, `true` = second-order main step (Approach B) |
 | — | `reselect_multipliers` | opt-in, reporting-only: re-pick the dual certificate as the max-λ̄₀ point of the subproblem's dual optimal face (used by the drinking-water λ₀ sweep; the trajectory is bit-for-bit unchanged) |
 
 ## Update rule of M (trust-region-ratio warm start)
@@ -75,7 +81,29 @@ at the trial point of the accepted step.
 
 | Paper section | Driver | Notes |
 |---|---|---|
-| CUTEst benchmark | `scripts/cutest/` | 344 problems × {PG,GN,PL} × {scalar, curvature-enhanced} |
-| QCQP vs LCPG | `scripts/qcqp/` | LCPG implemented in `scripts/qcqp/qcqp_lib.jl` (`lcpg_clarabel`): `L_i = |λ_max(Q_i)|` (exact for n ≤ 1200, power iteration ×1.05 above), `η⁰_i = 10⁻³·c_i(x⁰)`, `δ_{k,i} = −η⁰_i/((k+1)(k+2))` ⟺ `η^k = η⁰/(k+1)` |
-| Drinking-water network | `scripts/waternet/` | Haeser–Hinder–Ye degenerate instance; multiplier boundedness |
-| Birge–Qi–Wei FJ examples | `scripts/bqw/` | BQW Algorithm 1 implemented in `scripts/bqw/bqw.jl` |
+| CUTEst benchmark | `scripts/cutest/` | 344 problems × {PG,GN,PL} × {first-order, second-order main step} |
+| QCQP vs LCPG | `scripts/qcqp/` | LCPG implemented in `scripts/qcqp/qcqp_lib.jl` (`lcpg_clarabel`): `L_i` from the authors' own routine (ARPACK, tol 1e-3, no inflation), `η⁰_i = 10⁻³·c_i(x⁰)`, `δ_{k,i} = −η⁰_i/((k+1)(k+2))` ⟺ `η^k = η⁰/(k+1)` |
+| Drinking-water network | `scripts/waternet/` | the degenerate instance of Haeser, Hinder and Ye [HaeserHinderYe2021]; MFCQ fails at the optimum, so the multiplier set is unbounded |
+| Birge–Qi–Wei FJ examples | `scripts/bqw/` | Examples 1.1 and 1.2 of Birge, Qi and Wei [Birge2000]; their Algorithm 1 is implemented in `scripts/bqw/bqw.jl` |
+
+## References for the reproduced test problems
+
+Full entries in `docs/references.bib`.
+
+* **[HaeserHinderYe2021]** G. Haeser, O. Hinder, Y. Ye, *On the behavior of
+  Lagrange multipliers in convex and nonconvex infeasible interior point
+  methods*, Mathematical Programming 186 (2021) 257–288. Source of the
+  drinking-water network of `scripts/waternet/`. We reproduce the instance
+  from the authors' code rather than the constants printed in the paper (see
+  the header of `scripts/waternet/waternet.jl`).
+* **[Birge2000]** J. R. Birge, L. Qi, Z. Wei, *A variant of the
+  Topkis–Veinott method for solving inequality constrained optimization
+  problems*, Applied Mathematics and Optimization 41 (2000) 309–330. Source of
+  the two Fritz–John examples of `scripts/bqw/` and of the reference algorithm
+  they are compared against.
+* The QCQP instances follow Section 8.1 of the LCPG paper of Boob, Deng and
+  Lan; see `data/README.md`.
+* The benchmark set is CUTEst (Gould, Orban and Toint, Computational
+  Optimization and Applications 60 (2015) 545–557); the 344 selected problems
+  are listed in `data/tasks_cutest_344.txt` with their dimensions in
+  `data/cutest_problems.csv`.

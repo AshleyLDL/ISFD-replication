@@ -22,7 +22,7 @@ over from development runs.
   | PL-sob | 305 |
 
 * `fo_so_iterations_{PG,GN,PL}.csv` — per-problem iteration counts of the
-  scalar versus curvature-enhanced variant, the input of
+  scalar versus second-order main step, the input of
   `scripts/figures/make_scatter.py`.
 
 Cells that report `TIME_LIMIT` are the only source of run-to-run variation:

@@ -9,7 +9,7 @@ accompanying the paper
 The solver implements the IS-MFD algorithm with the trust-region-ratio warm
 start of the regularization weight M, three feasibility-reduction mechanisms
 (proximal gradient, regularized Gauss–Newton, prox-linear) sharing one reduction
-line search, and the optional curvature-enhanced variant (Approach B).
+line search, and the optional second-order main step (Approach B).
 Stationarity is certified by normalized Fritz–John and KKT residuals whose
 stationarity term is the fixed-point residual of a unit proximal-gradient
 step (see the paper's setup section).
@@ -21,7 +21,7 @@ src/        Julia package (module ISMFD)
 scripts/    experiment drivers, one subdirectory per paper experiment
 data/       CUTEst problem list and QCQP instance files (see data/README.md)
 results/    raw outputs behind every table and figure of the paper
-docs/       paper-to-code mapping (docs/paper_mapping.md)
+docs/       paper-to-code mapping, notation table, references (docs/)
 ```
 
 ## Requirements
@@ -45,10 +45,10 @@ docs/       paper-to-code mapping (docs/paper_mapping.md)
 
 | Paper item | Command |
 |---|---|
-| Table: degenerate drinking-water problem | `julia --project=scripts scripts/waternet/run_all.jl`; certificate cells: `scripts/waternet/certify.jl` (→ `results/waternet/certify.log`); λ₀ sweep: `scripts/waternet/lambda0_sweep.jl` |
-| Table: Fritz–John example of Birge–Qi–Wei | `julia --project=scripts scripts/bqw/run_all.jl` |
+| Table: degenerate drinking-water problem (Haeser–Hinder–Ye) | `julia --project=scripts scripts/waternet/run_all.jl`; certificate cells: `scripts/waternet/certify.jl` (→ `results/waternet/certify.log`); λ₀ sweep: `scripts/waternet/lambda0_sweep.jl` |
+| Table: Fritz–John examples of Birge–Qi–Wei | `julia --project=scripts scripts/bqw/run_all.jl` |
 | Table: CUTEst benchmark (6 variants × 344 problems) | submit `scripts/cutest/run_cutest.sbatch` for each `(REST, ARM)` in `{PG,GN,PL}×{fo,sob}` (see the header of that file); aggregate the per-problem CSVs under `results/cutest/raw_*` |
-| Figure: iterations scatter (scalar vs curvature-enhanced) | `python3 scripts/figures/make_scatter.py` (reads `results/cutest/fo_so_iterations_*.csv`) |
+| Figure: iterations scatter (first-order vs second-order main step) | `python3 scripts/figures/make_scatter.py` (reads `results/cutest/fo_so_iterations_*.csv`) |
 | Tables: convex / nonconvex QCQP vs LCPG | `julia --project=scripts scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{cvx,ncvx} × {500,1000,2000,3000,4000} × {1..5}`, then `python3 scripts/qcqp/make_tables.py` |
 
 To reproduce everything that fits on a workstation in one command (BQW,
@@ -110,6 +110,16 @@ compilation. See `results/README.md`.
 
 Each driver hard-codes its configuration, so the tables reproduce without
 further tuning.
+
+## Sources of the test problems
+
+The drinking-water network is the degenerate instance of Haeser, Hinder and Ye
+(Math. Program. 186, 2021); the two Fritz–John examples are Examples 1.1 and
+1.2 of Birge, Qi and Wei (Appl. Math. Optim. 41, 2000), whose Algorithm 1 is
+also reimplemented here as a reference method; the QCQP instances follow
+Section 8.1 of the LCPG paper of Boob, Deng and Lan; the benchmark set is
+CUTEst. Full entries are in `docs/references.bib`, with per-problem provenance
+notes in `docs/paper_mapping.md`.
 
 ## License
 

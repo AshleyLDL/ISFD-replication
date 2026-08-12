@@ -1,4 +1,7 @@
-# Drinking-water network optimization — Haeser, Hinder & Ye (2019).
+# Drinking-water network optimization from
+#   G. Haeser, O. Hinder, Y. Ye, "On the behavior of Lagrange multipliers in
+#   convex and nonconvex infeasible interior point methods", Math. Program.
+#   186 (2021) 257-288  [HaeserHinderYe2021 in docs/references.bib].
 # 3-node, 3-pipe toy where MFCQ fails at the (physically meaningful) optimum, so
 # the Lagrange-multiplier set is unbounded and IPMs that reduce primal feasibility
 # too fast let ||y||_inf blow up. Used to compare the dual trajectories of ISMFD,

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild results/cutest/fo_so_iterations_{PG,GN,PL}.csv from the raw cells.
 
-Pairs each problem's scalar-main-step (fo) and curvature-enhanced (sob) cell
+Pairs each problem's first-order (fo) and second-order (sob) main step cell
 and writes the per-problem iteration comparison consumed by
 scripts/figures/make_scatter.py.
 

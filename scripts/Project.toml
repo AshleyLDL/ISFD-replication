@@ -3,16 +3,22 @@
 # package itself, which is developed from the repository root. Run the
 # drivers with --project=scripts; the package's own tests only need the
 # root project, which keeps CI light.
-
 [deps]
+ADNLPModels = "54578032-b7ea-4c30-94aa-7cbd1cce6c9a"
 Arpack = "7d9fca2a-8960-54d3-9f78-7d1dccf2cb97"
 CUTEst = "1b53aba6-35b6-5f92-a507-53c67d53f819"
+Clarabel = "61c947e1-3e6d-4ee4-985a-eec8c727bd6e"
 ISMFD = "8b5e3d2a-1234-5678-9abc-def012345678"
 Ipopt = "b6b21f68-93f8-5de0-b562-5493be1d77c9"
 JuMP = "4076af6c-e467-56ae-b986-b466b2749572"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 MAT = "23992714-dd62-5051-b70f-ba57cb901cac"
 MathOptInterface = "b8f27783-ece8-5eb3-8dc8-9495eed66fee"
+NLPModels = "a4795742-8479-5a88-8948-cc11e1c8c1a6"
 NLPModelsIpopt = "f4238b75-b362-5c4c-b852-0801c9a21d71"
+Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
 
 [compat]
 Arpack = "0.5.4"

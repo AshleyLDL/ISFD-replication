@@ -106,6 +106,20 @@ check("BQW P1: no KKT point, so the objective multiplier collapses",
 check("BQW P1: Ipopt exits successfully with huge multipliers",
       float(bqw[("P1", "Ipopt w/o perturb")]["tail_max_y"]) > 1e6)
 
+# ----------------------------------------------------------------- problems --
+names = [l.strip() for l in open("data/tasks_cutest_344.txt") if l.strip()]
+meta = list(csv.DictReader(open("data/cutest_problems.csv")))
+check("problem list has 344 entries", len(names) == 344, f"got {len(names)}")
+check("metadata covers exactly the problem list",
+      [r["problem"] for r in meta] == names,
+      "cutest_problems.csv is out of step with tasks_cutest_344.txt")
+check("metadata parsed for every problem",
+      all(r["n"] != "NaN" for r in meta),
+      f"{sum(r['n'] == 'NaN' for r in meta)} problems failed to load")
+check("the benchmark cells cover the same problems",
+      sorted(os.path.basename(f)[:-4]
+             for f in glob.glob("results/cutest/raw_PG_fo/*.csv")) == sorted(names))
+
 # ------------------------------------------------------------------ verdict --
 print()
 if fails:

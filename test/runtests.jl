@@ -147,7 +147,7 @@ end
     @test minimum(h.M for h in res.history) >= solver.M_lower
 end
 
-@testset "curvature-enhanced variant runs and certifies" begin
+@testset "second-order main step runs and certifies" begin
     nlp = create_example_problem([0.5, 0.5])
     res = solve!(solver_for(nlp; second_order = true,
                             curvature_normalize = :fritzjohn))

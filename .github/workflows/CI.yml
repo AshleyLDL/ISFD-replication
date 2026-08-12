@@ -76,12 +76,16 @@ jobs:
         with:
           version: '1.12'
       - uses: julia-actions/cache@v2
-      - name: Instantiate scripts/ and load every driver's dependencies
+      - name: Instantiate scripts/ and load every package the drivers import
         run: |
-          julia --project=scripts -e '
-            using Pkg; Pkg.instantiate()
-            using ISMFD, CUTEst, JuMP, MAT, Ipopt, NLPModelsIpopt, Arpack
-            println("scripts environment OK")'
+          # scan the drivers for their imports instead of hard-coding a list:
+          # a driver that imports something the environment lacks fails here,
+          # not three hours into a campaign.
+          PKGS=$(grep -rhoE '^ *(using|import) [A-Za-z][A-Za-z0-9_, ]*' scripts --include='*.jl' \
+                 | sed -E 's/^ *(using|import) //' | tr ',' '\n' | tr -d ' ' \
+                 | sort -u | grep -v '^$' | paste -sd, -)
+          echo "drivers import: $PKGS"
+          julia --project=scripts -e "using Pkg; Pkg.instantiate(); using $PKGS; println(\"scripts environment OK\")"
 
   # Cheap static checks: every script must at least parse.
   syntax:
