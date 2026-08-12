@@ -20,12 +20,15 @@ function main()
     nlp = nothing
     try
         nlp = CUTEstModel{Float64}(name; decode=false)
-        scaled_nlp = ScaledNLPModel(nlp, 1.0)
+        # Objective rescaling follows Ipopt's gradient-based rule: it improves
+        # the conditioning of the model subproblem but never the certificate —
+        # the reported KKT residual and objective refer to the problem as given.
+        model = ScaledNLPModel(nlp; gmax=100.0)
         restoration = rest == "GN" ? GaussNewtonSolver(max_iter=100) :
                       rest == "PG" ? ProximalGradientSolver(max_iter=100) :
                                      ProxLinearSolver(max_iter=100)
         solver = ISMFDSolver(
-            scaled_nlp;
+            model;
             verbose=false, max_iter=maxit, eps_feas=1e-5, eps_stat=1e-4,
             termination=:kkt, M_lower=1e-1, β=1e-3, θ=500.0, κ=1e-1,
             adaptive_M=true, feas_slack=0.0, time_limit_seconds=tlim,
@@ -42,7 +45,7 @@ function main()
             write(io, header)
             @printf(io, "%s,%s,%s,%s,%d,%.1f,%.6e,%.6e,%.6e\n",
                 name, rest * "-" * arm, success, status, result.iterations,
-                result.elapsed_time, kkt, infeas, result.f_val)
+                result.elapsed_time, kkt, infeas, result.f_val / obj_scale(model))
         end
         println("DONE $name $rest-$arm success=$success iters=$(result.iterations)")
     catch e

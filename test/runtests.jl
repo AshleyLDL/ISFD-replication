@@ -155,6 +155,37 @@ end
     @test res.history[end].kkt_residual <= EPS
 end
 
+@testset "objective rescaling never relaxes the certificate" begin
+    # The CUTEst driver hands the solver an objective-rescaled model (Ipopt's
+    # gradient-based rule) to condition the subproblem. The certificate must
+    # still describe the problem as given: a residual reported for s*f would be
+    # a factor 1/s too optimistic, which on this problem is 1e4.
+    mk() = ADNLPModel(x -> 1e6 * (x[1]^2 + x[2]^2), [3.0, -1.0],
+                      x -> [x[1] + x[2] - 2.0], [0.0], [0.0])
+    scaled = ScaledNLPModel(mk(); gmax = 100.0)
+    @test obj_scale(scaled) < 1e-4              # this problem really is rescaled
+    @test obj_scale(mk()) == 1.0                # a plain model is not
+    @test base_model(scaled) isa ADNLPModel
+
+    raw_res = solve!(solver_for(mk()))
+    sc_res  = solve!(solver_for(scaled))
+    @test raw_res.success && sc_res.success
+    @test raw_res.x ≈ [1.0, 1.0] atol = 1e-5
+    @test sc_res.x  ≈ [1.0, 1.0] atol = 1e-5
+    # both certificates refer to the same problem, so they are the same size —
+    # not a factor obj_scale apart
+    a = raw_res.history[end].kkt_residual
+    b = sc_res.history[end].kkt_residual
+    @test a <= EPS && b <= EPS
+    @test 0.1 <= b / a <= 10.0
+
+    # and the objective the wrapper reports is s * f, so callers divide it out
+    x = [0.4, 0.7]
+    @test obj(scaled, x) ≈ obj_scale(scaled) * obj(mk(), x)
+    @test grad(scaled, x) ≈ obj_scale(scaled) * grad(mk(), x)
+    @test cons(scaled, x) ≈ cons(mk(), x)       # constraints are untouched
+end
+
 @testset "termination modes" begin
     nlp = create_example_problem([0.5, 0.5])
     for mode in (:fj, :kkt, :both)
@@ -234,22 +265,5 @@ end
     @test λ0[end] < 0.05
 end
 
-@testset "ScaledNLPModel rescales the objective consistently" begin
-    # The wrapper divides the objective by max(1, ||grad f(x0)||_inf / gmax);
-    # constraints are left unscaled. Objective and gradient must be rescaled by
-    # the SAME factor, otherwise the stationarity residual would be wrong.
-    nlp = create_example_problem([0.5, 0.5])
-    scaled = ScaledNLPModel(nlp, 1.0)
-    x = [0.4, 0.7]
-    s = scaled.scale_f
-    @test 0.0 < s <= 1.0
-    @test obj(scaled, x) ≈ s * obj(nlp, x)
-    @test grad(scaled, x) ≈ s * grad(nlp, x)
-    @test cons(scaled, x) ≈ cons(nlp, x)
-    # gmax = Inf leaves the problem untouched
-    unscaled = ScaledNLPModel(nlp, Inf)
-    @test unscaled.scale_f == 1.0
-    @test obj(unscaled, x) ≈ obj(nlp, x)
-end
 
 end

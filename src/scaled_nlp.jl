@@ -1,120 +1,57 @@
+using LinearAlgebra
 using NLPModels
-using SparseArrays
 
 """
-    ScaledNLPModel{T, N <: AbstractNLPModel} <: AbstractNLPModel{T, Vector{T}}
+    ScaledNLPModel(nlp; gmax = 100.0)
 
-Wrapper around an NLPModel that applies gradient-based scaling to objective and constraints.
+Rescale the OBJECTIVE of `nlp` by the constant
 
-Scaling factors:
-- df = min{1, gmax/||∇f(x0)||∞}
-- d(j) = min{1, gmax/||∇c(j)(x0)||∞} for each constraint j
+    s = min(1, gmax / ||grad f(x0)||_inf),
+
+following Ipopt's `nlp_scaling_method = gradient-based` with
+`nlp_scaling_max_gradient = gmax`: a problem whose initial objective gradient is
+already below `gmax` is left untouched, and no problem ends up with a larger
+gradient than before. Constraints and bounds are NOT touched, so the feasible
+set is exactly the original one and x* is unchanged — the constant only sets the
+scale on which the model subproblem trades objective decrease against
+constraint violation.
+
+The certificate is NOT computed on this model: `compute_kkt_residual` divides
+the objective weight back out (see `obj_scale`), so a reported residual always
+refers to the problem as given. Without that, a small `s` would silently relax
+the stationarity tolerance by 1/s.
 """
 struct ScaledNLPModel{T, N <: AbstractNLPModel{T, Vector{T}}} <: AbstractNLPModel{T, Vector{T}}
     nlp::N
     scale_f::Float64
-    scale_c::Vector{Float64}
 end
 
-function ScaledNLPModel(nlp::AbstractNLPModel{T, Vector{T}}, gmax::Float64=1.0) where T
-    # Compute scaling factors at x0
-    x0 = nlp.meta.x0
-    
-    # Scale objective
-    grad_f = grad(nlp, x0)
-    grad_f_norm_inf = norm(grad_f, Inf)
-    scale_f = min(1.0, gmax / max(grad_f_norm_inf, 1e-14))
-    #scale_f = max(scale_f, 1e-14)
-    #scale_f = 1.0
-    
-    # Scale constraints
-    J = jac(nlp, x0)
-    lcon = nlp.meta.lcon
-    ucon = nlp.meta.ucon
-    
-    m = count(isfinite, ucon) + count(isfinite, lcon)
-    scale_c = ones(T, m)
-    
-    scale_idx = 1
-    for i in eachindex(lcon)
-        if isfinite(ucon[i])
-            grad_c_norm_inf = norm(J[i, :], Inf)
-            scale_c[scale_idx] = min(1.0, gmax / max(grad_c_norm_inf, 1e-14))
-            scale_idx += 1
-        end
-        if isfinite(lcon[i])
-            grad_c_norm_inf = norm(J[i, :], Inf)
-            scale_c[scale_idx] = min(1.0, gmax / max(grad_c_norm_inf, 1e-14))
-            scale_idx += 1
-        end
-    end
-    scale_c = ones(T, m)
-    return ScaledNLPModel(nlp, scale_f, scale_c)
+function ScaledNLPModel(nlp::N; gmax::Float64 = 100.0) where {T, N <: AbstractNLPModel{T, Vector{T}}}
+    g = norm(grad(nlp, nlp.meta.x0), Inf)
+    return ScaledNLPModel{T, N}(nlp, min(1.0, gmax / max(g, 1e-14)))
 end
 
-# Delegate metadata access
-Base.getproperty(nlp::ScaledNLPModel, s::Symbol) = s === :meta ? getproperty(nlp.nlp, :meta) : getfield(nlp, s)
+"The constant the objective of `nlp` carries relative to the problem as given."
+obj_scale(::AbstractNLPModel) = 1.0
+obj_scale(nlp::ScaledNLPModel) = nlp.scale_f
 
-# Objective function (scaled)
-function NLPModels.obj(nlp::ScaledNLPModel, x::AbstractVector)
-    return nlp.scale_f * obj(nlp.nlp, x)
-end
+"The problem as given, with no objective rescaling."
+base_model(nlp::AbstractNLPModel) = nlp
+base_model(nlp::ScaledNLPModel) = nlp.nlp
 
-# Gradient of objective (scaled)
+Base.getproperty(nlp::ScaledNLPModel, s::Symbol) =
+    s === :meta ? getproperty(getfield(nlp, :nlp), :meta) : getfield(nlp, s)
+
+NLPModels.obj(nlp::ScaledNLPModel, x::AbstractVector) = nlp.scale_f * obj(nlp.nlp, x)
+
 function NLPModels.grad!(nlp::ScaledNLPModel, x::AbstractVector, g::AbstractVector)
     grad!(nlp.nlp, x, g)
     lmul!(nlp.scale_f, g)
     return g
 end
 
-# Constraints - build full scaling vector and apply via element-wise multiplication
-function NLPModels.cons!(nlp::ScaledNLPModel, x::AbstractVector, c::AbstractVector)
-    cons!(nlp.nlp, x, c)
-    
-    # Build full scaling vector: 1.0 for non-canonical constraints, scale_c[i] for canonical
-    lcon = nlp.nlp.meta.lcon
-    ucon = nlp.nlp.meta.ucon
-    scale_full = ones(length(c))
-    
-    scale_idx = 1
-    for i in eachindex(lcon)
-        if isfinite(ucon[i])
-            scale_full[i] = nlp.scale_c[scale_idx]
-            scale_idx += 1
-        end
-        if isfinite(lcon[i])
-            scale_full[i] = nlp.scale_c[scale_idx]
-            scale_idx += 1
-        end
-    end
-    
-    # Apply scaling via element-wise multiplication: c .*= scale_full
-    c .*= scale_full
-    return c
-end
-
-# Jacobian - use matrix multiplication: J_scaled = Diagonal(scale_full) * J
-function NLPModels.jac(nlp::ScaledNLPModel, x::AbstractVector)
-    J = jac(nlp.nlp, x)
-    
-    # Build full scaling vector: 1.0 for non-canonical rows, scale_c[i] for canonical
-    lcon = nlp.nlp.meta.lcon
-    ucon = nlp.nlp.meta.ucon
-    scale_full = ones(size(J, 1))
-    
-    scale_idx = 1
-    for i in eachindex(lcon)
-        if isfinite(ucon[i])
-            scale_full[i] = nlp.scale_c[scale_idx]
-            scale_idx += 1
-        end
-        if isfinite(lcon[i])
-            scale_full[i] = nlp.scale_c[scale_idx]
-            scale_idx += 1
-        end
-    end
-    
-    # Apply scaling via diagonal matrix multiplication: J_scaled = Diagonal(scale_full) * J
-    # Works efficiently with both dense and sparse matrices
-    return Diagonal(scale_full) * J
-end
+# constraints, Jacobian and Hessian-of-constraints pass through unchanged
+NLPModels.cons!(nlp::ScaledNLPModel, x::AbstractVector, c::AbstractVector) = cons!(nlp.nlp, x, c)
+NLPModels.jac(nlp::ScaledNLPModel, x::AbstractVector) = jac(nlp.nlp, x)
+NLPModels.jprod!(nlp::ScaledNLPModel, x, v, jv) = jprod!(nlp.nlp, x, v, jv)
+NLPModels.jtprod!(nlp::ScaledNLPModel, x, v, jtv) = jtprod!(nlp.nlp, x, v, jtv)

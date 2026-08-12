@@ -75,7 +75,7 @@ per-variant success counts of the benchmark table.
 Two further checks that back up claims in the text rather than a table:
 
 ```
-julia --project=scripts scripts/anchors_cutest.jl     # two campaign rows, bit-for-bit
+julia --project=scripts scripts/cutest/anchors.jl      # two campaign rows, bit-for-bit
 julia --project=scripts scripts/bqw/multistart.jl     # the FJ conclusions do not depend on x0
 julia --project=scripts scripts/waternet/lambda0_sweep.jl   # 56 starts, certified reselection
 ```
@@ -119,6 +119,13 @@ shared fixed-point KKT residual at 1e-4, the same Clarabel subproblem tolerance
 1e-10, LCPG's stepsize constants from the authors' own ARPACK call, and a
 warm-up of both solvers so no reported time includes Julia's first-call
 compilation. See `results/README.md`.
+
+On the CUTEst set the objective — and only the objective — is rescaled by
+`s = min(1, 100/‖∇f(x⁰)‖∞)` before the method runs, following Ipopt's
+gradient-based rule. This is a positive rescaling: the feasible set and the KKT
+system are unchanged. Reported residuals and objective values divide `s` back
+out, so the 1e-4 stationarity tolerance is a bound for the problem as given.
+See `docs/paper_mapping.md`.
 
 Each driver hard-codes its configuration, so the tables reproduce without
 further tuning.

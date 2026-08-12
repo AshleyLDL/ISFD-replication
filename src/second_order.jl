@@ -22,7 +22,7 @@
 #
 #  This file is `include`d by src/ISMFD.jl AFTER solver.jl, so it shares the ISMFD
 #  module scope: `solve_subproblem`, `split_constraint_values`, `is_equality_bound`,
-#  `F_value`, `ScaledNLPModel`, and the solver fields are all directly visible.
+#  `F_value` and the solver fields are all directly visible.
 # ============================================================================
 
 using LinearAlgebra
@@ -62,25 +62,17 @@ function nlp_constraint_multipliers(nlp::AbstractNLPModel,
 end
 
 # ----------------------------------------------------------------------------
-# Evaluate the Lagrangian Hessian  obj_weight*∇²f + Σ y_i ∇²c_i  on the model the
-# solver actually holds (which may be a ScaledNLPModel that scales the objective
-# by scale_f and leaves constraints unscaled). Returns a dense Symmetric matrix,
-# or `nothing` if second derivatives are unavailable (⇒ caller uses B=0 and the
-# step reduces to the first-order step).
+# Evaluate the Lagrangian Hessian  obj_weight*∇²f + Σ y_i ∇²c_i. Returns a dense
+# Symmetric matrix, or `nothing` if second derivatives are unavailable (⇒ caller
+# uses B=0 and the step reduces to the first-order step).
 # ----------------------------------------------------------------------------
 function lagrangian_hessian_eval(nlp::AbstractNLPModel, x::AbstractVector,
                                  y::AbstractVector, obj_weight::Float64)
-    base = nlp
-    owb  = obj_weight
-    if nlp isa ScaledNLPModel
-        # constraints are unscaled here (scale_c ≡ 1); objective scaled by scale_f
-        all(isapprox.(nlp.scale_c, 1.0)) ||
-            error("second-order step assumes unscaled constraints (scale_c ≡ 1).")
-        base = nlp.nlp
-        owb  = obj_weight * nlp.scale_f
-    end
     try
-        H = hess(base, x, y; obj_weight = owb)   # lower-triangular symmetric storage
+        # hess of a rescaled model would carry s on the objective block only;
+        # ask the base model with the weight folded in instead.
+        H = hess(base_model(nlp), x, y;
+                 obj_weight = obj_weight * obj_scale(nlp))   # lower-triangular symmetric storage
         return Symmetric(Matrix(H), :L)
     catch
         return nothing                            # no exact Hessian ⇒ B = 0

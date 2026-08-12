@@ -668,9 +668,15 @@ function compute_kkt_residual(
     end
 
     try
-        yI = λI ./ λ0
-        yE = λE ./ λ0
-        r_kkt = raw_residual(solver, x, 1.0, yI, yE; include_h_feas=false)
+        # If the solver was handed an objective-rescaled model, the multipliers
+        # it produced certify s*f, not f. Undo it here so the reported residual
+        # is the one of the problem as given: the Fritz-John weight on f is
+        # λ0*s, hence yI = λI/(λ0*s) and the objective enters with weight 1/s
+        # (grad of the scaled model is s*grad f).
+        s = obj_scale(solver.nlp)
+        yI = λI ./ (λ0 * s)
+        yE = λE ./ (λ0 * s)
+        r_kkt = raw_residual(solver, x, 1 / s, yI, yE; include_h_feas=false)
         return isfinite(r_kkt) ? r_kkt : Inf
     catch
         return Inf
