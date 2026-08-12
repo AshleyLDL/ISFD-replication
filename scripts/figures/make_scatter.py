@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Iterations scatter: scalar main step vs curvature-enhanced variant.
+"""Iterations scatter: first-order vs second-order main step.
 
 Final qshrink campaign, /344 complete. Generated AT PRINT SIZE (6.3 in wide)
 so all font sizes are true print sizes. One shared legend above the panels
 (nothing occludes data points); per-panel counts live in the panel titles.
 Bottom row: log10 iteration-ratio histograms, colors explained in the paper
-caption (blue: curvature-enhanced needs fewer iterations; red: more;
+caption (blue: the second-order step needs fewer iterations; red: more;
 grey: equal). Outputs both scatter_fo_sob_iters.* and scatter_fo_sob_v2.pdf
 (the name referenced by the paper).
 """
@@ -72,7 +72,7 @@ for ax, v in zip(axes, VARIANTS):
     ax.set_xlim(lo, hi)
     ax.set_ylim(lo, hi)
     ax.tick_params(labelsize=6)
-    ax.set_xlabel("iterations, scalar main step", fontsize=6.5, labelpad=1.5)
+    ax.set_xlabel("iterations, first-order main step", fontsize=6.5, labelpad=1.5)
     disp = {"PG": "PG", "GN": "GN", "PL": "ProxLin"}[v]
     ax.set_title(disp, fontsize=7, fontweight="bold", pad=11)
     ax.text(0.5, 1.03, f"{len(both)} both · {len(resc)} rescued · {len(brk)} broken",
@@ -80,11 +80,11 @@ for ax, v in zip(axes, VARIANTS):
     ax.grid(True, which="major", lw=0.2, alpha=0.4)
     ax.axvline(BUDGET, color="0.8", lw=0.4, ls=":")
     ax.axhline(BUDGET, color="0.8", lw=0.4, ls=":")
-    ax.text(BUDGET * 0.72, lo * 1.25, "scalar step failed",
+    ax.text(BUDGET * 0.72, lo * 1.25, "first-order step failed",
             fontsize=4.2, color="0.45", ha="right", va="bottom")
-    ax.text(lo * 1.4, BUDGET * 0.72, "curvature step failed",
+    ax.text(lo * 1.4, BUDGET * 0.72, "second-order step failed",
             fontsize=4.2, color="0.45", ha="left", va="top")
-axes[0].set_ylabel("iterations, curvature-enhanced", fontsize=6.5)
+axes[0].set_ylabel("iterations, second-order main step", fontsize=6.5)
 
 # shared legend above the panels — occludes nothing
 handles = [
@@ -92,9 +92,9 @@ handles = [
            markeredgecolor="none", alpha=0.7, label="both variants solve"),
     Line2D([], [], marker="^", ls="", markersize=4.5, markerfacecolor="tab:green",
            markeredgecolor="black", markeredgewidth=0.3,
-           label="only curvature-enhanced solves"),
+           label="only second-order solves"),
     Line2D([], [], marker="x", ls="", markersize=4.5, color="tab:red",
-           markeredgewidth=1.0, label="only scalar main step solves"),
+           markeredgewidth=1.0, label="only first-order solves"),
 ]
 fig.legend(handles=handles, loc="upper center", ncol=3, fontsize=6.2,
            frameon=False, bbox_to_anchor=(0.5, 1.0), handletextpad=0.3,
@@ -117,7 +117,7 @@ for hax, v in zip(haxes, VARIANTS):
     hax.set_xlabel("", fontsize=6)
     hax.grid(True, axis="y", lw=0.2, alpha=0.4)
 haxes[0].set_ylabel("problems", fontsize=6.5)
-haxes[1].set_xlabel("iteration ratio (left of `=': curvature-enhanced needs more)",
+haxes[1].set_xlabel("iteration ratio (left of `=': second-order needs more)",
                     fontsize=6, labelpad=1.5)
 
 fig.subplots_adjust(top=0.86)
