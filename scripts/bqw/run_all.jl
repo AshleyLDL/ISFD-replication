@@ -8,7 +8,7 @@
 #   results/bqw/trajectories.csv  (problem, solver, iter, y_kkt, tau_fj)
 #   results/bqw/summary.csv       (final point, f0, status, tail-max multiplier)
 #
-# Run:  julia --project=. scripts/bqw/run_all.jl
+# Run:  julia --project=scripts scripts/bqw/run_all.jl
 
 using LinearAlgebra, Printf
 include(joinpath(@__DIR__, "problems.jl"))

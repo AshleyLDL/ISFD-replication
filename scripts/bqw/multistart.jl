@@ -1,6 +1,6 @@
 # Start-independence check: random strictly feasible starts for P1/P2.
 # The qualitative conclusions must not depend on the (hand-picked) x0.
-#   Run:  julia --project=. scripts/bqw/multistart.jl
+#   Run:  julia --project=scripts scripts/bqw/multistart.jl
 
 using LinearAlgebra, Printf, Random
 include(joinpath(@__DIR__, "problems.jl"))

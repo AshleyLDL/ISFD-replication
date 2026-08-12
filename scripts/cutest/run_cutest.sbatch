@@ -23,4 +23,4 @@ NAME=$(sed -n "${SLURM_ARRAY_TASK_ID}p" data/tasks_cutest_344.txt)
 mkdir -p results/cutest/raw_${REST}_${ARM}
 OUT="results/cutest/raw_${REST}_${ARM}/${NAME}.csv"
 if [[ -s "$OUT" ]]; then echo exists; exit 0; fi
-ARM=$ARM julia --project=. scripts/cutest/run_cutest.jl "$NAME" "$REST" "$OUT"
+ARM=$ARM julia --project=scripts scripts/cutest/run_cutest.jl "$NAME" "$REST" "$OUT"

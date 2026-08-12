@@ -4,7 +4,7 @@
 # per-cell CSV. Instances are the .mat files under data/qcqp_instances/
 # (generated following Boob, Deng and Lan, Section 8.1; see data/README.md).
 #
-# Usage: julia --project=. scripts/qcqp/run_qcqp.jl SETTING N SEED OUTFILE
+# Usage: julia --project=scripts scripts/qcqp/run_qcqp.jl SETTING N SEED OUTFILE
 #        SETTING in {cvx, ncvx}; N in {500,1000,2000,3000,4000}; SEED in 1..5
 include(joinpath(@__DIR__, "qcqp_lib.jl"))
 using MAT, Printf

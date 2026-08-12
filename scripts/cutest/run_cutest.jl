@@ -5,7 +5,7 @@
 #     PG = proximal gradient, GN = damped Gauss-Newton, PL = prox-linear
 #   ARM  in {fo, sob}:     fo = scalar main step, sob = curvature-enhanced
 #
-# Usage:  ARM=fo|sob julia --project=. scripts/cutest/run_cutest.jl NAME REST OUTFILE [MAXIT] [TLIM]
+# Usage:  ARM=fo|sob julia --project=scripts scripts/cutest/run_cutest.jl NAME REST OUTFILE [MAXIT] [TLIM]
 # Batch:  sbatch scripts/cutest/run_cutest.sbatch   (SLURM array over data/tasks_cutest_344.txt)
 using CUTEst, NLPModels, ISMFD, Printf
 

@@ -9,7 +9,7 @@
 #   results/waternet/dual_trajectories.csv   (long: solver, iter, y_norm)
 #   results/waternet/summary.csv             (Table-1 style: iters, max_dual)
 #
-# Run:  julia --project=. scripts/waternet/run_all.jl
+# Run:  julia --project=scripts scripts/waternet/run_all.jl
 include(joinpath(@__DIR__, "recorders.jl"))
 using Printf
 

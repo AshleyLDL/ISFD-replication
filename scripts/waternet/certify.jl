@@ -5,7 +5,7 @@
 # optimality system (y4+y5=1, y1+y2+a*y4=0, y1+y3+a*y5=0), complementarity,
 # and strict complementarity. Writes a provenance log next to the CSVs.
 #
-# Run:  julia --project=. scripts/waternet/certify.jl
+# Run:  julia --project=scripts scripts/waternet/certify.jl
 include(joinpath(@__DIR__, "recorders.jl"))
 using Printf
 

@@ -26,9 +26,16 @@ docs/       paper-to-code mapping (docs/paper_mapping.md)
 
 ## Requirements
 
-* Julia ≥ 1.9 (experiments were run with Julia 1.12.5); `julia --project=. -e
-  'using Pkg; Pkg.instantiate()'` installs all Julia dependencies at the
-  pinned versions in `Manifest.toml`.
+* Julia ≥ 1.9 (experiments were run with Julia 1.12.5). There are two
+  environments, both pinned by a committed `Manifest.toml`:
+
+  ```
+  julia --project=. -e 'using Pkg; Pkg.instantiate()'         # the solver
+  julia --project=scripts -e 'using Pkg; Pkg.instantiate()'   # + CUTEst, Ipopt, JuMP, MAT, Arpack
+  ```
+
+  The solver itself needs neither CUTEst nor Ipopt, so `--project=.` stays
+  light; the experiment drivers run with `--project=scripts`.
 * The CUTEst experiments additionally require a working CUTEst installation
   (the `CUTEst.jl` artifact handles this automatically on Linux) and the
   decoded SIF problems for the 344 instances in `data/tasks_cutest_344.txt`.
@@ -38,11 +45,11 @@ docs/       paper-to-code mapping (docs/paper_mapping.md)
 
 | Paper item | Command |
 |---|---|
-| Table: degenerate drinking-water problem | `julia --project=. scripts/waternet/run_all.jl`; certificate cells: `scripts/waternet/certify.jl` (→ `results/waternet/certify.log`); λ₀ sweep: `scripts/waternet/lambda0_sweep.jl` |
-| Table: Fritz–John example of Birge–Qi–Wei | `julia --project=. scripts/bqw/run_all.jl` |
+| Table: degenerate drinking-water problem | `julia --project=scripts scripts/waternet/run_all.jl`; certificate cells: `scripts/waternet/certify.jl` (→ `results/waternet/certify.log`); λ₀ sweep: `scripts/waternet/lambda0_sweep.jl` |
+| Table: Fritz–John example of Birge–Qi–Wei | `julia --project=scripts scripts/bqw/run_all.jl` |
 | Table: CUTEst benchmark (6 variants × 344 problems) | submit `scripts/cutest/run_cutest.sbatch` for each `(REST, ARM)` in `{PG,GN,PL}×{fo,sob}` (see the header of that file); aggregate the per-problem CSVs under `results/cutest/raw_*` |
 | Figure: iterations scatter (scalar vs curvature-enhanced) | `python3 scripts/figures/make_scatter.py` (reads `results/cutest/fo_so_iterations_*.csv`) |
-| Tables: convex / nonconvex QCQP vs LCPG | `julia --project=. scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{cvx,ncvx} × {500,1000,2000,3000,4000} × {1..5}`, then `python3 scripts/qcqp/make_tables.py` |
+| Tables: convex / nonconvex QCQP vs LCPG | `julia --project=scripts scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{cvx,ncvx} × {500,1000,2000,3000,4000} × {1..5}`, then `python3 scripts/qcqp/make_tables.py` |
 
 To reproduce everything that fits on a workstation in one command (BQW,
 drinking-water, one QCQP cell, one CUTEst anchor problem):
@@ -54,7 +61,7 @@ bash scripts/reproduce_small.sh
 Single-problem sanity anchor (fast; reproduces one campaign row bit-for-bit):
 
 ```
-ARM=fo julia --project=. scripts/cutest/run_cutest.jl READING6 PG /tmp/r6.csv
+ARM=fo julia --project=scripts scripts/cutest/run_cutest.jl READING6 PG /tmp/r6.csv
 # expected: success=true iters=498 kkt=9.963044e-05
 ```
 

@@ -1,7 +1,7 @@
 # P2 certification test: start every solver AT the paper's unique global
 # solution x* = (0,0,0) (an isolated feasible point, FJ-not-KKT) and see who
 # recognizes it as a solution.
-#   Run:  julia --project=. scripts/bqw/origin_start.jl
+#   Run:  julia --project=scripts scripts/bqw/origin_start.jl
 
 using LinearAlgebra, Printf
 include(joinpath(@__DIR__, "problems.jl"))

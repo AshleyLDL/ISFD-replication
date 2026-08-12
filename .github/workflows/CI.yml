@@ -63,6 +63,26 @@ jobs:
                                           results/qcqp/tables.tex \
                                           results/qcqp/qcqp_summary.csv
 
+  # The heavy experiment environment (CUTEst, Ipopt, JuMP, MAT, Arpack) is
+  # separate from the package, so this job is the only slow one and it does not
+  # gate the solver tests.
+  scripts-environment:
+    name: scripts environment resolves
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12'
+      - uses: julia-actions/cache@v2
+      - name: Instantiate scripts/ and load every driver's dependencies
+        run: |
+          julia --project=scripts -e '
+            using Pkg; Pkg.instantiate()
+            using ISMFD, CUTEst, JuMP, MAT, Ipopt, NLPModelsIpopt, Arpack
+            println("scripts environment OK")'
+
   # Cheap static checks: every script must at least parse.
   syntax:
     name: scripts parse
