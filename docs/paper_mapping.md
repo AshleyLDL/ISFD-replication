@@ -79,12 +79,29 @@ at the trial point of the accepted step.
 
 ## Experiments
 
-| Paper section | Driver | Notes |
+| Paper section | Driver | What is compared |
 |---|---|---|
-| CUTEst benchmark | `scripts/cutest/` | 344 problems × {PG,GN,PL} × {first-order, second-order main step} |
-| QCQP vs LCPG | `scripts/qcqp/` | LCPG implemented in `scripts/qcqp/qcqp_lib.jl` (`lcpg_clarabel`): `L_i` from the authors' own routine (ARPACK, tol 1e-3, no inflation), `η⁰_i = 10⁻³·c_i(x⁰)`, `δ_{k,i} = −η⁰_i/((k+1)(k+2))` ⟺ `η^k = η⁰/(k+1)` |
-| Drinking-water network | `scripts/waternet/` | the degenerate instance of Haeser, Hinder and Ye [HaeserHinderYe2021]; MFCQ fails at the optimum, so the multiplier set is unbounded |
-| Birge–Qi–Wei FJ examples | `scripts/bqw/` | Examples 1.1 and 1.2 of Birge, Qi and Wei [Birge2000]; their Algorithm 1 is implemented in `scripts/bqw/bqw.jl` |
+| CUTEst benchmark | `scripts/cutest/` | the six variants of the method itself, {PG, GN, PL} × {first-order, second-order main step}, on 344 problems |
+| QCQP | `scripts/qcqp/` | ISMFD against LCPG [BoobDengLan] on the QCQP instances of that paper |
+| Drinking-water network | `scripts/waternet/` | ISMFD against Ipopt on the degenerate instance of [HaeserHinderYe2021] |
+| Fritz–John examples | `scripts/bqw/` | ISMFD against Ipopt and against Algorithm 1 of [Birge2000], on that paper's Examples 1.1 and 1.2 |
+
+### LCPG as implemented here
+
+`lcpg_clarabel` in `scripts/qcqp/qcqp_lib.jl` is a port of the authors'
+reference implementation, and the choices that affect its progress are theirs,
+not ours:
+
+* stepsize constants `L_i` from their own routine (ARPACK, `tol = 1e-3`, no
+  inflation), for the objective as well as every constraint;
+* level initialization `η⁰_i = 10⁻³ c_i(x⁰)` and the summable schedule
+  `δ_{k,i} = −η⁰_i/((k+1)(k+2))`, i.e. `η^k_i = η⁰_i/(k+1) → 0`.
+
+What we changed, so that the comparison is like for like: both methods stop on
+the same fixed-point KKT residual at 1e-4 rather than on LCPG's native
+relative-change test, both solve their subproblems with Clarabel at the same
+1e-10 tolerance, and both are warmed up before the timed run. See
+`results/README.md`.
 
 ## References for the reproduced test problems
 
@@ -101,8 +118,11 @@ Full entries in `docs/references.bib`.
   problems*, Applied Mathematics and Optimization 41 (2000) 309–330. Source of
   the two Fritz–John examples of `scripts/bqw/` and of the reference algorithm
   they are compared against.
-* The QCQP instances follow Section 8.1 of the LCPG paper of Boob, Deng and
-  Lan; see `data/README.md`.
+* **[BoobDengLan]** D. Boob, Q. Deng, G. Lan, *Level constrained first order
+  methods for function constrained optimization*, Mathematical Programming.
+  Source of the QCQP instances (Section 8.1) and of the LCPG method the QCQP
+  experiment compares against; `scripts/qcqp/qcqp_lib.jl` ports their reference
+  implementation.
 * The benchmark set is CUTEst (Gould, Orban and Toint, Computational
   Optimization and Applications 60 (2015) 545–557); the 344 selected problems
   are listed in `data/tasks_cutest_344.txt` with their dimensions in

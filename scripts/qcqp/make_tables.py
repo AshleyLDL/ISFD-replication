@@ -76,12 +76,12 @@ print("% with identical Clarabel subproblem tolerances and the same shared")
 print("% fixed-point KKT residual at 1e-4.\n")
 print(block("cvx",
             "Convex QCQP comparison on instances generated following "
-            "\\cite[Section~8.1]{Boob2024} with \\(m=10\\), using five instances per "
+            "\\cite[Section~8.1]{BoobDengLan} with \\(m=10\\), using five instances per "
             "dimension. An asterisk denotes the residual at the iteration cap.",
             "tab:qcqp-cvx"))
 print()
 print(block("ncvx",
             "Nonconvex QCQP comparison on instances generated following "
-            "\\cite[Section~8.1]{Boob2024} with \\(m=10\\), using five instances per "
+            "\\cite[Section~8.1]{BoobDengLan} with \\(m=10\\), using five instances per "
             "dimension. An asterisk denotes the residual at the iteration cap.",
             "tab:qcqp-ncvx"))
