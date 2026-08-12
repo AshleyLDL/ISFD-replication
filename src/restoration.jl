@@ -14,22 +14,28 @@ abstract type AbstractRestorationSolver end
 """
     solve_restoration(solver, x, tau_func, tau_jac, θ, κ)
 
-Compute restoration step s satisfying:
-The intended usage is:
-    τ(x) = [ g(x);
-             h(x);
-            -h(x) ]
+Compute the restoration step s of Step 3.
 
-and the restoration merit is
+The caller passes the problem's constraints already stacked into the single
+residual whose positive part measures infeasibility,
 
-    Φ(x) = (1/2) * ||(τ(x))_+||^2.
+    τ(x) = [  cI(x);
+              cE(x);
+             -cE(x) ]      (`tau_func`, with Jacobian `tau_jac`)
 
-This is equivalent to
-    Φ(x) = (1/2)( ||g(x)_+||^2 + ||h(x)||^2 ).
-- ||s|| ≤ θ ||(g(x))_+||
-- (1/2)||(g(x+s))_+||^2 ≤ (1/2)||(g(x))_+||^2 - κ ||J_+^T (g(x))_+||^2
+so that the restoration merit is
 
-where J_+ is the Jacobian of violated constraints.
+    Φ(x) = (1/2) ||τ(x)_+||^2 = (1/2)( ||cI_+(x)||^2 + ||cE(x)||^2 ).
+
+Writing everything in terms of τ, the step must satisfy
+
+    ||s||                  <= θ ||τ(x)_+||
+    (1/2)||τ(x+s)_+||^2    <= (1/2)||τ(x)_+||^2 - κ ||J_+^T τ(x)_+||^2
+
+where J_+ collects the rows of `tau_jac(x)` belonging to violated constraints.
+Everything below therefore speaks of τ only: the inequality/equality split has
+already been folded in by the caller, and an equality shows up as the two rows
+cE and -cE, exactly one of which is violated when cE != 0.
 """
 function solve_restoration end
 
@@ -207,12 +213,12 @@ end
     )
 
 Proximal-gradient restoration step for
-    φ(x) = 0.5 * ||g(x)_+||^2 + I_[l,u](x).
+    φ(x) = 0.5 * ||τ(x)_+||^2 + I_[l,u](x).
 
 Inputs
 ------
 - `x`: current point
-- `tau_func(x)`: returns inequality vector g(x)
+- `tau_func(x)`: returns the stacked residual τ(x) = [cI; cE; -cE]
 - `tau_jac(x)`: returns Jacobian of g at x, size m x n
 - `θ`: optional step-size cap parameter
 - `κ`: currently unused here, kept only for interface compatibility
@@ -235,7 +241,7 @@ function solve_restoration(
     lvar = nlp.meta.lvar
     uvar = nlp.meta.uvar
 
-    # Evaluate current merit φ(x) = 0.5||g(x)_+||^2
+    # Evaluate current merit φ(x) = 0.5||τ(x)_+||^2
     tau_x = tau_func(x)
     tau_x_plus = max.(tau_x, 0.0)
     phi_x = 0.5 * sum(abs2, tau_x_plus)
@@ -245,8 +251,8 @@ function solve_restoration(
     #    return x
     #end
 
-    # Compute gradient of ν(x)=0.5||g(x)_+||²:
-    # ∇ν(x) = J(x)' * g(x)_+
+    # Compute gradient of ν(x)=0.5||τ(x)_+||²:
+    # ∇ν(x) = J(x)' * τ(x)_+
     J = tau_jac(x)
     grad_nu = J' * tau_x_plus
 
@@ -345,7 +351,7 @@ function solve_restoration(
 
     α = solver.α0
     for it in 1:solver.max_iter
-        # min_d ||max(g(x) + J d, 0)||_2 + (α/2)||d||_2^2
+        # min_d ||max(τ(x) + J d, 0)||_2 + (α/2)||d||_2^2
         # s.t.  lvar <= x + d <= uvar
 
         d = Variable(n)

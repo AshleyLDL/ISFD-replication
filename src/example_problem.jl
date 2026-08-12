@@ -3,7 +3,7 @@ Example problem from the problem statement using automatic differentiation.
 
 f(x₁,x₂) = -x₁(x₂+1)
 
-g(x₁,x₂) = 10[x₁² - x₂, x₁² + x₁x₂² - 1]
+cI(x₁,x₂) = 10[x₁² - x₂, x₁² + x₁x₂² - 1]
 
 with various initial values.
 """
@@ -17,7 +17,7 @@ Creates an ADNLPModel for the example problem from the problem statement using a
 
 The problem is:
 - Objective: f(x₁,x₂) = -x₁(x₂+1)
-- Constraints: g(x) ≤ 0 where g(x₁,x₂) = 10[x₁² - x₂, x₁² + x₁x₂² - 1]
+- Constraints: cI(x) ≤ 0 where cI(x₁,x₂) = 10[x₁² - x₂, x₁² + x₁x₂² - 1]
 """
 function create_example_problem(x0::Vector{Float64})
     # Define objective function

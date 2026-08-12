@@ -10,7 +10,7 @@ abstract type AbstractSubproblemSolver end
 
 """
     solve_subproblem(solver, grad_f, cI_vals, JI, M, x, lvar, uvar;
-                     JE=nothing, cE_vals=nothing, linearize_h=false)
+                     JE=nothing, cE_vals=nothing, linearize_cE=false)
 
 Solve the model subproblem
 
@@ -24,8 +24,8 @@ subject to
 
 where:
 - if `JE === nothing`, there are no equality constraints;
-- if `linearize_h == false`, then rhs_i = 0, i.e. JE(x) d = 0;
-- if `linearize_h == true`, then rhs_i = -h_i(x), i.e. h(x) + JE(x) d = 0.
+- if `linearize_cE == false`, then rhs_i = 0, i.e. JE(x) d = 0;
+- if `linearize_cE == true`, then rhs_i = -cE_i(x), i.e. cE(x) + JE(x) d = 0.
 
 Notes:
 - This routine does NOT enforce the nonlinear acceptance checks (4) and (5).
@@ -60,7 +60,7 @@ function solve_subproblem(
     uvar::AbstractVector;
     JE=nothing,
     cE_vals=nothing,
-    linearize_h::Bool=false,
+    linearize_cE::Bool=false,
     psi0::AbstractPsi0=NoPsi0(),
     reselect::Bool=false,
 )
@@ -85,10 +85,10 @@ function solve_subproblem(
     end
     
     # Construct the dual problem following Python implementation:
-    # We solve: min_x max(grad_f^T x, g_i + grad_g_i^T x - (g_i)_+, i ∈ [m]) + (M/2)||x||^2
+    # We solve: min_x max(grad_f^T x, cI_i + JI_i^T x - (cI_i)_+, i ∈ [m]) + (M/2)||x||^2
     # 
-    # Stack up c = [0; g - g_+] and matrix M_mat = [grad_f, JI^T]
-    # where a = grad_f, b = 0, C = JI, d = g - g_+
+    # Stack up c = [0; cI - cI_+] and matrix M_mat = [grad_f, JI^T]
+    # where a = grad_f, b = 0, C = JI, d = cI - cI_+
     
     c = vcat([0.0], -max.(-cI_vals, 0))  # shape (m+1,)
     M_mat = hcat(grad_f, JI')      # shape (n, m+1)
@@ -179,7 +179,7 @@ function solve_subproblem(
     uvar::AbstractVector;
     JE=nothing,
     cE_vals=nothing,
-    linearize_h::Bool=false,
+    linearize_cE::Bool=false,
     psi0::AbstractPsi0=NoPsi0(),
     B=nothing,
     reselect::Bool=false,
@@ -213,8 +213,8 @@ function solve_subproblem(
     if JE !== nothing
         p = size(JE, 1)
         size(JE, 2) == n || error("JE must have n columns.")
-        if linearize_h
-            cE_vals === nothing && error("cE_vals is required when linearize_h=true.")
+        if linearize_cE
+            cE_vals === nothing && error("cE_vals is required when linearize_cE=true.")
             length(cE_vals) == p || error("cE_vals length must match the number of equality rows.")
             eq_rhs = -collect(cE_vals)    # cE + JE d = 0
         else
@@ -271,7 +271,7 @@ function solve_subproblem(
     end
     b[row] = obj_c
 
-    # 2) grad_g_i' d - t <= (g_i)_+ - g_i
+    # 2) JI_i' d - t <= (cI_i)_+ - cI_i
     @inbounds for i in 1:m
         row += 1
         for j in 1:n
@@ -309,7 +309,7 @@ function solve_subproblem(
         row = base + num_psi0_rows
     end
 
-    # 5) Equality block: grad_h_i' d = eq_rhs_i  (ZeroCone)
+    # 5) Equality block: JE_i' d = eq_rhs_i  (ZeroCone)
     if p > 0
         @inbounds for i in 1:p
             row += 1
@@ -345,7 +345,7 @@ function solve_subproblem(
     x_new = clamp.(x .+ d, lvar, uvar)
     d_feas = x_new .- x
 
-    # Multipliers: λ0 = obj row, λI = inequality model rows, μE = equality rows.
+    # Multipliers: λ0 = obj row, λI = inequality model rows, λE = equality rows.
     # The box / ψ₀-auxiliary rows sit in between and are intentionally ignored.
     zdual = solution.z
     λ0 = length(zdual) >= 1 ? zdual[1] : 0.0
@@ -355,17 +355,17 @@ function solve_subproblem(
         λI .= zdual[2:(m+1)]
     end
 
-    μE = zeros(eltype(q), p)
+    λE = zeros(eltype(q), p)
     if p > 0 && length(zdual) >= num_ineq_rows + p
-        μE .= zdual[(num_ineq_rows + 1):(num_ineq_rows + p)]
+        λE .= zdual[(num_ineq_rows + 1):(num_ineq_rows + p)]
     end
 
     if !reselect
-        return x_new, d_feas, λ0, λI, μE
+        return x_new, d_feas, λ0, λI, λE
     end
 
     # REPORTING-ONLY dual reselection: re-pick the certificate on the dual
-    # optimal face of the QP just solved (max λ0, then min ‖μE‖) instead of
+    # optimal face of the QP just solved (max λ0, then min ‖λE‖) instead of
     # whatever interior point Clarabel happened to return. The primal step and
     # the original duals above are untouched; on any failure the caller keeps
     # the original duals (reselection must never break a run).
@@ -376,10 +376,10 @@ function solve_subproblem(
     if !resel.ok
         RESELECT_FALLBACK_COUNT[] += 1
         @warn "Multiplier reselection fell back to the original duals ($(resel.reason))." maxlog=3
-        resel = (ok = false, λ0 = λ0, λI = copy(λI), μE = copy(μE), reason = resel.reason)
+        resel = (ok = false, λ0 = λ0, λI = copy(λI), λE = copy(λE), reason = resel.reason)
     end
 
-    return x_new, d_feas, λ0, λI, μE, resel
+    return x_new, d_feas, λ0, λI, λE, resel
 end
 
 # --- Reporting-only dual reselection (max-λ0 certificate) -----------------------
@@ -397,15 +397,15 @@ optimum `ydual`, the dual optimal face is characterized against `zstar` as
 
     D = { y : A'y = -(Sym(P) zstar + q),           (stationarity, incl. the
                                                     t-row  λ0 + ΣλI = 1)
-          y_i >= 0 on inequality rows,             (cone signs; μE rows free)
+          y_i >= 0 on inequality rows,             (cone signs; λE rows free)
           y_i  = 0 on inequality rows whose slack b_i - (A zstar)_i exceeds
                  the active tolerance }            (complementarity)
 
 and the reported certificate is re-picked to maximize the normalized
-Fritz-John weight λ0_bar = λ0 / (1 + ‖μE‖₂), in two stages:
+Fritz-John weight λ0_bar = λ0 / (1 + ‖λE‖₂), in two stages:
 
   Stage 1 (LP): maximize λ0 (the objective-row dual) over D.
-  Stage 2 (QP): minimize ‖μE‖₂² over D ∩ { λ0 >= λ0_max - 1e-9 }.
+  Stage 2 (QP): minimize ‖λE‖₂² over D ∩ { λ0 >= λ0_max - 1e-9 }.
 
 Both stages are solved with Clarabel over the KEPT duals only (active
 inequality rows + all equality rows); the stationarity equalities are relaxed
@@ -413,12 +413,12 @@ row-wise just enough that the original duals are feasible, so a face
 misidentification cannot manufacture an infeasible stage. If the objective row
 is inactive, λ0 = 0 is forced (an honest FJ certificate — never clamped up).
 
-Returns `(ok, λ0, λI, μE, reason)`. On ANY failure (solver error, bad status)
+Returns `(ok, λ0, λI, λE, reason)`. On ANY failure (solver error, bad status)
 `ok = false` and the caller must keep the original duals. The result is never
 used in an algorithmic decision — trajectory is identical with or without it.
 """
 function reselect_max_lambda0(P, q, A, b, zstar, ydual, m, p, num_ineq_rows, tol_gap)
-    fail(reason) = (ok = false, λ0 = 0.0, λI = zeros(m), μE = zeros(p), reason = reason)
+    fail(reason) = (ok = false, λ0 = 0.0, λI = zeros(m), λE = zeros(p), reason = reason)
     try
         total_rows, nz = size(A)
         (length(ydual) == total_rows && length(zstar) == nz) || return fail("dimension_mismatch")
@@ -429,7 +429,7 @@ function reselect_max_lambda0(P, q, A, b, zstar, ydual, m, p, num_ineq_rows, tol
 
         # Complementarity via active sets: keep an inequality-row dual iff the
         # row is active at zstar (slack <= tol, scaled per row); equality-row
-        # duals (μE) are always kept. Dropped duals are fixed to zero.
+        # duals (λE) are always kept. Dropped duals are fixed to zero.
         slack = b .- A * zstar
         act_base = max(1e-8, 10 * tol_gap)
         keep = Int[]
@@ -478,7 +478,7 @@ function reselect_max_lambda0(P, q, A, b, zstar, ydual, m, p, num_ineq_rows, tol
             λ0_max = max(w_stage1[obj_pos], 0.0)
         end
 
-        # Stage 2 (QP): minimize ‖μE‖² over the face with λ0 held at its max.
+        # Stage 2 (QP): minimize ‖λE‖² over the face with λ0 held at its max.
         # Without equalities the objective is vacuous, so stage 1 already
         # selected the certificate (w0 if λ0 is forced 0 and nothing to pick).
         w_final = w_stage1
@@ -509,9 +509,9 @@ function reselect_max_lambda0(P, q, A, b, zstar, ydual, m, p, num_ineq_rows, tol
                 λI_sel[i - 1] = max(w_final[j], 0.0)
             end
         end
-        μE_sel = Float64.(w_final[(n_ineq_keep + 1):K])
+        λE_sel = Float64.(w_final[(n_ineq_keep + 1):K])
 
-        return (ok = true, λ0 = λ0_sel, λI = λI_sel, μE = μE_sel, reason = "")
+        return (ok = true, λ0 = λ0_sel, λI = λI_sel, λE = λE_sel, reason = "")
     catch e
         return fail("exception_$(typeof(e))")
     end
@@ -536,7 +536,7 @@ function solve_subproblem(
     uvar::AbstractVector;
     JE=nothing,
     cE_vals=nothing,
-    linearize_h::Bool=false,
+    linearize_cE::Bool=false,
     psi0::AbstractPsi0=NoPsi0(),
     reselect::Bool=false,
 )

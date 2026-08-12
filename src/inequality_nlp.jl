@@ -4,7 +4,7 @@ using SparseArrays
 """
     InequalityNLP{T, N <: AbstractNLPModel{T, Vector{T}}} <: AbstractNLPModel{T, Vector{T}}
 
-Wrapper around an NLPModel that reformulates all constraints as leq constraints (g(x) ≤ 0).
+Wrapper around an NLPModel that reformulates all constraints as leq constraints (cI(x) ≤ 0).
 
 For each constraint in the original problem:
 - If lcon[i] ≤ c[i](x) ≤ ucon[i], create:
@@ -72,7 +72,7 @@ function NLPModels.grad!(nlp::InequalityNLP, x::AbstractVector, g::AbstractVecto
     return grad!(nlp.nlp, x, g)
 end
 
-# Constraints in inequality form: g(x) ≤ 0
+# Constraints in inequality form: cI(x) ≤ 0
 function NLPModels.cons!(nlp::InequalityNLP{T}, x::AbstractVector, g::AbstractVector) where T
     # Evaluate original constraints
     c = zeros(T, length(nlp.nlp.meta.lcon))
