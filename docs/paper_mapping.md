@@ -82,7 +82,7 @@ at the trial point of the accepted step.
 | Paper section | Driver | What is compared |
 |---|---|---|
 | CUTEst benchmark | `scripts/cutest/` | the six variants of the method itself, {PG, GN, PL} × {first-order, second-order main step}, on 344 problems |
-| QCQP | `scripts/qcqp/` | ISMFD against LCPG [BoobDengLan] on the QCQP instances of that paper |
+| QCQP | `scripts/qcqp/` | ISMFD against LCPG [Boob2024] on the QCQP instances of that paper |
 | Drinking-water network | `scripts/waternet/` | ISMFD against Ipopt on the degenerate instance of [HaeserHinderYe2021] |
 | Fritz–John examples | `scripts/bqw/` | ISMFD against Ipopt and against Algorithm 1 of [Birge2000], on that paper's Examples 1.1 and 1.2 |
 
@@ -118,7 +118,7 @@ Full entries in `docs/references.bib`.
   problems*, Applied Mathematics and Optimization 41 (2000) 309–330. Source of
   the two Fritz–John examples of `scripts/bqw/` and of the reference algorithm
   they are compared against.
-* **[BoobDengLan]** D. Boob, Q. Deng, G. Lan, *Level constrained first order
+* **[Boob2024]** D. Boob, Q. Deng, G. Lan, *Level constrained first order
   methods for function constrained optimization*, Mathematical Programming.
   Source of the QCQP instances (Section 8.1) and of the LCPG method the QCQP
   experiment compares against; `scripts/qcqp/qcqp_lib.jl` ports their reference
