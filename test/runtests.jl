@@ -125,7 +125,7 @@ end
     nlp = create_example_problem([0.5, 0.5])
     res = solve!(solver_for(nlp))
     for h in res.history
-        # the normalized multipliers live on the simplex scaled by chi = 1+||mu_h||
+        # the normalized multipliers live on the simplex scaled by chi = 1+||lambdaE||
         s = h.lambda0_bar + sum(h.lambdaI_bar)
         @test 0.0 <= h.lambda0_bar <= 1.0 + 1e-9
         @test all(>=(-1e-9), h.lambdaI_bar)
