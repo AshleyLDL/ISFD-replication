@@ -33,7 +33,7 @@ OFF = {
     ("PL", "HS70"): (3, 2), ("PL", "SPIRAL"): (-26, -2),
 }
 
-fig, axall = plt.subplots(2, 3, figsize=(6.3, 3.75), sharex="row", sharey="row",
+fig, axall = plt.subplots(2, 3, figsize=(6.3, 4.0), sharex="row", sharey="row",
                           gridspec_kw={"height_ratios": [2.6, 1.0],
                                        "hspace": 0.34, "wspace": 0.12})
 axes, haxes = axall[0], axall[1]
@@ -96,9 +96,20 @@ handles = [
     Line2D([], [], marker="x", ls="", markersize=4.5, color="tab:red",
            markeredgewidth=1.0, label="only first-order solves"),
 ]
+# second row: what the guide lines mean
+line_handles = [
+    Line2D([], [], color="0.55", lw=0.8, label="equal iterations"),
+    Line2D([], [], color="0.78", lw=0.6, ls="--",
+           label="10× and 100× iteration ratio"),
+    Line2D([], [], color="0.8", lw=0.6, ls=":",
+           label=f"iteration budget ({BUDGET:,})".replace(",", " ")),
+]
 fig.legend(handles=handles, loc="upper center", ncol=3, fontsize=6.2,
-           frameon=False, bbox_to_anchor=(0.5, 1.0), handletextpad=0.3,
+           frameon=False, bbox_to_anchor=(0.5, 1.015), handletextpad=0.3,
            columnspacing=1.6)
+fig.legend(handles=line_handles, loc="upper center", ncol=3, fontsize=6.2,
+           frameon=False, bbox_to_anchor=(0.5, 0.975), handletextpad=0.4,
+           columnspacing=1.6, handlelength=1.8)
 
 for hax, v in zip(haxes, VARIANTS):
     rows = list(csv.DictReader(open(f"fo_so_iterations_{v}.csv")))
@@ -120,7 +131,7 @@ haxes[0].set_ylabel("problems", fontsize=6.5)
 haxes[1].set_xlabel("iteration ratio (left of `=': second-order needs more)",
                     fontsize=6, labelpad=1.5)
 
-fig.subplots_adjust(top=0.86)
+fig.subplots_adjust(top=0.83)
 for name in ("scatter_fo_sob_iters.pdf", "scatter_fo_sob_iters.png",
              "scatter_fo_sob_v2.pdf"):
     fig.savefig(f"../figures/{name}", dpi=300, bbox_inches="tight")
