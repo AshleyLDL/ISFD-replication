@@ -8,7 +8,7 @@ accompanying the paper
 
 The solver implements the IS-MFD algorithm with the trust-region-ratio warm
 start of the regularization weight M, three feasibility-reduction mechanisms
-(proximal gradient, damped Gauss–Newton, prox-linear) sharing one reduction
+(proximal gradient, regularized Gauss–Newton, prox-linear) sharing one reduction
 line search, and the optional curvature-enhanced variant (Approach B).
 Stationarity is certified by normalized Fritz–John and KKT residuals whose
 stationarity term is the fixed-point residual of a unit proximal-gradient

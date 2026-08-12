@@ -2,7 +2,7 @@
 # scatter"). Runs ONE (problem, restoration, order) cell and writes a one-row CSV.
 #
 #   REST in {PG, GN, PL}: feasibility-reduction mechanism
-#     PG = proximal gradient, GN = damped Gauss-Newton, PL = prox-linear
+#     PG = proximal gradient, GN = regularized Gauss-Newton, PL = prox-linear
 #   ARM  in {fo, sob}:     fo = scalar main step, sob = curvature-enhanced
 #
 # Usage:  ARM=fo|sob julia --project=scripts scripts/cutest/run_cutest.jl NAME REST OUTFILE [MAXIT] [TLIM]

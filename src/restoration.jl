@@ -60,14 +60,14 @@ end
 """
     GaussNewtonSolver
 
-Composite damped Gauss--Newton reduction on the SQUARED violation
+Composite regularized Gauss--Newton reduction on the SQUARED violation
 υ(x) = ½‖c⁺(x)‖₂² (paper Sec. "Squared-Violation Reduction Mechanisms").
 Trial point for parameter α:
 
     y⁺(y⁰; α) = argmin_{ℓ ≤ y ≤ u}  ½‖c⁺(y⁰; y)‖₂² + (α/2)‖y − y⁰‖₂²,
 
 where c⁺(y⁰; y) is the linearized violation vector (positive part INSIDE the
-model; equalities enter unclipped via the [g; h; −h] residual convention).
+model; equalities enter unclipped via the [cI; cE; −cE] residual convention).
 The common line search accepts the smallest α ∈ {α₀, qα₀, q²α₀, …} whose
 trial point satisfies BOTH
   (decrease)      υ(y⁺) ≤ υ(y⁰) − (σα/2)‖y⁺ − y⁰‖₂²
@@ -106,7 +106,7 @@ function solve_restoration(
     tau_x = tau_func(x)                       # τ(x) = [cI; cE; −cE]
     tau_x_plus = max.(tau_x, 0.0)
     current_val = 0.5 * sum(abs2, tau_x_plus)          # υ(y⁰)
-    cplus_norm = norm(tau_x_plus)                      # = ‖c⁺(y⁰)‖₂ under [g; h; −h]
+    cplus_norm = norm(tau_x_plus)                      # = ‖c⁺(y⁰)‖₂ under [cI; cE; −cE]
 
     J = tau_jac(x)
     n = length(x)

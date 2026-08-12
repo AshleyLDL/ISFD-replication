@@ -68,7 +68,7 @@ at the trial point of the accepted step.
 | Paper name | Type |
 |---|---|
 | proximal gradient (PG) | `ProximalGradientSolver` |
-| damped Gauss–Newton (GN) | `GaussNewtonSolver` |
+| regularized Gauss–Newton (GN) | `GaussNewtonSolver` |
 | prox-linear (PL) | `ProxLinearSolver` |
 
 ## Experiments
