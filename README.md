@@ -42,7 +42,7 @@ docs/       paper-to-code mapping (docs/paper_mapping.md)
 | Table: Fritz–John example of Birge–Qi–Wei | `julia --project=. scripts/bqw/run_all.jl` |
 | Table: CUTEst benchmark (6 variants × 344 problems) | submit `scripts/cutest/run_cutest.sbatch` for each `(REST, ARM)` in `{PG,GN,PL}×{fo,sob}` (see the header of that file); aggregate the per-problem CSVs under `results/cutest/raw_*` |
 | Figure: iterations scatter (scalar vs curvature-enhanced) | `python3 scripts/figures/make_scatter.py` (reads `results/cutest/fo_so_iterations_*.csv`) |
-| Tables: convex / nonconvex QCQP vs LCPG | `julia --project=. scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{cvx,ncvx} × {500,1000,2000,3000,4000} × {1..5}` |
+| Tables: convex / nonconvex QCQP vs LCPG | `julia --project=. scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{cvx,ncvx} × {500,1000,2000,3000,4000} × {1..5}`, then `python3 scripts/qcqp/make_tables.py` |
 
 To reproduce everything that fits on a workstation in one command (BQW,
 drinking-water, one QCQP cell, one CUTEst anchor problem):
@@ -74,8 +74,16 @@ success = KKT residual ≤ 1e-4 and feasibility ≤ 1e-5 (CUTEst) or the shared
 KKT residual ≤ 1e-4 (QCQP). Per-experiment settings: CUTEst and the
 drinking-water problem use `M_lower=0.1, β=1e-3, θ=500, κ=0.1`; QCQP uses
 `M_lower=1e-6, θ=1000, ψ₀ = α‖·‖₁, feas_slack=1e-7`; BQW uses `M_lower=1e-6,
-θ=1000`. Each driver hard-codes its configuration, so the tables reproduce
-without further tuning.
+θ=1000`.
+
+In the QCQP comparison both methods are held to identical conditions: the same
+shared fixed-point KKT residual at 1e-4, the same Clarabel subproblem tolerance
+1e-10, LCPG's stepsize constants from the authors' own ARPACK call, and a
+warm-up of both solvers so no reported time includes Julia's first-call
+compilation. See `results/README.md`.
+
+Each driver hard-codes its configuration, so the tables reproduce without
+further tuning.
 
 ## License
 

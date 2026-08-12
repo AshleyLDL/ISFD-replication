@@ -1,6 +1,7 @@
 # Shared library for the ISMFD-vs-LCPG QCQP comparison (Boob et al. 2025, problem 8.1).
 using ISMFD, NLPModels
-using LinearAlgebra, SparseArrays, Random, Printf
+using LinearAlgebra
+using Arpack, SparseArrays, Random, Printf
 using JuMP
 import Clarabel
 
@@ -87,23 +88,25 @@ function shared_residual(Q, b, c, α, x, λ)
 end
 
 # --------------------------------------------------------------- LCPG (Clarabel)
-# Spectral norm ||Q|| = max(|λmax|,|λmin|) = gradient-Lipschitz const (correct for
-# INDEFINITE Q too, i.e. the nonconvex Qi = Pi - 10I). Dense for moderate n; a
-# dependency-free power iteration for large n (it converges to the largest-MAGNITUDE
-# eigenvalue for symmetric Q, so |dot(v,Qv)| -> ||Q||). Slight inflation so L >= ||Q||.
+# L_i for the LCPG stepsize rule. Faithful port of the authors' reference
+# implementation (qp_utils.eig_lead): the leading eigenvalue in MAGNITUDE via
+# ARPACK with tol = 1e-3, absolute value taken. scipy.sparse.linalg.eigs and
+# Arpack.jl call the same ARPACK library with the same parameters, so this is
+# their L_i, not a re-derived one. `ISMFD_LMAX=exact` switches to a dense
+# eigendecomposition (used only for the a-posteriori check that L_i >= ||Q_i||_2).
 function _lmax(Q)
-    n = size(Q, 1)
-    if n <= 1200
+    if get(ENV, "ISMFD_LMAX", "arpack") == "exact"
         S = Symmetric(Matrix(Q))
         return max(abs(eigmax(S)), abs(eigmin(S)))
     end
-    v = ones(n) ./ sqrt(n); λ = 0.0
-    for _ in 1:300
-        w = Q * v; nw = norm(w); nw < 1e-30 && break
-        v = w ./ nw; λn = dot(v, Q * v)
-        (abs(abs(λn) - abs(λ)) <= 1e-3 * abs(λn)) && (λ = λn; break); λ = λn
+    try
+        vals, _ = Arpack.eigs(Q; nev = 1, which = :LM, tol = 1e-3)
+        return abs(vals[1])
+    catch e                       # mirrors their ArpackNoConvergence fallback
+        @warn "ARPACK did not converge for a Q_i; falling back to a dense eigendecomposition." exception=e
+        S = Symmetric(Matrix(Q))
+        return max(abs(eigmax(S)), abs(eigmin(S)))
     end
-    return 1.05 * abs(λ)
 end
 # KKT-residual termination (agreed protocol): stop on KKT<=ε & feas<=ε, else run to
 # max_iter (or genuine stagnation rel<=1e-9). Also record where Boob's native rel<=ε
@@ -194,10 +197,50 @@ function best_fit_kkt(Q, b, c, α, x; act_tol=1e-4)
 end
 
 # ---------------------------------------------- run both methods on one instance
-function run_cell(Q, b, c, α; ε=1e-4, ismfd_maxit=1000, lcpg_maxit=1000)
+# `lcpg_subtol` is the Clarabel tolerance of LCPG's level subproblems. It
+# defaults to 1e-10, the value ISMFD uses for its own model subproblems, so the
+# two methods are compared under IDENTICAL subproblem accuracy. Pass `nothing`
+# to fall back to Clarabel's default (~1e-8) for a sensitivity check.
+
+# Compile both solvers on a throwaway 5-dimensional instance so that neither
+# method's reported time contains first-call compilation. Runs once per process.
+const _WARMED = Ref(false)
+function _warmup!()
+    _WARMED[] && return nothing
+    _WARMED[] = true
+    d = 5
+    Qw = [sparse(1.0I, d, d), sparse(1.0I, d, d)]
+    bw = [fill(0.1, d), fill(-0.1, d)]
+    cw = [0.0, -1.0]
+    try
+        lcpg_clarabel(Qw, bw, cw, 1.0; max_iter=3, ε=1e-4, subtol=1e-10)
+    catch
+    end
+    try
+        sw = ISMFDSolver(QCQPModel(Qw, bw, cw, zeros(d)); psi0=L1Psi0(1.0),
+                         max_iter=3, ε=1e-4, termination=:kkt,
+                         subproblem_solver=ClarabelSolver(),
+                         restoration_solver=ProxLinearSolver(),
+                         M_lower=1e-6, β=1e-3, θ=1000.0, κ=1e-1, feas_slack=1e-7,
+                         verbose=false, print_iter_details=false)
+        solve!(sw)
+    catch
+    end
+    return nothing
+end
+
+function run_cell(Q, b, c, α; ε=1e-4, ismfd_maxit=1000, lcpg_maxit=1000,
+                  lcpg_subtol=1e-10)
     m = length(Q) - 1; n = length(b[1]); x0 = zeros(n)
 
-    t = @elapsed lc = lcpg_clarabel(Q, b, c, α; max_iter=lcpg_maxit, ε=ε)
+    # Warm-up: Julia compiles a method on its first call, and whichever solver
+    # runs first would otherwise absorb ~15 s of compilation into its timing.
+    # Solve a tiny instance with BOTH solvers first so the reported wall-clock
+    # times are steady-state and comparable.
+    _warmup!()
+
+    t = @elapsed lc = lcpg_clarabel(Q, b, c, α; max_iter=lcpg_maxit, ε=ε,
+                                    subtol=lcpg_subtol)
     lk = shared_residual(Q, b, c, α, lc.x, lc.λ)
     lcpg = (obj=qcqp_obj(Q,b,c,lc.x,α), kkt=lk.kkt, R1=lk.R1, comp=lk.comp, feas=lk.feas,
             iters=lc.iters, grad=lc.ngrad, stop=lc.stop, iters_rel=lc.iters_rel, time=t,

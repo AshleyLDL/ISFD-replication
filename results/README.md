@@ -32,26 +32,42 @@ budget. Success/failure verdicts are reproducible.
 ## `qcqp/`
 
 * `cells/cell_{cvx,ncvx}_n<N>_s<SEED>.csv` — the 50 instance cells written by
-  `scripts/qcqp/run_qcqp.jl`; each holds the ISMFD row and the LCPG row at the
-  shared tolerance 1e-4.
-* `lcpg_subtol/` — the same 50 instances with LCPG's *subproblem* tolerance
-  tightened to 1e-10 (the value ISMFD uses), from
-  `scripts/qcqp/run_qcqp_subtol.jl`.
-* `qcqp_summary.csv` — all three methods in one table, built from the cells by
-  `python3 scripts/qcqp/aggregate.py`, which also prints the per-(setting, n)
-  means behind the paper's comparison:
+  `scripts/qcqp/run_qcqp.jl`; each holds the ISMFD row and the LCPG row for
+  that instance.
+* `qcqp_summary.csv` — all cells in one table (`python3
+  scripts/qcqp/aggregate.py`).
+* `tables.tex` — the paper's two comparison tables
+  (`python3 scripts/qcqp/make_tables.py`). Objective values are means over the
+  five seeds; iterations, times and residuals are medians.
 
-  | setting | n | ISMFD | LCPG | LCPG (subtol 1e-10) |
-  |---|---|---|---|---|
-  | cvx | 500 | 157.4 (5/5) | 576.6 (4/5) | 576.4 (4/5) |
-  | cvx | 1000 | 126.4 (5/5) | 655.2 (4/5) | 651.2 (5/5) |
-  | cvx | 2000–4000 | 125–153 (5/5) | cap (0/5) | cap (0/5) |
-  | ncvx | 500 | 170.4 (5/5) | 841.0 (2/5) | 762.8 (4/5) |
-  | ncvx | 1000 | 144.4 (5/5) | 920.4 (3/5) | 876.2 (5/5) |
-  | ncvx | 2000–4000 | 182–289 (5/5) | cap (0/5) | cap (0/5) |
+The two methods are compared under identical conditions: the same shared
+fixed-point KKT residual at 1e-4 (`shared_residual` in
+`scripts/qcqp/qcqp_lib.jl`, applied to whatever point and multipliers each
+method returns), the same Clarabel subproblem tolerance 1e-10, LCPG's stepsize
+constants `L_i` computed by the authors' own ARPACK call, and a warm-up of both
+solvers before the timed run so no reported time contains Julia's first-call
+compilation.
 
-  (mean iterations over the 5 seeds, in brackets the number certified at
-  1e-4; "cap" = all seeds hit the 1000-iteration budget.)
+Median iterations, and how many of the five seeds met the residual:
+
+| setting | n | ISMFD | LCPG |
+|---|---|---|---|
+| cvx | 500 | 148 (5/5) | 481 (4/5) |
+| cvx | 1000 | 131 (5/5) | 583 (4/5) |
+| cvx | 2000 | 133 (5/5) | cap (2/5) |
+| cvx | 3000 | 128 (5/5) | cap (0/5) |
+| cvx | 4000 | 153 (5/5) | cap (0/5) |
+| ncvx | 500 | 139 (5/5) | 625 (3/5) |
+| ncvx | 1000 | 136 (5/5) | 875 (5/5) |
+| ncvx | 2000 | 171 (5/5) | cap (0/5) |
+| ncvx | 3000 | 296 (5/5) | cap (0/5) |
+| ncvx | 4000 | 299 (5/5) | cap (0/5) |
+
+("cap" = the 1000-iteration budget.) ISMFD's iteration counts are bit-identical
+across independent runs. LCPG's vary by about one percent between runs — its
+level subproblems are solved by an interior-point method, and multi-threaded
+BLAS does not fix the summation order — which occasionally flips a seed that
+finishes near the iteration cap.
 
 ## `waternet/`
 
