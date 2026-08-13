@@ -667,6 +667,16 @@ function compute_kkt_residual(
         return Inf
     end
 
+    # The rescaling conversion below is exact only when ψ0 is absent (or an
+    # indicator, which is invariant under the 1/s weight the prox then
+    # carries). A nonzero ψ0 would silently be certified as ψ0/s — refuse
+    # loudly instead (outside the try, which maps errors to Inf).
+    if obj_scale(solver.nlp) != 1.0 && !(solver.psi0 isa NoPsi0)
+        error("compute_kkt_residual: objective rescaling (obj_scale = " *
+              "$(obj_scale(solver.nlp))) combined with a nontrivial ψ0 would " *
+              "misweight ψ0 by 1/s in the certificate; pass the unscaled model.")
+    end
+
     try
         # If the solver was handed an objective-rescaled model, the multipliers
         # it produced certify s*f, not f. Undo it here so the reported residual

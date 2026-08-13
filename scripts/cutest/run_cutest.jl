@@ -20,10 +20,12 @@ function main()
     nlp = nothing
     try
         nlp = CUTEstModel{Float64}(name; decode=false)
-        # Objective rescaling follows Ipopt's gradient-based rule: it improves
-        # the conditioning of the model subproblem but never the certificate —
-        # the reported KKT residual and objective refer to the problem as given.
-        model = ScaledNLPModel(nlp; gmax=100.0)
+        # The problem is passed to the solver exactly as given: no objective
+        # rescaling. (ISMFD_GMAX opts back into Ipopt-style gradient rescaling
+        # for experimentation; the certificate always refers to the problem as
+        # given either way — see src/scaled_nlp.jl.)
+        gmax = parse(Float64, get(ENV, "ISMFD_GMAX", "Inf"))
+        model = isinf(gmax) ? nlp : ScaledNLPModel(nlp; gmax=gmax)
         restoration = rest == "GN" ? GaussNewtonSolver(max_iter=100) :
                       rest == "PG" ? ProximalGradientSolver(max_iter=100) :
                                      ProxLinearSolver(max_iter=100)

@@ -59,33 +59,22 @@ Implemented in `src/solver.jl`:
 Constants `TR_ETA_LOW = 0.1`, `TR_ETA_HIGH = 0.9`, `TR_GROW = 2.0`,
 `TR_SHRINK = 0.5` at the top of `src/solver.jl`.
 
-## Objective rescaling on the CUTEst set
+## No objective rescaling
 
-`scripts/cutest/run_cutest.jl` hands the solver a `ScaledNLPModel`, which
-multiplies the objective — and nothing else — by
+Every problem, in every experiment, is passed to the solver exactly as given:
+the CUTEst driver hands the solver the raw `CUTEstModel`, and the reported
+KKT residual, feasibility and objective values all refer to that problem.
 
-    s = min(1, 100 / ||grad f(x0)||_inf),
-
-Ipopt's `nlp_scaling_method = gradient-based` with
-`nlp_scaling_max_gradient = 100`. Rescaling the objective by a positive
-constant leaves the feasible set, the solution set and the KKT system
-unchanged, so the method is applied to a problem of the same class; what it
-buys is a model subproblem in which objective decrease and constraint
-violation are on comparable scales.
-
-The certificate is **not** computed on that model. `compute_kkt_residual`
-divides the constant back out (`obj_scale`), so a reported residual — and the
-1e-4 tolerance it is compared against — always refers to the problem as given:
-
-    Fritz-John weight on f is lambda0 * s,  hence  y = lambda / (lambda0 * s),
-    and f enters the residual with weight 1/s, cancelling the s in grad.
-
-Without this the tolerance would silently be relaxed by 1/s, which on the
-worst problem of the set (EQC, ||grad f(x0)|| ~ 7e11) would mean certifying a
-point whose true residual is of order 1e5. Objective values are likewise
-divided back out before being written to `results/cutest/`.
-
-The other three experiments never rescale: they pass the problem as given.
+Earlier iterations of the benchmark rescaled the objective by
+s = min(1, 1/||grad f(x0)||_inf) (the shape of Ipopt's gradient-based rule).
+That was abandoned: a systematic two-protocol comparison showed the unscaled
+protocol certifies more problems on both restoration arms tested, and the
+rescaling manufactured artificial hardness on problems with large initial
+gradients (EQC, ||grad f(x0)|| ~ 7e11, solves in 15 iterations as given but
+stalls for 50000 iterations when rescaled). `src/scaled_nlp.jl` retains the
+opt-in `ScaledNLPModel` wrapper (driver env `ISMFD_GMAX`); its certificate is
+converted back to the problem as given (`obj_scale`), so even opted-in runs
+never report a rescaled residual — see the guard in `compute_kkt_residual`.
 
 ## Stationarity certificates
 
