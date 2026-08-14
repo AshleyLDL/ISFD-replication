@@ -133,7 +133,7 @@ function certify(t)
         yiv = [max(t.branch_y[i], 0.0) for i in 1:t.ncon
                if t.row_kind[i] === :ineq]
         ysum = isempty(yiv) ? 0.0 : sum(yiv)
-        yeq = norm([t.branch_y[i] for i in 1:t.ncon if t.row_kind[i] === :eq])
+        yeq = norm([t.branch_y[i] for i in 1:t.ncon if t.row_kind[i] === :eq], 1)
         lam0_branch = 1.0 / (1.0 + ysum + yeq)
     end
 

@@ -227,7 +227,9 @@ end
     h = res.history[end]
     y = vcat(collect(h.lambdaI_bar), collect(h.lambdaE_bar)) ./ h.lambda0_bar
     @test maximum(abs, y) < 1.0                    # bounded multipliers (paper: 0.585)
-    @test h.lambda0_bar > 0.4                      # objective weight does not collapse
+    @test h.lambda0_bar > 0.3                      # objective weight does not collapse
+    # (0.365 under chi = 1 + ||lambdaE||_1, the paper's eq. (6); the old 0.4
+    # threshold dated from the 2-norm chi that eq. (6) never used)
 end
 
 @testset "Birge-Qi-Wei P2: the reachable KKT point is certified" begin

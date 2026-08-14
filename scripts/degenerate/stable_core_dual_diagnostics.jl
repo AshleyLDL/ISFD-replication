@@ -8,12 +8,12 @@
 #     active upper bound:   g_k <=  delta,
 # over the subproblem-dual normalization used by ISMFD (verified from
 # reselect_max_lambda0): lam0 >= 0, lamI >= 0, lam0 + sum(lamI) = 1,
-# lamE free; lambda0_bar = lam0 / (1 + ||lamE||_2).
+# lamE free; lambda0_bar = lam0 / (1 + ||lamE||_1)  [paper eq. (6)].
 #
 # D1: maximize lam0 over the band (tiny l1 tie-break on lamE), report
 #     lam0_max and lambda0_bar at the maximizer.
 # D2: minimum certificate "norm" in the exact de-normalization functional
-#     m(y) = sum(y_ineq) + ||y_eq||_2   (so that m matches 1/lambda0_bar - 1)
+#     m(y) = sum(y_ineq) + ||y_eq||_1   (so that m matches 1/lambda0_bar - 1)
 #     over the KKT-unit band with delta_y = delta / max(lam0_max, 1e-12).
 # Q = m_reported / max(m_min, 1e-14).
 
@@ -49,7 +49,7 @@ function diag_max_lambda0(nlp, x, row_kind, delta)
     if isempty(eqi)
         @constraint(mo, tE == 0)
     else
-        @constraint(mo, [tE; [lam[i] for i in eqi]] in SecondOrderCone())
+        @constraint(mo, [tE; [lam[i] for i in eqi]] in MOI.NormOneCone(1 + length(eqi)))
     end
     for k in 1:n
         ex = AffExpr(0.0); add_to_expression!(ex, gf[k], lam0)
@@ -83,7 +83,7 @@ function diag_min_certificate(nlp, x, row_kind, delta_y)
     if isempty(eqi)
         @constraint(mo, tE == 0)
     else
-        @constraint(mo, [tE; [y[i] for i in eqi]] in SecondOrderCone())
+        @constraint(mo, [tE; [y[i] for i in eqi]] in MOI.NormOneCone(1 + length(eqi)))
     end
     for k in 1:n
         ex = AffExpr(gf[k])

@@ -70,7 +70,7 @@ Notation (matching the paper):
 
 Multipliers follow the same convention: the Fritz-John triple is
 (lambda0, lambdaI, lambdaE) — `λ0`, `λI`, `λE` in the code — normalized by
-chi = 1 + ||lambdaE|| and reported in the history as `lambda0_bar`, `lambdaI_bar`,
+chi = 1 + ||lambdaE||_1 (paper eq. (6)) and reported in the history as `lambda0_bar`, `lambdaI_bar`,
 `lambdaE_bar`. KKT multipliers are lambdaI/lambda0 and lambdaE/lambda0.
 
 Step 1 solves the model subproblem in cI together with the tangential equality
@@ -586,7 +586,7 @@ function normalize_fj_multipliers(
         )
     end
 
-    chi = 1.0 + (isempty(λE) ? 0.0 : norm(λE))
+    chi = 1.0 + (isempty(λE) ? 0.0 : norm(λE, 1))   # 1-norm, matching eq. (6) of the paper
     if !isfinite(chi) || chi < 1.0
         return (
             ok = false,

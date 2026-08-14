@@ -402,10 +402,11 @@ optimum `ydual`, the dual optimal face is characterized against `zstar` as
                  the active tolerance }            (complementarity)
 
 and the reported certificate is re-picked to maximize the normalized
-Fritz-John weight λ0_bar = λ0 / (1 + ‖λE‖₂), in two stages:
+Fritz-John weight λ0_bar = λ0 / (1 + ‖λE‖₁) (paper eq. (6)), in two stages:
 
   Stage 1 (LP): maximize λ0 (the objective-row dual) over D.
-  Stage 2 (QP): minimize ‖λE‖₂² over D ∩ { λ0 >= λ0_max - 1e-9 }.
+  Stage 2 (QP): minimize ‖λE‖₂² over D ∩ { λ0 >= λ0_max - 1e-9 }
+  (a smooth face-selection heuristic; the REPORTED normalization uses ‖λE‖₁).
 
 Both stages are solved with Clarabel over the KEPT duals only (active
 inequality rows + all equality rows); the stationarity equalities are relaxed
