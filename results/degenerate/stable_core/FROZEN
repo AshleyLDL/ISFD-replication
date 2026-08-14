@@ -1,0 +1,10 @@
+manifest.jl sha256 = 2426263ffbf2c85bfa1c8f50ae8752db0dc09b9ef4361903b222d2963463546b
+stable_core_families.jl sha256 = b1a8c95213187b705ed35f8e4ffc88abca16ae78eca23185dabf899dd27bc556
+instances = 60
+frozen before any solver run (Phase A).
+revision v2 (pre-solver): certifier C4 corrected to the full MFCQ definition
+(equality-block rank AND direction LP) after v1 tested only the direction
+condition; P8_{1,2,4,5} and ctrl_I_4 repaired (active bound sets moved off
+the dropped redundant node row's support; v1 defect recorded in
+invalid_table_prefreeze_v1.md). Certification after revision: 60/60.
+No ISMFD or Ipopt result was observed before this freeze.

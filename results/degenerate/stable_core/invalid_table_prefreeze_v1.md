@@ -1,0 +1,40 @@
+# Construction-invalid instances
+
+- **P1_1**: C4 expected MFCQ failure, t*=0.9999999999506266; C7 certified tier 1 != expected 2 (kmin=3.379492315487458e-9, t*=0.9999999999506266)
+- **P1_2**: C4 expected MFCQ failure, t*=0.9999999999506266; C7 certified tier 1 != expected 2 (kmin=3.379492315487458e-9, t*=0.9999999999506266)
+- **P1_3**: C4 expected MFCQ failure, t*=0.9999999999506266; C7 certified tier 1 != expected 2 (kmin=3.379492315487458e-9, t*=0.9999999999506266)
+- **P1_4**: C4 expected MFCQ failure, t*=0.99999999987011; C7 certified tier 1 != expected 2 (kmin=1.836791690318794e-10, t*=0.99999999987011)
+- **P1_5**: C4 expected MFCQ failure, t*=0.99999999987011; C7 certified tier 1 != expected 2 (kmin=1.836791690318794e-10, t*=0.99999999987011)
+- **P1_6**: C4 expected MFCQ failure, t*=0.99999999987011; C7 certified tier 1 != expected 2 (kmin=1.836791690318713e-10, t*=0.99999999987011)
+- **P2_1**: C4 expected MFCQ failure, t*=0.9999999998724199; C7 certified tier 1 != expected 2 (kmin=1.4101231724293494e-9, t*=0.9999999998724199)
+- **P2_2**: C4 expected MFCQ failure, t*=0.99999999987242; C7 certified tier 1 != expected 2 (kmin=1.4101231724293026e-9, t*=0.99999999987242)
+- **P2_3**: C4 expected MFCQ failure, t*=0.99999999987011; C7 certified tier 1 != expected 2 (kmin=1.4101231724293308e-9, t*=0.99999999987011)
+- **P2_4**: C4 expected MFCQ failure, t*=0.99999999987011; C7 certified tier 1 != expected 2 (kmin=1.4101231724293142e-9, t*=0.99999999987011)
+- **P2_5**: C4 expected MFCQ failure, t*=0.9999999998706403; C7 certified tier 1 != expected 2 (kmin=1.4101231724293481e-9, t*=0.9999999998706403)
+- **P2_6**: C4 expected MFCQ failure, t*=0.99999999987011; C7 certified tier 1 != expected 2 (kmin=1.410123172429418e-9, t*=0.99999999987011)
+- **P5_1**: C4 expected MFCQ failure, t*=0.9999999998689656; C7 certified tier 1 != expected 2 (kmin=1.8367916903187691e-10, t*=0.9999999998689656)
+- **P5_2**: C4 expected MFCQ failure, t*=0.999999999868609; C7 certified tier 1 != expected 2 (kmin=1.836791690318847e-10, t*=0.999999999868609)
+- **P5_3**: C4 expected MFCQ failure, t*=0.9999999998677551; C7 certified tier 1 != expected 2 (kmin=1.8367916903187423e-10, t*=0.9999999998677551)
+- **P5_4**: C4 expected MFCQ failure, t*=0.9999999998751159; C7 certified tier 1 != expected 2 (kmin=1.8367916903188232e-10, t*=0.9999999998751159)
+- **P5_5**: C4 expected MFCQ failure, t*=0.9999999998751159; C7 certified tier 1 != expected 2 (kmin=1.8367916903188232e-10, t*=0.9999999998751159)
+- **P5_6**: C4 expected MFCQ failure, t*=0.9999999998688941; C7 certified tier 1 != expected 2 (kmin=1.8367916903187412e-10, t*=0.9999999998688941)
+- **P6_3**: C4 expected MFCQ failure, t*=0.9999999997447319; C7 certified tier 1 != expected 2 (kmin=6.0341939382773984e-9, t*=0.9999999997447319)
+- **P6_5**: C4 expected MFCQ failure, t*=0.9999999998066983; C7 certified tier 1 != expected 2 (kmin=4.76184258516259e-10, t*=0.9999999998066983)
+- **P7_1**: C4 expected MFCQ failure, t*=0.9999999999470153; C7 certified tier 1 != expected 2 (kmin=3.3794923154876105e-9, t*=0.9999999999470153)
+- **P7_4**: C4 expected MFCQ failure, t*=0.9999999994963223; C7 certified tier 1 != expected 2 (kmin=2.0235052653058646e-9, t*=0.9999999994963223)
+- **P7_6**: C4 expected MFCQ failure, t*=0.9999999995082541; C7 certified tier 1 != expected 2 (kmin=1.8367916903214934e-10, t*=0.9999999995082541)
+- **P8_1**: C4 expected MFCQ failure, t*=0.9999999998405426; C6 core not full column rank (4 of 5); C6 sigma_min=5.644478433263839e-17 below 1.0e-6; C7 certified tier 1 != expected 2 (kmin=2.1654919410353953e-11, t*=0.9999999998405426)
+- **P8_2**: C4 expected MFCQ failure, t*=0.9999999998405426; C6 core not full column rank (4 of 5); C6 sigma_min=5.644478433263839e-17 below 1.0e-6; C7 certified tier 1 != expected 2 (kmin=7.551180763047676e-10, t*=0.9999999998405426)
+- **P8_3**: C4 expected MFCQ failure, t*=0.9999999999187559; C7 certified tier 1 != expected 2 (kmin=6.726488005684126e-9, t*=0.9999999999187559)
+- **P8_4**: C4 expected MFCQ failure, t*=0.49999999996269684; C6 core not full column rank (6 of 7); C6 sigma_min=1.5931981304989278e-16 below 1.0e-6; C7 certified tier 1 != expected 2 (kmin=2.610219457865208e-10, t*=0.49999999996269684)
+- **P8_5**: C4 expected MFCQ failure, t*=0.999999999743786; C6 core not full column rank (5 of 6); C6 sigma_min=9.381152078200702e-18 below 1.0e-6; C7 certified tier 1 != expected 2 (kmin=2.424614213438994e-9, t*=0.999999999743786)
+- **P8_6**: C4 expected MFCQ failure, t*=0.9999999997527732; C7 certified tier 1 != expected 2 (kmin=2.0376044428490474e-9, t*=0.9999999997527732)
+- **ctrl_I_4**: C6 core not full column rank (4 of 5); C6 sigma_min=5.644478433263839e-17 below 1.0e-6
+- **ctrl_trap_1**: C4 expected MFCQ failure, t*=1.0000000000117086; C7 certified tier 1 != expected 2 (kmin=0.0, t*=1.0000000000117086)
+- **ctrl_trap_2**: C4 expected MFCQ failure, t*=1.0000000000117086; C7 certified tier 1 != expected 2 (kmin=0.0, t*=1.0000000000117086)
+- **ctrl_trap_3**: C4 expected MFCQ failure, t*=1.0000000000117086; C7 certified tier 1 != expected 2 (kmin=0.0, t*=1.0000000000117086)
+- **ctrl_trap_4**: C4 expected MFCQ failure, t*=0.9999999950907457; C7 certified tier 1 != expected 2 (kmin=3.379492315487663e-9, t*=0.9999999950907457)
+- **ctrl_III_1**: C4 expected MFCQ failure, t*=1.0000000000117086
+- **ctrl_III_2**: C4 expected MFCQ failure, t*=1.0000000000117086
+- **ctrl_III_3**: C4 expected MFCQ failure, t*=0.9999999997931954
+- **ctrl_III_4**: C4 expected MFCQ failure, t*=1.0000000000117086
