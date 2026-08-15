@@ -512,10 +512,9 @@ function raw_residual(
     x::AbstractVector,
     λ0::Float64,
     λI::AbstractVector,
-    λE::AbstractVector;
-    include_h_feas::Bool=true,
+    λE::AbstractVector,
 )
-    R1, R2, r, _, _ = residual_components(solver, x, λ0, λI, λE; include_h_feas=include_h_feas)
+    R1, R2, r, _, _ = residual_components(solver, x, λ0, λI, λE)
     return r
 end
 
@@ -527,8 +526,7 @@ function residual_components(
     x::AbstractVector,
     λ0::Float64,
     λI::AbstractVector,
-    λE::AbstractVector;
-    include_h_feas::Bool=true,
+    λE::AbstractVector,
 )
     nlp = solver.nlp
 
@@ -557,7 +555,7 @@ function residual_components(
     # (its recursion needs it) but dropped for the KKT residual, where primal
     # feasibility is owned by the separate eps_feas tolerance.
     comp_term = isempty(λI) ? zero(eltype(x)) : sum(abs.(λI .* cI_vals))
-    R2 = comp_term + (include_h_feas ? norm(cE_vals) : 0.0)
+    R2 = comp_term    # eq. (10): stationarity and complementarity only
 
     return R1, R2, max(R1, R2), R1_vec, weighted_grad
 end
@@ -686,7 +684,7 @@ function compute_kkt_residual(
         s = obj_scale(solver.nlp)
         yI = λI ./ (λ0 * s)
         yE = λE ./ (λ0 * s)
-        r_kkt = raw_residual(solver, x, 1 / s, yI, yE; include_h_feas=false)
+        r_kkt = raw_residual(solver, x, 1 / s, yI, yE)
         return isfinite(r_kkt) ? r_kkt : Inf
     catch
         return Inf
