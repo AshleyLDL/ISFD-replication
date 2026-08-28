@@ -3,7 +3,7 @@
 This repository contains the Julia implementation and all experiment scripts
 accompanying the paper
 
-> Danlin Li and Johannes Milz, *[PAPER TITLE]*, [JOURNAL/ARXIV, YEAR].
+> Danlin Li and Johannes Milz, *[A Feasible-Direction-Type Method for Nonconvex Optimization with Infeasible Starts]*, [JOURNAL/ARXIV, YEAR].
 > <!-- TODO: fill in title and venue before submission -->
 >
 > H. Milton Stewart School of Industrial and Systems Engineering,
