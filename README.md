@@ -1,4 +1,4 @@
-# Replication package: ISMFD — an infeasible-start sequential method for feasible descent
+# Replication package: ISMFD — the Feasible-Direction-Type Method for Infeasible Starts 
 
 This repository contains the Julia implementation and all experiment scripts
 accompanying the paper
