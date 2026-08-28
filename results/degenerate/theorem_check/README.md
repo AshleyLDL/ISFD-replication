@@ -27,6 +27,18 @@ the checker then evaluates, on the trajectory tail:
 `reselect_probe.txt` holds the rule-(S) reselection runs for the collapse
 candidates.
 
+**Returned vs selected duals.** The campaign's `lambda0_bar` values are the
+duals returned by the Clarabel subproblem solve (`reselect_multipliers =
+false`), *not* the rule-(S) selection. Since the returned dual is itself a
+point of the dual face over which (S) maximizes, the returned λ̄₀ is a
+lower bound on the selected λ̄₀ — so wherever the returned value is
+already healthy, the theorem's conclusion holds a fortiori. Rule (S) was
+evaluated explicitly (`reselect_multipliers = true`, reporting-only) on
+the collapse candidates: it rescues P6_3 (2/3 vs 3·10⁻⁴, hypotheses hold)
+and does not rescue the traps or P4_1/P7_2 (≤ 6·10⁻⁶, hypotheses fail).
+For Tier III no probe is needed: the margin LP at x* is infeasible, so no
+selection over any dual face can produce a healthy certificate.
+
 ## Findings
 
 * **No counterexample.** On every instance satisfying all hypotheses
