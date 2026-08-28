@@ -111,8 +111,11 @@ finishes near the iteration cap.
 
 ## `degenerate/`
 
-Supplementary only — degenerate-geometry experiments beyond the paper's
-water-network example. Not referenced by the submitted paper.
+Degenerate-geometry experiments beyond the paper's water-network example.
+`theorem_check/` verifies the hypotheses of the bounded-multiplier-selection
+theorem (paper appendix) instance by instance — see its README. The
+remaining subdirectories are supplementary and not referenced by the
+submitted paper.
 
 ## `figures/`
 
