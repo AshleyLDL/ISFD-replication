@@ -1,4 +1,4 @@
-# QCQP instance files (~9 GB, exceeds GitHub limits). Regenerate per
+# QCQP instance files (~19 GB, exceeds GitHub limits). Regenerate per
 # data/README.md or obtain from the authors' archive.
 data/qcqp_instances/
 
@@ -6,3 +6,7 @@ data/qcqp_instances/
 slurm_logs/
 *.jl.cov
 *.jl.mem
+
+__pycache__/
+results/cutest/anchor_*.csv
+results/qcqp/anchor_*.csv

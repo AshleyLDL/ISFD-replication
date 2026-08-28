@@ -13,15 +13,15 @@ julia --project=scripts scripts/bqw/run_all.jl
 julia --project=scripts scripts/bqw/origin_start.jl
 julia --project=scripts scripts/waternet/run_all.jl
 
-if [ -d data/qcqp_instances/instances_boob ]; then
-    julia --project=scripts scripts/qcqp/run_qcqp.jl cvx 500 1 results/qcqp/anchor_cvx500s1.csv
+if [ -f data/qcqp_instances/instances_paper_cvx/inst_n500_k0.mat ]; then
+    julia --project=scripts scripts/qcqp/run_qcqp.jl pcvx 500 1 results/qcqp/anchor_pcvx500s1.csv
 else
     echo "SKIP qcqp: data/qcqp_instances/ not populated (see data/README.md)"
 fi
 
 if julia --project=scripts -e 'using CUTEst' 2>/dev/null; then
     ARM=fo julia --project=scripts scripts/cutest/run_cutest.jl READING6 PG results/cutest/anchor_READING6.csv
-    echo "expected: success=true iterations=498 kkt=9.963044e-05"
+    echo "expected: success=true iterations=808 kkt=9.943276e-05"
 else
     echo "SKIP cutest anchor: CUTEst not available on this machine"
 fi

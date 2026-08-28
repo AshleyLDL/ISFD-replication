@@ -38,10 +38,9 @@ constraints" would therefore be wrong.
 | M̲ | `M_lower` | lower bound of the regularization weight |
 | β | `β` | feasibility-reduction trigger factor (restoration is invoked when infeasibility ≤ β·r would fail; see the acceptance tests) |
 | θ | `θ` | restoration sufficient-reduction factor |
-| κ | `κ` | line-search / step-acceptance constant |
 | ε (ε_feas, ε_stat) | `ε` or `eps_feas`/`eps_stat` | stopping tolerances |
 | — | `termination` | `:fj` normalized Fritz–John residual, `:kkt` KKT residual, `:both` |
-| — | `second_order` | `false` = first-order main step, `true` = second-order main step (Approach B) |
+| — | `second_order` | `false` = scalar-regularized formulation, `true` = curvature-enhanced variant (second-order subproblem and the matching acceptance tests (5a)/(5c)) |
 | — | `reselect_multipliers` | opt-in, reporting-only: re-pick the dual certificate as the max-λ̄₀ point of the subproblem's dual optimal face (used by the drinking-water λ₀ sweep; the trajectory is bit-for-bit unchanged) |
 
 ## Update rule of M (trust-region-ratio warm start)

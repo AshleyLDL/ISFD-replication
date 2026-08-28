@@ -13,7 +13,7 @@ accompanying the paper
 The solver implements the IS-MFD algorithm with the trust-region-ratio warm
 start of the regularization weight M, three feasibility-reduction mechanisms
 (proximal gradient, regularized Gauss–Newton, prox-linear) sharing one reduction
-line search, and the optional second-order main step (Approach B).
+line search, and the optional curvature-enhanced variant (second-order subproblem with the matching acceptance tests).
 Stationarity is certified by normalized Fritz–John and KKT residuals whose
 stationarity term is the fixed-point residual of a unit proximal-gradient
 step (see the paper's setup section).
@@ -50,10 +50,10 @@ docs/       paper-to-code mapping, notation table, references (docs/)
 | Paper item | Command |
 |---|---|
 | Table: degenerate drinking-water problem (Haeser–Hinder–Ye) | `julia --project=scripts scripts/waternet/run_all.jl`; certificate cells: `scripts/waternet/certify.jl` (→ `results/waternet/certify.log`); λ₀ sweep: `scripts/waternet/lambda0_sweep.jl` |
-| Table: Fritz–John examples of Birge–Qi–Wei | `julia --project=scripts scripts/bqw/run_all.jl` |
+| (supplementary, not in the paper) Fritz–John examples of Birge–Qi–Wei | `julia --project=scripts scripts/bqw/run_all.jl` |
 | Table: CUTEst benchmark (6 variants × 344 problems) | submit `scripts/cutest/run_cutest.sbatch` for each `(REST, ARM)` in `{PG,GN,PL}×{fo,sob}` (see the header of that file); aggregate the per-problem CSVs under `results/cutest/raw_*` |
-| Figure: iterations scatter (first-order vs second-order main step) | `python3 scripts/figures/make_scatter.py` (reads `results/cutest/fo_so_iterations_*.csv`) |
-| Tables: convex / nonconvex QCQP vs LCPG | `julia --project=scripts scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{cvx,ncvx} × {500,1000,2000,3000,4000} × {1..5}`, then `python3 scripts/qcqp/make_tables.py` |
+| Figures: iterations scatter and ratio histograms (scalar vs curvature-enhanced) | `python3 scripts/figures/make_scatter_split.py` (reads `results/cutest/fo_so_iterations_*.csv`) |
+| Tables: convex / nonconvex QCQP vs LCPG | `julia --project=scripts scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{pcvx,pncvx} × {500,1000,2000,3000,4000} × {1..5}`, then `python3 scripts/qcqp/make_tables.py` (companion instances: settings `{cvx,ncvx}` and `--companion`) |
 
 To reproduce everything that fits on a workstation in one command (BQW,
 drinking-water, one QCQP cell, one CUTEst anchor problem):
@@ -62,11 +62,13 @@ drinking-water, one QCQP cell, one CUTEst anchor problem):
 bash scripts/reproduce_small.sh
 ```
 
-Single-problem sanity anchor (fast; reproduces one campaign row bit-for-bit):
+Single-problem sanity anchor (fast; reproduces one campaign row — iteration
+count and verdict exactly on any platform, residual digits exactly on the
+campaign's Linux x86-64 nodes):
 
 ```
 ARM=fo julia --project=scripts scripts/cutest/run_cutest.jl READING6 PG /tmp/r6.csv
-# expected: success=true iters=498 kkt=9.963044e-05
+# expected: success=true iters=808 kkt=9.943276e-05
 ```
 
 After the SLURM campaign, `python3 scripts/cutest/aggregate.py` prints the
@@ -75,7 +77,7 @@ per-variant success counts of the benchmark table.
 Two further checks that back up claims in the text rather than a table:
 
 ```
-julia --project=scripts scripts/cutest/anchors.jl      # two campaign rows, bit-for-bit
+julia --project=scripts scripts/cutest/anchors.jl      # two campaign rows (see note above)
 julia --project=scripts scripts/bqw/multistart.jl     # the FJ conclusions do not depend on x0
 julia --project=scripts scripts/waternet/lambda0_sweep.jl   # 56 starts, certified reselection
 ```
@@ -107,12 +109,13 @@ fails loudly. Both run on every push via `.github/workflows/CI.yml`.
 All experiments use the same algorithm configuration (hard-coded or set in the
 drivers): warm start `M_{k,0} = max(M_lower, M̂_k)` with the trust-region-ratio
 carry (η = 0.1/0.9, factors 2 and 1/2, no shrink on restoration iterations);
-acceptance tests (3a)–(3c) with the numerical slacks stated in the paper;
+acceptance tests (5a)–(5c);
 success = KKT residual ≤ 1e-4 and feasibility ≤ 1e-5 (CUTEst) or the shared
 KKT residual ≤ 1e-4 (QCQP). Per-experiment settings: CUTEst and the
-drinking-water problem use `M_lower=0.1, β=1e-3, θ=500, κ=0.1`; QCQP uses
-`M_lower=1e-6, θ=1000, ψ₀ = α‖·‖₁, feas_slack=1e-7`; BQW uses `M_lower=1e-6,
-θ=1000`.
+drinking-water problem use `M_lower=0.1, β=1e-3, θ=500`; QCQP uses
+`M_lower=1e-6, θ=1000, ψ₀ = α‖·‖₁, feas_slack=1e-7` (see
+`scripts/qcqp/README.md`); BQW uses `M_lower=1e-6, θ=1000`. CUTEst runs the
+exact acceptance test (5b) (`feas_slack=0`).
 
 In the QCQP comparison both methods are held to identical conditions: the same
 shared fixed-point KKT residual at 1e-4, the same Clarabel subproblem tolerance
@@ -120,12 +123,10 @@ shared fixed-point KKT residual at 1e-4, the same Clarabel subproblem tolerance
 warm-up of both solvers so no reported time includes Julia's first-call
 compilation. See `results/README.md`.
 
-On the CUTEst set the objective — and only the objective — is rescaled by
-`s = min(1, 100/‖∇f(x⁰)‖∞)` before the method runs, following Ipopt's
-gradient-based rule. This is a positive rescaling: the feasible set and the KKT
-system are unchanged. Reported residuals and objective values divide `s` back
-out, so the 1e-4 stationarity tolerance is a bound for the problem as given.
-See `docs/paper_mapping.md`.
+Problems are passed to the solver exactly as given — no objective or
+constraint rescaling. (`ISMFD_GMAX` in `scripts/cutest/run_cutest.jl` opts
+back into Ipopt-style gradient rescaling for experimentation only; the
+campaign does not use it.)
 
 Each driver hard-codes its configuration, so the tables reproduce without
 further tuning.

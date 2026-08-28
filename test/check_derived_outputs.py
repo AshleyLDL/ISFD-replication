@@ -24,8 +24,8 @@ def check(name, ok, detail=""):
 
 
 # ---------------------------------------------------------------- CUTEst ----
-EXPECTED = {"PG_fo": 267, "PG_sob": 270, "GN_fo": 286,
-            "GN_sob": 289, "PL_fo": 294, "PL_sob": 305}
+EXPECTED = {"PG_fo": 259, "PG_sob": 265, "GN_fo": 265,
+            "GN_sob": 276, "PL_fo": 282, "PL_sob": 294}
 
 counts = {}
 for d in sorted(glob.glob("results/cutest/raw_*")):
@@ -57,8 +57,18 @@ with tempfile.TemporaryDirectory() as tmp:
               filecmp.cmp(a, b, shallow=False))
 
 # ------------------------------------------------------------------ QCQP ----
+# Paper campaign (paper-text instances, settings pcvx/pncvx)
+pcells = glob.glob("results/qcqp/cells_papertext/*.csv")
+check("QCQP paper: 50 instance cells", len(pcells) == 50, f"found {len(pcells)}")
+p_ismfd_cert = sum(
+    1 for f in pcells for r in csv.DictReader(open(f))
+    if r["method"] == "ISMFD" and float(r["kkt"]) <= 1e-4)
+check("QCQP paper: ISMFD certifies 49 of 50 instances", p_ismfd_cert == 49,
+      f"got {p_ismfd_cert}")
+
+# Companion campaign (released-generator instances, settings cvx/ncvx)
 cells = glob.glob("results/qcqp/cells/*.csv")
-check("QCQP: 50 instance cells", len(cells) == 50, f"found {len(cells)}")
+check("QCQP companion: 50 instance cells", len(cells) == 50, f"found {len(cells)}")
 
 methods, dims = set(), set()
 for f in cells:
@@ -72,7 +82,7 @@ check("QCQP: 2 settings x 5 dimensions", len(dims) == 10, f"found {len(dims)}")
 ismfd_certified = sum(
     1 for f in cells for r in csv.DictReader(open(f))
     if r["method"] == "ISMFD" and float(r["kkt"]) <= 1e-4)
-check("QCQP: ISMFD certifies all 50 instances", ismfd_certified == 50,
+check("QCQP companion: ISMFD certifies all 50 instances", ismfd_certified == 50,
       f"got {ismfd_certified}")
 
 out = subprocess.run([sys.executable, "scripts/qcqp/make_tables.py",
