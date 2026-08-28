@@ -37,6 +37,12 @@ Note the 6/20 does **not** mean Ipopt's duals were bounded on only 6
 problems — they stayed under 10² on most. It means only 6 of the 20
 *predictions about Ipopt* came true.
 
+Budgets: ISMFD ran with a 100,000-iteration cap (active on the 4
+slow-flagged runs); Ipopt with a 300-iteration cap that was **never
+active** — every Ipopt run terminated on its own criteria at 2–70
+iterations, so raising its cap to match ISMFD's would reproduce all runs
+identically (Ipopt is deterministic here).
+
 ## Takeaway
 
 On these degenerate problems, ISMFD's certificate behavior — bounded
