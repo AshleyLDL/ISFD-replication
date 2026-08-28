@@ -65,6 +65,24 @@ s.t. (x₁−½x₂)³ = 0. At x* = 0 the constraint gradient vanishes while
 ∇f(0) ≠ 0: only the abnormal Fritz–John certificate exists, and λ̄₀
 collapses honestly (5·10⁻⁴).
 
+## Budgets
+
+All runs use tolerance 1e-6 and the registered configuration
+(M_lower = 0.1, β = 1e-3, θ = 500, proximal-gradient restoration, exact
+acceptance test (5b), first-order arm):
+
+| run | iteration cap | time cap per instance |
+|---|---|---|
+| stable-core campaign (`stable_core/full60/`) | 200,000 | 900 s |
+| breadth test (`breadth/`) | 100,000 | 420 s |
+| theorem check (`theorem_check/`) | 20,000 | 90 s |
+
+The theorem check uses the lighter budget deliberately: it verifies the
+assumption's hypotheses on the trajectory tail, not final convergence. The
+definitive long-budget outcomes are the full60 campaign's; instances that
+terminate at the cap with M_k‖d^k‖ not tending to zero are excluded from
+the taxonomy's claims (see the note at the end).
+
 ## Where everything lives
 
 * `theorem_check/` — per-instance verification of the assumption
