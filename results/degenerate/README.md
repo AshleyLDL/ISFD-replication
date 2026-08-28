@@ -1,0 +1,78 @@
+# Degenerate test problems — start here
+
+61 problems (60 stable-core instances + the paper's drinking-water network)
+probing when ISMFD's multiplier certificate stays healthy under constraint
+degeneracy. The paper presents only the drinking-water network; this
+directory holds the full suite behind the appendix theorem on the
+maximum-λ̄₀ selection.
+
+## The map: two conditions, four outcomes
+
+The theorem's assumption has two working parts, and every instance lands in
+one cell of the resulting 2×2 table:
+
+* **strict limiting certificate** — at the limit point there is a
+  certificate with λ₀ > 0, strictly positive on the active branches/faces;
+* **uniform surjectivity** — the certifying core (objective gradient,
+  active constraint gradients, active box normals, plus the normalization
+  row) spans ℝⁿ⁺¹ with a uniform smallest singular value along the
+  trajectory tail.
+
+| | surjectivity holds | surjectivity fails |
+|---|---|---|
+| **certificate exists** | **guaranteed bounded** (the theorem): drinking-water network, P6_3, P8_1–3, ctrl_I_2/4 — selected λ̄₀ ∈ [0.14, 0.67] | **no guarantee, both outcomes occur**: bounded (P1, P2, P5, P6_5, P7_1/4/6, P8_4–6, ctrl_I_1/3) *and* collapsed (traps — certificate holds only vacuously) |
+| **certificate fails** | collapse (ctrl_III_3) | **collapse**: Tier III (the KKT multiplier set is *empty*), P4_1–4, P7_2/5 |
+
+The three lessons the table encodes:
+
+1. Only the top-left cell is uniformly safe — that is the theorem.
+2. The top-right cell contains both outcomes, which is why neither
+   condition alone suffices. The trap families sit there with perfectly
+   independent (single-column) cores: **column independence cannot replace
+   surjectivity** — the selected λ̄₀ collapses to ≤ 6·10⁻⁶ even under the
+   max-λ̄₀ reselection rule.
+3. In the bottom row, collapse of λ̄₀ is the *correct* report: at Tier III
+   points no KKT multiplier exists at all (the set is empty, not
+   unbounded).
+
+## Four problems to look at first (one per cell)
+
+**P6_3** (guaranteed cell; also the returned-vs-selected showcase):
+min ½h₁ + (1, .5, .25, 2)ᵀv s.t. h₁ = 0, h₁² = 0, v ≥ 0, with
+h₁(x) = u₁(1+φ(x)²). The solver's returned certificate has λ̄₀ ≈ 3·10⁻⁴;
+the max-λ̄₀ selection over the same dual face gives λ̄₀ = 2/3.
+
+**P1_1** (bounded without guarantee): min 1.5h₁ + 2h₂ + v + w² s.t.
+h₁ = h₂ = 0, (h₁ + ½h₂)² = 0, v ≥ 0. The squared row is redundant with a
+vanishing gradient — its multiplier is free, Λ(x*) is unbounded — yet
+λ̄₀ = 0.145.
+
+**ctrl_trap_1** (collapse despite bounded multipliers existing):
+min 2u₁² + ½u₂² s.t. u₁² = 0, u₂u₁² = 0 on [−2,2]². Every gradient
+(including ∇f) vanishes at x* = 0, so Λ(x*) = ℝ² — but nothing anchors
+the objective weight along the trajectory and the selected λ̄₀ collapses.
+
+**ctrl_III_2** (no KKT multiplier exists): min −0.6(x₁−½x₂) + ½‖x‖²
+s.t. (x₁−½x₂)³ = 0. At x* = 0 the constraint gradient vanishes while
+∇f(0) ≠ 0: only the abnormal Fritz–John certificate exists, and λ̄₀
+collapses honestly (5·10⁻⁴).
+
+## Where everything lives
+
+* `theorem_check/` — per-instance verification of the assumption
+  (support/face stability, σ_min of the certifying matrix, certificate
+  margin LPs, reselection probes) and the findings; regenerate with
+  `julia --project=scripts scripts/degenerate/theorem_check.jl`.
+* `stable_core/` — the 60-instance campaign (runs, trajectories, offline
+  dual diagnostics) and the C1–C7 pre-solver certification.
+* `pilot/`, `breadth/`, `sweep/`, `conclusion_test/` — earlier layers of
+  the experiment (development history; superseded by the stable-core
+  suite for the taxonomy above).
+* Problem definitions: `scripts/degenerate/stable_core_families.jl`
+  (templates P1–P8 and the control classes; each instance is runnable in
+  isolation).
+
+P3 and several P4/P6 variants terminate at the iteration cap with
+M_k‖d^k‖ not tending to zero; they sit outside the theorem's standing
+assumption (no convergent subsequence to certify) and are excluded from
+the table's claims.

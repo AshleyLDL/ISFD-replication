@@ -111,11 +111,12 @@ finishes near the iteration cap.
 
 ## `degenerate/`
 
-Degenerate-geometry experiments beyond the paper's water-network example.
-`theorem_check/` verifies the hypotheses of the bounded-multiplier-selection
-theorem (paper appendix) instance by instance — see its README. The
-remaining subdirectories are supplementary and not referenced by the
-submitted paper.
+The full degenerate test suite behind the paper's appendix theorem on the
+maximum-λ̄₀ selection (the paper itself presents only the water network).
+**Start with `degenerate/README.md`** — it organizes the 61 problems into
+the theorem's 2×2 taxonomy (certificate existence × uniform surjectivity)
+with one worked representative per cell. `theorem_check/` holds the
+per-instance verification of the assumption.
 
 ## `figures/`
 
