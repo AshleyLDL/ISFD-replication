@@ -35,6 +35,14 @@ The three lessons the table encodes:
    points no KKT multiplier exists at all (the set is empty, not
    unbounded).
 
+**Summary.** In the tested degenerate families, every observed collapse of
+the selected λ̄₀ coincided with failure of either the uniform-surjectivity
+condition or the strict limiting-certificate condition. No collapse was
+observed in the instances whose computed tails satisfied all corresponding
+diagnostics. At the same time, several instances outside the scope of the
+theorem still had selected λ̄₀ bounded away from zero, illustrating that
+the conditions are not necessary.
+
 ## Four problems to look at first (one per cell)
 
 **P6_3** (guaranteed cell; also the returned-vs-selected showcase):
