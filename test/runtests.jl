@@ -26,7 +26,7 @@ solver_for(nlp; kwargs...) = ISMFDSolver(nlp;
     max_iter = 2000, ε = EPS, termination = :kkt,
     subproblem_solver = ClarabelSolver(),
     restoration_solver = ProxLinearSolver(),
-    M_lower = 1e-1, β = 1e-3, θ = 500.0, κ = 1e-1, kwargs...)
+    M_lower = 1e-1, β = 1e-3, θ = 500.0, kwargs...)
 
 @testset "ISMFD" begin
 
@@ -77,7 +77,7 @@ end
         print_iter_details = false, max_iter = 2000, ε = EPS,
         termination = :kkt, subproblem_solver = ClarabelSolver(),
         restoration_solver = ProxLinearSolver(),
-        M_lower = 1e-1, β = 1e-3, θ = 500.0, κ = 1e-1)
+        M_lower = 1e-1, β = 1e-3, θ = 500.0)
     res = solve!(solver)
     @test res.success
     @test res.x ≈ [2.5, 0.0] atol = 1e-5
@@ -220,7 +220,7 @@ end
         max_iter = 5000, ε = 1e-6, termination = :kkt,
         subproblem_solver = ClarabelSolver(),
         restoration_solver = ProxLinearSolver(),
-        M_lower = 1e-1, β = 1e-3, θ = 500.0, κ = 1e-1))
+        M_lower = 1e-1, β = 1e-3, θ = 500.0))
     @test res.success
     @test res.iterations == 3
     @test res.x[4] ≈ 0.5^θ atol = 1e-6            # h1* = 0.5^1.8 = 0.28717...
@@ -243,7 +243,7 @@ end
         max_iter = 500, ε = 1e-8, termination = :kkt,
         subproblem_solver = ClarabelSolver(),
         restoration_solver = ProxLinearSolver(),
-        M_lower = 1e-6, β = 1e-3, θ = 1000.0, κ = 1e-1))
+        M_lower = 1e-6, β = 1e-3, θ = 1000.0))
     @test res.success
     @test res.x ≈ [-1.0, 1.0, 0.0] atol = 1e-5
     @test res.history[end].lambda0_bar ≈ 3 / 19 atol = 1e-3
@@ -260,7 +260,7 @@ end
         max_iter = 300, ε = 1e-8, termination = :kkt,
         subproblem_solver = ClarabelSolver(),
         restoration_solver = ProxLinearSolver(),
-        M_lower = 1e-6, β = 1e-3, θ = 1000.0, κ = 1e-1))
+        M_lower = 1e-6, β = 1e-3, θ = 1000.0))
     @test !res.success                              # no KKT point to certify
     λ0 = [h.lambda0_bar for h in res.history]
     @test λ0[end] < λ0[1]                           # the objective weight is collapsing

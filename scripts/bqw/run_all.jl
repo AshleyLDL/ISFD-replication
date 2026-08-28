@@ -45,7 +45,7 @@ function record_ismfd(p::RawProblem; max_iter = 2000, eps = 1e-8)
         max_iter = max_iter, ε = eps, termination = :kkt,
         subproblem_solver  = ClarabelSolver(),
         restoration_solver = ProxLinearSolver(),
-        M_lower = 1e-6, β = 1e-3, θ = 1000.0, κ = 1e-1)
+        M_lower = 1e-6, β = 1e-3, θ = 1000.0)
     res = solve!(solver)
     h = res.history
     iters = [it.iter for it in h]

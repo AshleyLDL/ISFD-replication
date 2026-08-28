@@ -24,7 +24,7 @@ nlp = adnlp(P2o)
 solver = ISMFDSolver(nlp; verbose=false, print_iter_details=false,
     max_iter=200, ε=1e-8, termination=:fj,
     subproblem_solver=ClarabelSolver(), restoration_solver=ProxLinearSolver(),
-    M_lower=1e-6, β=1e-3, θ=1000.0, κ=1e-1)
+    M_lower=1e-6, β=1e-3, θ=1000.0)
 r = solve!(solver)
 it = r.history[end]
 @printf("status=%s after %d iter(s); x=(%.3g, %.3g, %.3g)\n",

@@ -32,8 +32,7 @@ function main()
         solver = ISMFDSolver(
             model;
             verbose=false, max_iter=maxit, eps_feas=1e-5, eps_stat=1e-4,
-            termination=:kkt, M_lower=1e-1, β=1e-3, θ=500.0, κ=1e-1,
-            adaptive_M=true, feas_slack=0.0, time_limit_seconds=tlim,
+            termination=:kkt, M_lower=1e-1, β=1e-3, θ=500.0, adaptive_M=true, feas_slack=0.0, time_limit_seconds=tlim,
             subproblem_solver=ClarabelSolver(), restoration_solver=restoration,
             second_order=(arm == "sob"), curvature_normalize=:fritzjohn,
         )

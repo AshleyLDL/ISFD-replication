@@ -21,7 +21,7 @@ function record_ismfd(; max_iter = 5000, eps = 1e-6)
         max_iter = max_iter, ε = eps, termination = :kkt,
         subproblem_solver  = ClarabelSolver(),
         restoration_solver = ProxLinearSolver(),
-        M_lower = 1e-1, adaptive_M = true, β = 1e-3, θ = 500.0, κ = 1e-1)
+        M_lower = 1e-1, adaptive_M = true, β = 1e-3, θ = 500.0)
     res = solve!(solver)
     iters, ynorm, lambda0 = ismfd_dual_trajectory(res)
     return iters, ynorm, (result = res, lambda0 = lambda0)

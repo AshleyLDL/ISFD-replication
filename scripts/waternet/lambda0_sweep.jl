@@ -91,7 +91,6 @@ function run_one(flag::Bool, x0::Vector{Float64})
         adaptive_M = true,
         β = 1e-3,
         θ = 500.0,
-        κ = 1e-1,
         reselect_multipliers = flag,
     )
     c0 = fallback_count()

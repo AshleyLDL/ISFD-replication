@@ -12,7 +12,7 @@ Base type for restoration phase solvers in Step 3 of the IS-MFD algorithm.
 abstract type AbstractRestorationSolver end
 
 """
-    solve_restoration(solver, x, tau_func, tau_jac, θ, κ)
+    solve_restoration(solver, x, tau_func, tau_jac, θ)
 
 Compute the restoration step s of Step 3.
 
@@ -27,12 +27,8 @@ so that the restoration merit is
 
     Φ(x) = (1/2) ||τ(x)_+||^2 = (1/2)( ||cI_+(x)||^2 + ||cE(x)||^2 ).
 
-Writing everything in terms of τ, the step must satisfy
-
-    ||s||                  <= θ ||τ(x)_+||
-    (1/2)||τ(x+s)_+||^2    <= (1/2)||τ(x)_+||^2 - κ ||J_+^T τ(x)_+||^2
-
-where J_+ collects the rows of `tau_jac(x)` belonging to violated constraints.
+Writing everything in terms of τ, each scheme enforces its decrease of Φ by
+backtracking, subject to the step-size cap ||s|| <= θ ||τ(x)_+||.
 Everything below therefore speaks of τ only: the inequality/equality split has
 already been folded in by the caller, and an equality shows up as the two rows
 cE and -cE, exactly one of which is violated when cE != 0.
@@ -100,7 +96,6 @@ function solve_restoration(
     tau_func::Function,
     tau_jac::Function,
     θ::Float64,
-    κ::Float64,
     nlp
 )
     tau_x = tau_func(x)                       # τ(x) = [cI; cE; −cE]
@@ -208,7 +203,6 @@ end
         tau_func::Function,
         tau_jac::Function,
         θ::Float64,
-        κ::Float64,
         nlp
     )
 
@@ -221,7 +215,6 @@ Inputs
 - `tau_func(x)`: returns the stacked residual τ(x) = [cI; cE; -cE]
 - `tau_jac(x)`: returns Jacobian of g at x, size m x n
 - `θ`: optional step-size cap parameter
-- `κ`: currently unused here, kept only for interface compatibility
 - `nlp`: must contain `nlp.meta.lvar`, `nlp.meta.uvar`
 
 Returns
@@ -234,7 +227,6 @@ function solve_restoration(
     tau_func::Function,
     tau_jac::Function,
     θ::Float64,
-    κ::Float64,
     nlp,
 )
     # Box bounds
@@ -335,7 +327,6 @@ function solve_restoration(
     tau_func::Function,
     tau_jac::Function,
     θ::Float64,
-    κ::Float64,
     nlp,
 )
     tau_x = tau_func(x)

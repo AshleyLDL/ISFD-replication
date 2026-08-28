@@ -47,7 +47,7 @@ for base in (P1, P2), trial in 1:5
     s = ISMFDSolver(nlp; verbose=false, print_iter_details=false,
         max_iter=1000, ε=1e-8, termination=:kkt,
         subproblem_solver=ClarabelSolver(), restoration_solver=ProxLinearSolver(),
-        M_lower=1e-6, β=1e-3, θ=1000.0, κ=1e-1)
+        M_lower=1e-6, β=1e-3, θ=1000.0)
     r = solve!(s)
     hi = r.history[end]
     yi = hi.lambda0_bar > 1e-14 ? maximum(abs, hi.lambdaI_bar ./ hi.lambda0_bar) : Inf

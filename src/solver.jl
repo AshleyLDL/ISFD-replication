@@ -87,7 +87,6 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractRestoratio
     M_upper::Union{Float64, Nothing}
     β::Float64
     θ::Float64
-    κ::Float64
     τ::Float64
     γτ::Float64
     ε::Float64
@@ -128,7 +127,6 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractRestoratio
         M_upper::Union{Float64, Nothing}=nothing,
         β::Float64=0.05,
         θ::Float64=1000.0,
-        κ::Float64=1e-2,
         τ::Float64=1.0,
         γτ::Float64=2.0,
         ε::Float64=1e-5,
@@ -145,11 +143,11 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractRestoratio
         psi0::AbstractPsi0=NoPsi0(),
         slack_abs::Float64=1e-6,                 # acceptance slack = slack_abs + slack_rel*(1+|F|)
         slack_rel::Float64=0.0,                  # default (1e-6, 0) == previous fixed 1e-6 behavior
-        feas_slack::Float64=1e-7,                # (3b) tolerance: accept cI_new <= cI_plus + feas_slack. DEFAULT 1e-7 (the paper config, aligned across QCQP+CUTEst). Two-regime behavior (measured): the slack is REQUIRED on nonconvex curved constraints (indefinite Hessians make the O(||d||^2) linearization overshoot real, the exact check ratchets M to ~1e8 and stalls — nonconvex QCQP n>=2000 goes 0/5 without it) and on the freeze class (GMNCASE4, DUALC1/2); it costs a few active-set-sensitive CUTEst problems (~8/341 PG: HS90-92/102/103, CRESC100 dither across the boundary), most of which the second-order step recovers. feas_slack=0 restores the exact theoretical check.
-        feas_slack_quad::Float64=0.0,            # QUADRATIC (3b) tolerance: accept cI_new <= cI_plus + feas_slack + feas_slack_quad*||d||^2. The genuine curvature overshoot of a linearized step is (L/2)||d||^2, so c*||d||^2 absorbs it at EVERY step scale (no freeze) while vanishing quadratically as d->0 (exact check restored asymptotically => no active-set limit cycle, unlike a constant slack). 0 = off.
-        third_test::Symbol=:c3,                  # third acceptance test: :c3 = paper condition (3c) ||h(x+d)|| <= ||cE(x)|| + (M/4τ)||d||^2 (DEFAULT, matches Algorithm 1); :merit = legacy merit-decrease surrogate (weaker; pre-2026-07 campaigns used this)
-        c3_rel::Float64=0.0,                     # PROBE: extra RELATIVE (3c) tolerance c3_rel*(1+||cE(x)||), added on top of slack_abs. 0 = exact campaign behavior.
-        c3_abs::Float64=-1.0,                    # PROBE: if >=0, REPLACES slack_abs in the (3c) test only ((3a) keeps slack_abs). -1 = shared slack_abs (campaign behavior).
+        feas_slack::Float64=1e-7,                # (5b) tolerance: accept cI_new <= cI_plus + feas_slack, absorbing subproblem solve error on large unscaled constraints. The CUTEst campaign runs feas_slack=0 (the exact test); the QCQP campaign keeps 1e-7 for cross-platform robustness at n>=3000 — certification does not depend on it (see scripts/qcqp/README.md). feas_slack=0 restores the exact theoretical check.
+        feas_slack_quad::Float64=0.0,            # QUADRATIC (5b) tolerance: accept cI_new <= cI_plus + feas_slack + feas_slack_quad*||d||^2. The genuine curvature overshoot of a linearized step is (L/2)||d||^2, so c*||d||^2 absorbs it at EVERY step scale (no freeze) while vanishing quadratically as d->0 (exact check restored asymptotically => no active-set limit cycle, unlike a constant slack). 0 = off.
+        third_test::Symbol=:c3,                  # third acceptance test: :c3 = paper condition (5c) ||h(x+d)|| <= ||cE(x)|| + (M/4τ)||d||^2 (DEFAULT, matches Algorithm 1); :merit = legacy merit-decrease surrogate (weaker; pre-2026-07 campaigns used this)
+        c3_rel::Float64=0.0,                     # PROBE: extra RELATIVE (5c) tolerance c3_rel*(1+||cE(x)||), added on top of slack_abs. 0 = exact campaign behavior.
+        c3_abs::Float64=-1.0,                    # PROBE: if >=0, REPLACES slack_abs in the (5c) test only ((5a) keeps slack_abs). -1 = shared slack_abs (campaign behavior).
         second_order::Bool=false,                # optional SQP-like curvature step. false = first-order method exactly.
         eta_F::Float64=1.0,                      # Armijo fraction in the SO decrease test F(x+d)<=F(x)-0.5*eta_F*d'Qd (1.0 matches the first-order condition)
         eig_floor::Float64=1e-8,                 # raise M until λ_min(M I + B) >= eig_floor so the second-order QP stays convex
@@ -164,7 +162,7 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractRestoratio
             throw(ArgumentError("termination must be :fj (normalized Fritz-John residual), :kkt (KKT residual), or :both (stop when BOTH are satisfied); got $(termination)."))
         end
         if !(third_test in (:c3, :merit))
-            throw(ArgumentError("third_test must be :c3 (condition (3c)) or :merit (legacy merit surrogate); got $(third_test)."))
+            throw(ArgumentError("third_test must be :c3 (condition (5c)) or :merit (legacy merit surrogate); got $(third_test)."))
         end
         if eps_feas !== nothing && ε_feas !== nothing && eps_feas != ε_feas
             throw(ArgumentError("Specify only one feasibility tolerance: eps_feas or ε_feas."))
@@ -178,7 +176,7 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractRestoratio
         @assert stat_tol > 0.0
         new{T, S, R}(
             nlp, subproblem_solver, restoration_solver,
-            M_lower, M_upper, β, θ, κ, τ, γτ, ε, feas_tol, stat_tol,
+            M_lower, M_upper, β, θ, τ, γτ, ε, feas_tol, stat_tol,
             max_iter, time_limit_seconds, verbose,
             2 * M_lower,
             adaptive_M, termination, print_iter_details,
@@ -200,7 +198,7 @@ function reset_sodiag!(on::Bool=true)
     return nothing
 end
 
-# Composite objective  F(x) = f(x) + ψ₀(x)  used by the descent test (3a) and merit.
+# Composite objective  F(x) = f(x) + ψ₀(x)  used by the descent test (5a) and merit.
 F_value(solver::ISMFDSolver, x::AbstractVector; on_error::Symbol=:throw) =
     obj(solver.nlp, x) + psi0_value(solver.psi0, x)
 
@@ -804,15 +802,10 @@ function find_M_and_solve_subproblem!(
     uvar = nlp.meta.uvar
 
     # Choice of the starting M (M acts as an inverse trust-region radius, since
-    # the step length is ~1/M).  Two regimes, neither of which alters the
-    # acceptance conditions below — they only pick where the M search starts:
-    #   * Infeasible phase: an infeasibility-coupled floor forces a large M so
-    #     the objective-descent step stays short and feasibility is established
-    #     first; the floor relaxes to M_lower as infeasibility falls to eps_feas.
-    #   * Feasible phase: warm-start from M_prev, which is carried across
-    #     iterations by the trust-region ratio update (see acceptance block).
-    # The search only ever increases M from here, so every accepted step still
-    # satisfies the original sufficient-decrease / feasibility / merit tests.
+    # the step length is ~1/M): warm-start from M_prev, which is carried across
+    # iterations by the trust-region ratio update (see acceptance block). The
+    # search only ever increases M from here, so every accepted step still
+    # satisfies the sufficient-decrease / feasibility / merit tests.
     if solver.adaptive_M
         # Warm start of the Step-1 backtracking (paper, setup section):
         #   M_{k,0} = max(M_lower, M̂_k),
@@ -879,15 +872,30 @@ function find_M_and_solve_subproblem!(
             f_curr = F_value(solver, x)
 
             d_norm_sq = dot(d_eff, d_eff)
+            # Curvature-enhanced arm (second_order = true): the acceptance tests
+            # (5a)/(5c) use the same quadratic d'Q_k(M)d = d'B_k d + M||d||^2 as
+            # the regularized subproblem, with B_k = 0 when no previous-iteration
+            # curvature is available; test (5b) is unchanged. Q_k(M) >= 1e-8 I
+            # via the eigenvalue floor on the warm-start M, so the term is
+            # nonnegative. The scalar arm keeps the original expressions
+            # verbatim: the branches are algebraically equal there but round
+            # differently, and each campaign must reproduce bit-for-bit under
+            # its own arm.
+            quad_term = M * d_norm_sq
+            if B_prev !== nothing
+                quad_term = dot(d_eff, B_prev * d_eff) + M * d_norm_sq
+            end
             dec_slack = solver.slack_abs + solver.slack_rel * (1 + abs(f_curr))
-            decrease_satisfied = (f_new - f_curr) <= -(M / 2) * d_norm_sq + dec_slack
+            decrease_satisfied = solver.second_order ?
+                (f_new - f_curr) <= -quad_term / 2 + dec_slack :
+                (f_new - f_curr) <= -(M / 2) * d_norm_sq + dec_slack
 
             if abs(f_new - f_curr) > 0 &&
                (abs(f_new) + abs(f_curr)) / abs(f_new - f_curr) > 1e12
                 decrease_satisfied = true
             end
 
-            # Step-1 feasibility check only for inequalities, matching condition (3b).
+            # Step-1 feasibility check only for inequalities, matching condition (5b).
             # A small tolerance absorbs the O(||d||^2) curvature overshoot at tightly-active
             # constraints (the linearized step is slightly infeasible); without it, exact
             # cI_new<=0 forces a pointless M-blowup. feas_slack=0 recovers the old exact check.
@@ -895,16 +903,18 @@ function find_M_and_solve_subproblem!(
             feas_tol_step = solver.feas_slack + solver.feas_slack_quad * d_norm_sq
             feasibility_satisfied = all(cI_new .<= cI_plus .+ feas_tol_step)
 
-            # Third acceptance test. :c3 (default) = the paper's condition (3c) literally:
+            # Third acceptance test. :c3 (default) = the paper's condition (5c) literally:
             #   ||c_E(x+d)||_2 <= ||c_E(x)||_2 + (M/(4τ))||d||^2  (vacuous without equalities).
             # :merit = the legacy surrogate Θτ(x+d) <= Θτ(x) - (M/4)||d||^2, which is implied
-            # by (3a)&(3b)&(3c) but strictly weaker on equality-constrained problems.
+            # by (5a)&(5b)&(5c) but strictly weaker on equality-constrained problems.
             if solver.third_test === :c3
                 h_norm_curr = isempty(cE_vals) ? 0.0 : norm(cE_vals)
                 h_norm_new  = isempty(h_new)  ? 0.0 : norm(h_new)
                 c3_slack = (solver.c3_abs >= 0.0 ? solver.c3_abs : solver.slack_abs) +
                            (solver.slack_rel + solver.c3_rel) * (1 + h_norm_curr)
-                merit_satisfied = h_norm_new <= h_norm_curr + (M / (4 * solver.τ)) * d_norm_sq + c3_slack
+                merit_satisfied = solver.second_order ?
+                    h_norm_new <= h_norm_curr + quad_term / (4 * solver.τ) + c3_slack :
+                    h_norm_new <= h_norm_curr + (M / (4 * solver.τ)) * d_norm_sq + c3_slack
             else
                 theta_curr = merit_theta(solver, x, solver.τ; on_error=:inf)
                 theta_new = merit_theta(solver, x_tilde, solver.τ; on_error=:inf)
@@ -1394,7 +1404,6 @@ function solve!(solver::ISMFDSolver)
                 x -> restoration_residual(nlp, x; on_error = :inf),
                 x -> restoration_jacobian(nlp, x),
                 solver.θ,
-                solver.κ,
                 nlp,
             )
             restoration_info = last_restoration_info()
