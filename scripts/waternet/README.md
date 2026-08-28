@@ -21,6 +21,18 @@ of `waternet.jl`.
 | `certify.jl` | the certificate cells of the paper's table, checked against the analytic optimum → `results/waternet/certify.log` |
 | `lambda0_sweep.jl` | 56 starting points × {reselection off, on}, showing the conclusions do not depend on x⁰ |
 
+## Initialization (paper: "both methods are initialized at w⁰ = 10⁻²·1")
+
+The two solvers reach that starting point differently. ISMFD is passed
+`x0 = fill(1e-2, 6)` explicitly (`waternet.jl`, `waternet_nlp()`). Ipopt is
+given **no** starting point: JuMP hands it the zero vector, and Ipopt's own
+`bound_push` (default 10⁻²) moves the start off the active bounds to
+10⁻²·**1** before the first iteration — exactly 10⁻²·**1** in the
+`bound_relax_factor=0` run, and ≈ 10⁻² − 10⁻⁸ in the default run because the
+bounds are first relaxed by ~10⁻⁸. So the effective starting point is the
+same for both methods; there is deliberately no `set_start_value` call in
+`waternet.jl`.
+
 ## Running
 
 ```
