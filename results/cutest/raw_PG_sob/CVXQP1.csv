@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-CVXQP1,PG-sob,true,KKT_success,6940,47.3,1.293909e-07,9.997290e-06,2.207757e+01
+CVXQP1,PG-sob,true,KKT_success,6951,45.6,6.239567e-09,9.996005e-06,1.159072e+04

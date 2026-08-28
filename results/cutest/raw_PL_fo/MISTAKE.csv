@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-MISTAKE,PL-fo,true,KKT_success,24,23.2,3.684323e-05,0.000000e+00,-1.000000e+00
+MISTAKE,PL-fo,true,KKT_success,24,23.7,3.684323e-05,0.000000e+00,-1.000000e+00

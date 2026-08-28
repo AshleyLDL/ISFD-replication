@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-DEMBO7,PL-sob,false,MAX_ITER,50000,85.1,1.366881e-03,0.000000e+00,2.847152e-01
+DEMBO7,PL-sob,false,MAX_ITER,50000,85.8,8.870535e+00,0.000000e+00,2.490607e+02

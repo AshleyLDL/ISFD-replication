@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-QPNBLEND,GN-sob,true,KKT_success,18,11.7,4.897192e-05,2.891790e-12,-1.703753e-03
+QPNBLEND,GN-sob,true,KKT_success,30,11.7,8.435872e-05,1.872989e-12,-8.680763e-03

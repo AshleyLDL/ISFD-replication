@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-CONGIGMZ,GN-sob,true,KKT_success,70,27.8,9.695781e-05,0.000000e+00,2.800010e+01
+CONGIGMZ,GN-sob,true,KKT_success,70,27.1,9.695781e-05,0.000000e+00,2.800010e+01

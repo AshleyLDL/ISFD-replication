@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-TRO5X5,PL-sob,true,KKT_success,46679,271.4,9.982625e-05,1.285291e-09,9.000000e+00
+TRO5X5,PL-sob,true,KKT_success,1669,248.6,9.989741e-05,1.250634e-09,9.000000e+00

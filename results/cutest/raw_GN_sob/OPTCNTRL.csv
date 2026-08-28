@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-OPTCNTRL,GN-sob,false,TIME_LIMIT,4641,3600.7,4.537809e-10,1.568519e-05,5.499968e+02
+OPTCNTRL,GN-sob,false,TIME_LIMIT,3543,3600.5,4.537808e-10,1.568519e-05,5.499968e+02

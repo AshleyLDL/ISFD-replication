@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-OET4,PL-sob,true,KKT_success,14,26.5,6.156878e-05,0.000000e+00,4.357000e-03
+OET4,PL-sob,true,KKT_success,14,24.6,6.156878e-05,0.000000e+00,4.357000e-03

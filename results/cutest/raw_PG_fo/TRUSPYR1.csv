@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-TRUSPYR1,PG-fo,false,MAX_ITER,50000,44.6,2.436293e+00,5.973037e-01,4.140759e+00
+TRUSPYR1,PG-fo,false,MAX_ITER,50000,42.3,2.436293e+00,5.973037e-01,4.140759e+00

@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-EIGMAXA,PL-fo,false,TIME_LIMIT,1545,3601.1,9.912071e-13,1.000000e+00,-1.000000e+00
+EIGMAXA,PL-fo,false,TIME_LIMIT,1756,3601.5,9.912071e-13,1.000000e+00,-1.000000e+00

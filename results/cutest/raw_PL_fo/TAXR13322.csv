@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-TAXR13322,PL-fo,false,MAX_ITER,50000,1685.6,7.971501e-03,0.000000e+00,-1.189206e+01
+TAXR13322,PL-fo,false,MAX_ITER,50000,1582.6,3.186904e+00,0.000000e+00,-3.149443e+02

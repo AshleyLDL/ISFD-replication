@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-SSEBNLN,GN-fo,false,TIME_LIMIT,1034,3602.0,1.582959e+00,3.751798e-06,1.322012e+04
+SSEBNLN,GN-fo,false,TIME_LIMIT,1023,3600.9,Inf,4.999174e-06,2.382349e+07

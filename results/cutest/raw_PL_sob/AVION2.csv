@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-AVION2,PL-sob,true,KKT_success,9,27.3,6.788621e-05,3.127447e-10,4.115108e+03
+AVION2,PL-sob,false,TIME_LIMIT,7707,3600.9,2.167899e+00,3.727133e-09,9.468013e+07

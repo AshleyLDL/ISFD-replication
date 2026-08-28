@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-SIMPLLPA,PG-fo,true,KKT_success,9,10.9,6.126446e-05,0.000000e+00,5.000613e-01
+SIMPLLPA,PG-fo,true,KKT_success,14,11.8,9.470999e-05,0.000000e+00,1.000095e+00

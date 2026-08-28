@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-TARGUS,PG-fo,false,MAX_ITER,50000,441.3,1.096572e-02,4.898361e-07,1.087988e+03
+TARGUS,PG-fo,false,MAX_ITER,50000,435.7,8.380935e-03,9.121275e-08,1.087987e+03

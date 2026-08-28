@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-ALLINITA,GN-fo,true,KKT_success,561,53.0,2.442445e-06,9.996514e-06,4.154924e+00
+ALLINITA,GN-fo,true,KKT_success,543,46.7,1.756166e-05,9.998981e-06,3.323939e+01

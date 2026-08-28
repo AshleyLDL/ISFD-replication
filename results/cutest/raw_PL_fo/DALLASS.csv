@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-DALLASS,PL-fo,false,MAX_ITER,50000,108.4,2.409177e-04,1.366352e-10,-3.877408e-01
+DALLASS,PL-fo,true,KKT_success,16241,57.8,9.891976e-05,1.719363e-12,-3.239322e+04

@@ -3,7 +3,7 @@
 
 Pairs each problem's first-order (fo) and second-order (sob) main step cell
 and writes the per-problem iteration comparison consumed by
-scripts/figures/make_scatter.py.
+scripts/figures/make_scatter_split.py.
 
 Usage: python3 scripts/cutest/build_fo_so_csv.py [results/cutest]
 """

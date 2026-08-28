@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-POLYGON,GN-fo,true,KKT_success,61,48.9,9.948361e-05,0.000000e+00,-7.850450e-01
+POLYGON,GN-fo,true,KKT_success,61,41.5,9.948361e-05,0.000000e+00,-7.850450e-01

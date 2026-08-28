@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-SYNTHES2,PL-fo,true,KKT_success,38,25.5,7.503596e-05,1.968981e-12,-1.001385e-02
+SYNTHES2,PL-fo,true,KKT_success,609,23.9,9.901659e-05,2.071565e-12,-5.543063e-01

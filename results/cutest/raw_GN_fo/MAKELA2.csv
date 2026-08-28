@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-MAKELA2,GN-fo,true,KKT_success,16,24.5,9.382263e-05,0.000000e+00,7.200000e+00
+MAKELA2,GN-fo,true,KKT_success,16,23.5,9.382263e-05,0.000000e+00,7.200000e+00

@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-LAKES,PL-fo,false,MAX_ITER,50000,1129.6,9.296084e-01,5.346523e+02,4.683225e+05
+LAKES,PL-fo,false,TIME_LIMIT,25307,3600.3,5.990186e+03,7.481305e+01,1.610541e+09

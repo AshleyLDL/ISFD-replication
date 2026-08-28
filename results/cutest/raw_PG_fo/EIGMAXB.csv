@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-EIGMAXB,PG-fo,false,MAX_ITER,50000,177.2,5.334495e-13,1.303605e-03,-1.193809e-03
+EIGMAXB,PG-fo,false,MAX_ITER,50000,170.6,5.333774e-13,1.303605e-03,-1.193809e-03

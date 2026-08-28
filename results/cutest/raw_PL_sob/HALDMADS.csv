@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HALDMADS,PL-sob,true,KKT_success,66,25.4,1.615203e-05,0.000000e+00,1.385233e-04
+HALDMADS,PL-sob,true,KKT_success,66,24.3,1.615203e-05,0.000000e+00,1.385233e-04

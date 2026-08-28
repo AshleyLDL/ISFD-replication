@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-MATRIX2,PL-sob,true,KKT_success,60,12.2,8.859280e-05,0.000000e+00,3.564439e-07
+MATRIX2,PL-sob,true,KKT_success,60,10.8,8.859280e-05,0.000000e+00,3.564439e-07

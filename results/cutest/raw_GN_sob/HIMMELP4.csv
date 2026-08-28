@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HIMMELP4,GN-sob,true,KKT_success,5,13.6,6.280768e-10,0.000000e+00,-5.901318e+01
+HIMMELP4,GN-sob,true,KKT_success,5,10.7,6.280768e-10,0.000000e+00,-5.901318e+01

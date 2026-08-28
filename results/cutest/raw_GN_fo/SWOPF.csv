@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-SWOPF,GN-fo,true,KKT_success,423,322.4,9.922706e-05,4.001154e-06,6.785317e-02
+SWOPF,GN-fo,true,KKT_success,423,330.5,9.922706e-05,4.001154e-06,6.785317e-02

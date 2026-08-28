@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-WOMFLET,PL-fo,true,KKT_success,21,10.7,7.611072e-05,0.000000e+00,7.619418e-05
+WOMFLET,PL-fo,true,KKT_success,21,9.6,7.611072e-05,0.000000e+00,7.619418e-05

@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HS21MOD,PL-fo,true,KKT_success,10,10.3,5.510374e-05,0.000000e+00,-4.798000e+01
+HS21MOD,PL-fo,true,KKT_success,11,10.2,4.128569e-05,0.000000e+00,-9.596000e+01

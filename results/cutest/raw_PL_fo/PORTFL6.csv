@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-PORTFL6,PL-fo,true,KKT_success,28,10.5,8.866112e-05,4.006767e-12,2.579185e-02
+PORTFL6,PL-fo,true,KKT_success,28,10.7,8.866112e-05,4.006767e-12,2.579185e-02

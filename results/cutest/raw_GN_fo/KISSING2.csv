@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-KISSING2,GN-fo,true,KKT_success,287,33.2,8.821898e-05,0.000000e+00,1.799065e+00
+KISSING2,GN-fo,true,KKT_success,503,38.4,9.865647e-05,0.000000e+00,7.189868e+00

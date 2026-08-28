@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-TENBARS1,GN-fo,true,KKT_success,4605,1701.5,9.978368e-05,7.757840e-06,6.432671e+02
+TENBARS1,GN-fo,false,TIME_LIMIT,7835,3600.4,3.742282e-04,9.214764e-06,2.302548e+03

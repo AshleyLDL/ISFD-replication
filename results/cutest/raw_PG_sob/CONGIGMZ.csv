@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-CONGIGMZ,PG-sob,false,MAX_ITER,50000,40.6,4.485835e-01,6.360360e-06,2.799995e+01
+CONGIGMZ,PG-sob,false,MAX_ITER,50000,39.0,4.485835e-01,6.360360e-06,2.799995e+01

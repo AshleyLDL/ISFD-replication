@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-DALLASS,PG-sob,false,MAX_ITER,50000,94.8,2.411874e-04,2.266897e-07,-3.877126e-01
+DALLASS,PG-sob,true,KKT_success,272,12.9,9.573904e-05,9.396422e-10,-3.239322e+04

@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-MAKELA2,PL-fo,true,KKT_success,18,23.7,2.618744e-05,0.000000e+00,7.200000e+00
+MAKELA2,PL-fo,true,KKT_success,18,27.7,2.618744e-05,0.000000e+00,7.200000e+00

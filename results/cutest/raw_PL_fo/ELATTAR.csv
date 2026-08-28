@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-ELATTAR,PL-fo,true,KKT_success,310,24.7,9.993695e-05,0.000000e+00,7.420620e+01
+ELATTAR,PL-fo,true,KKT_success,310,23.9,9.993695e-05,0.000000e+00,7.420620e+01

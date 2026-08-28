@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HIMMELBK,GN-fo,false,TIME_LIMIT,4966,3600.9,2.404491e-03,5.421158e-06,5.201058e-02
+HIMMELBK,GN-fo,true,KKT_success,5771,3548.2,4.020182e-08,1.239465e-06,5.181437e-02

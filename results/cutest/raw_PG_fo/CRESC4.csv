@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-CRESC4,PG-fo,false,MAX_ITER,50000,56.2,4.437741e+00,6.396022e-01,2.849544e-09
+CRESC4,PG-fo,false,MAX_ITER,50000,48.9,5.912309e+00,6.396022e-01,9.145674e-09

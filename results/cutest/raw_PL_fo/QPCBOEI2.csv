@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-QPCBOEI2,PL-fo,false,MAX_ITER,50000,1291.8,9.098297e+02,8.400773e-08,1.149590e+06
+QPCBOEI2,PL-fo,false,MAX_ITER,50000,1215.6,1.892190e+03,1.797030e-04,8.249138e+06

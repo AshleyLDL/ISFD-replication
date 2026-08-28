@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-EQC,PG-fo,true,KKT_success,1,9.6,8.348950e-09,0.000000e+00,-1.166067e-09
+EQC,PG-fo,true,KKT_success,15,9.9,1.563336e-07,0.000000e+00,-8.295477e+02

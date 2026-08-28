@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HATFLDH,PL-fo,true,KKT_success,27,25.2,7.068263e-05,0.000000e+00,-4.899929e+00
+HATFLDH,PL-fo,true,KKT_success,89,24.6,9.337093e-05,0.000000e+00,-2.449991e+01

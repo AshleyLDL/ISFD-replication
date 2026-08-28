@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-CHACONN2,PG-sob,false,MAX_ITER,50000,27.4,1.470683e-04,4.763452e-08,2.000000e+00
+CHACONN2,PG-sob,false,MAX_ITER,50000,27.3,1.470683e-04,4.763452e-08,2.000000e+00

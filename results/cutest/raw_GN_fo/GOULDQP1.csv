@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-GOULDQP1,GN-fo,true,KKT_success,5291,15.1,4.460758e-05,2.364939e-11,-3.477672e+00
+GOULDQP1,GN-fo,true,KKT_success,9,10.2,7.240002e-12,6.447669e-14,-3.485333e+03

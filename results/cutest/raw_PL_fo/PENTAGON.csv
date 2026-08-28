@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-PENTAGON,PL-fo,true,KKT_success,66,27.7,9.798189e-05,0.000000e+00,1.552745e-04
+PENTAGON,PL-fo,true,KKT_success,66,24.4,9.798189e-05,0.000000e+00,1.552745e-04

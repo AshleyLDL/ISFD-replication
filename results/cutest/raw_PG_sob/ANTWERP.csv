@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-ANTWERP,PG-sob,true,KKT_success,43,12.9,9.689709e-05,6.497577e-08,9.829158e-06
+ANTWERP,PG-sob,false,MAX_ITER,50000,191.5,1.301464e+01,2.738527e-05,2.686432e+04

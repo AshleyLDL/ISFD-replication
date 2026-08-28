@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-DIPIGRI,PL-sob,true,KKT_success,629,12.1,9.986686e-05,0.000000e+00,6.806301e+00
+DIPIGRI,PL-sob,true,KKT_success,27,11.6,6.225841e-05,0.000000e+00,6.806301e+02

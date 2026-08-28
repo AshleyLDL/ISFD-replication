@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-EXPFITA,GN-fo,true,KKT_success,1675,10.9,9.997705e-05,0.000000e+00,2.762044e-04
+EXPFITA,GN-fo,true,KKT_success,441,10.7,9.929345e-05,0.000000e+00,1.139564e-03

@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-LOADBAL,GN-fo,true,KKT_success,1176,14.1,9.994631e-05,1.731881e-12,4.528782e-01
+LOADBAL,GN-fo,true,KKT_success,1176,12.4,9.994631e-05,1.731881e-12,4.528782e-01

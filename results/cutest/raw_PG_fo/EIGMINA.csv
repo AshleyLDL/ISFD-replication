@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-EIGMINA,PG-fo,true,KKT_success,24477,91.9,6.616929e-14,9.998572e-06,1.000000e+00
+EIGMINA,PG-fo,true,KKT_success,24477,87.0,6.616929e-14,9.998572e-06,1.000000e+00

@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-BATCH,PL-sob,false,MAX_ITER,50000,273.0,6.009766e+00,1.353207e-11,1.506330e+03
+BATCH,PL-sob,false,MAX_ITER,50000,274.5,1.116262e+03,4.199653e-08,3.765479e+05

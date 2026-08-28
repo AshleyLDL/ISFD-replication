@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-SPIN2OP,GN-sob,true,KKT_success,5044,286.3,9.861537e-05,1.053603e-07,2.412077e-07
+SPIN2OP,GN-sob,true,KKT_success,4688,341.0,9.342128e-05,1.007108e-07,1.090942e-07

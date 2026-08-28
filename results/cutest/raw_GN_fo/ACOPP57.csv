@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-ACOPP57,GN-fo,true,KKT_success,294,691.4,9.907953e-05,8.274863e-07,1.043444e+01
+ACOPP57,GN-fo,false,TIME_LIMIT,1251,3600.8,1.369179e-03,2.329945e-06,4.173778e+04

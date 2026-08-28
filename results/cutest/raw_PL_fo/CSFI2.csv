@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-CSFI2,PL-fo,true,KKT_success,488,27.7,9.876840e-05,3.588774e-10,5.501770e+01
+CSFI2,PL-fo,true,KKT_success,489,31.7,9.736277e-05,5.305680e-12,5.501770e+01

@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-DNIEPER,GN-fo,false,TIME_LIMIT,2124,3601.0,8.533551e-03,3.143088e-06,9.395505e+02
+DNIEPER,GN-fo,false,TIME_LIMIT,2362,3601.1,8.824212e-02,1.456820e-06,1.874403e+04

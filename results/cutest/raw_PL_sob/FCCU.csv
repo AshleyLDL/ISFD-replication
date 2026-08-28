@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-FCCU,PL-sob,true,KKT_success,122,24.9,9.469443e-05,1.556036e-11,3.716437e-02
+FCCU,PL-sob,true,KKT_success,49,25.2,9.361737e-05,3.202557e-12,1.114911e+01

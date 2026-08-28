@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HS114,GN-sob,false,TIME_LIMIT,7397,3600.5,8.782378e-04,3.314128e-07,-8.079186e+00
+HS114,GN-sob,false,TIME_LIMIT,15985,3600.3,2.816492e-01,1.938527e-07,-1.553409e+03

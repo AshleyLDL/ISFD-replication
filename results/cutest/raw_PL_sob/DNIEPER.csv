@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-DNIEPER,PL-sob,true,KKT_success,5766,44.7,2.558017e-09,4.288917e-11,9.395496e+02
+DNIEPER,PL-sob,true,KKT_success,5766,1638.5,2.954906e-07,2.023755e-09,1.874401e+04

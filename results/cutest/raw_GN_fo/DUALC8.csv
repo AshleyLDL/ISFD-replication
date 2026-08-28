@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-DUALC8,GN-fo,true,KKT_success,63,27.8,8.398635e-05,1.346146e-10,6.210733e-01
+DUALC8,GN-fo,false,MAX_ITER,50000,1072.1,2.324563e+00,2.897736e-09,1.830936e+04

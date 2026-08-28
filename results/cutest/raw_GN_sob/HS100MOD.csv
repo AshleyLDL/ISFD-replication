@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HS100MOD,GN-sob,true,KKT_success,140,11.6,8.255634e-05,0.000000e+00,6.786796e+00
+HS100MOD,GN-sob,true,KKT_success,22,10.9,6.869719e-05,0.000000e+00,6.786797e+02

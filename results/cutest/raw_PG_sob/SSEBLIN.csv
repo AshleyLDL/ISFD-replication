@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-SSEBLIN,PG-sob,false,MAX_ITER,50000,404.4,8.460235e-02,4.883048e-06,1.158330e+04
+SSEBLIN,PG-sob,false,MAX_ITER,50000,406.3,1.859493e+06,1.179825e-02,1.984853e+07

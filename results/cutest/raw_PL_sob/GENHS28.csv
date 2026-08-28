@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-GENHS28,PL-sob,true,KKT_success,26,26.6,9.240656e-05,1.550656e-08,1.158968e-01
+GENHS28,PL-sob,true,KKT_success,33,26.7,7.908939e-05,1.550656e-08,9.271737e-01

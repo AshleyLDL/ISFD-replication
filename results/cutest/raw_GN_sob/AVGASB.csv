@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-AVGASB,GN-sob,true,KKT_success,13,27.6,6.598500e-05,0.000000e+00,-1.280854e+00
+AVGASB,GN-sob,true,KKT_success,37,26.7,9.341284e-05,0.000000e+00,-4.483126e+00

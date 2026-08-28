@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-OPTCNTRL,PL-sob,true,KKT_success,4,26.3,2.598003e-10,6.383807e-10,5.500000e+02
+OPTCNTRL,PL-sob,true,KKT_success,4,26.4,2.597956e-10,6.383807e-10,5.500000e+02

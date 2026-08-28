@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-BURKEHAN,GN-sob,false,TIME_LIMIT,27031,3600.1,5.249316e+01,1.000000e+00,-1.273556e-06
+BURKEHAN,GN-sob,false,TIME_LIMIT,26223,3600.1,7.412293e+02,1.000000e+00,-1.272586e-06

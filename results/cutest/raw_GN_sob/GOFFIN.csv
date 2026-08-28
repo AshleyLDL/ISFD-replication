@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-GOFFIN,GN-sob,true,KKT_success,20,25.5,5.231171e-05,0.000000e+00,5.231226e-05
+GOFFIN,GN-sob,true,KKT_success,20,25.0,5.231171e-05,0.000000e+00,5.231226e-05

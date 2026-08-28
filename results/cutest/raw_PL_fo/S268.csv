@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-S268,PL-fo,true,KKT_success,424,10.2,9.988018e-05,0.000000e+00,8.005583e-05
+S268,PL-fo,false,MAX_ITER,50000,30.4,5.683974e-02,0.000000e+00,3.133186e-02

@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-PORTFL6,GN-fo,true,KKT_success,28,10.4,8.866112e-05,4.006767e-12,2.579185e-02
+PORTFL6,GN-fo,true,KKT_success,28,10.3,8.866112e-05,4.006767e-12,2.579185e-02

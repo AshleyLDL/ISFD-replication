@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-LOOTSMA,GN-fo,true,KKT_success,13,29.2,1.837643e-05,0.000000e+00,7.071102e-01
+LOOTSMA,GN-fo,true,KKT_success,14,26.0,3.434268e-05,0.000000e+00,1.414228e+00

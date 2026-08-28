@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-ALSOTAME,GN-fo,true,KKT_success,6,26.1,1.663299e-09,1.998304e-07,4.104249e-02
+ALSOTAME,GN-fo,true,KKT_success,6,25.2,9.830053e-11,1.577211e-09,8.208500e-02

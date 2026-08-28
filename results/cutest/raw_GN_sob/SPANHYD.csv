@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-SPANHYD,GN-sob,true,KKT_success,1129,469.9,9.930884e-05,3.175676e-10,9.616120e-06
+SPANHYD,GN-sob,false,MAX_ITER,50000,115.7,1.801664e+03,6.909906e-03,2.232923e+10

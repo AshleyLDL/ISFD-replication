@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-DISCS,PL-sob,false,MAX_ITER,50000,765.0,9.685341e+01,3.266068e+00,3.258740e+01
+DISCS,PL-sob,false,MAX_ITER,50000,753.3,9.685341e+01,3.266068e+00,3.258740e+01

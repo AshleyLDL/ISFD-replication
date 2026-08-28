@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-DUALC5,GN-fo,true,KKT_success,23,27.0,8.784190e-05,1.889768e-08,2.695416e-01
+DUALC5,GN-fo,true,KKT_success,344,54.0,9.630717e-05,1.659228e-08,4.272326e+02

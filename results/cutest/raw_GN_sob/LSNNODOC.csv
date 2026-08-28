@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-LSNNODOC,GN-sob,true,KKT_success,31,11.5,5.099970e-10,8.331852e-15,4.808004e-02
+LSNNODOC,GN-sob,true,KKT_success,2,12.1,2.688106e-12,8.881784e-16,1.231124e+02

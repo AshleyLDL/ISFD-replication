@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-SIPOW2M,GN-sob,true,KKT_success,14,11.9,9.242375e-05,0.000000e+00,-9.999125e-01
+SIPOW2M,GN-sob,true,KKT_success,14,11.1,9.242375e-05,0.000000e+00,-9.999125e-01

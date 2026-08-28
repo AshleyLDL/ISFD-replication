@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-DISC2,PG-fo,false,MAX_ITER,50000,69.5,3.218037e-02,2.640585e+00,3.784352e-11
+DISC2,PG-fo,false,MAX_ITER,50000,68.7,3.218037e-02,2.640585e+00,3.784352e-11

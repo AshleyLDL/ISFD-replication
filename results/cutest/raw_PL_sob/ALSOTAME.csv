@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-ALSOTAME,PL-sob,true,KKT_success,9,27.0,9.752164e-11,3.379519e-13,4.104250e-02
+ALSOTAME,PL-sob,true,KKT_success,9,26.4,3.757453e-10,2.009504e-12,8.208500e-02

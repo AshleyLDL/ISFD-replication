@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-TRUSPYR1,PL-fo,true,KKT_success,3912,60.5,9.923323e-05,3.784318e-10,1.122884e+01
+TRUSPYR1,PL-fo,true,KKT_success,3912,58.0,9.923323e-05,3.784318e-10,1.122884e+01

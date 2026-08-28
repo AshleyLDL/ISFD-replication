@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-DUALC8,GN-sob,true,KKT_success,29,27.9,3.154767e-05,2.363683e-08,6.210733e-01
+DUALC8,GN-sob,false,MAX_ITER,50000,1106.1,6.352892e-01,6.004820e-09,1.830936e+04

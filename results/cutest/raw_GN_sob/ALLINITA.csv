@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-ALLINITA,GN-sob,true,KKT_success,578,55.1,5.423410e-07,9.995636e-06,4.154925e+00
+ALLINITA,GN-sob,false,MAX_ITER,50000,59.9,Inf,2.006136e-04,3.357152e+01

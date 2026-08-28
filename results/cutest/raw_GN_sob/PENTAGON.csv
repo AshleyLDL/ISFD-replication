@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-PENTAGON,GN-sob,true,KKT_success,69,25.0,9.825721e-05,0.000000e+00,1.551986e-04
+PENTAGON,GN-sob,true,KKT_success,69,24.9,9.825721e-05,0.000000e+00,1.551986e-04

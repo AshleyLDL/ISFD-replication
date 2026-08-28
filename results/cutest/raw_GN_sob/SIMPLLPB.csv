@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-SIMPLLPB,GN-sob,true,KKT_success,9,25.4,6.518098e-05,0.000000e+00,7.333985e-01
+SIMPLLPB,GN-sob,true,KKT_success,11539,55.3,9.955482e-05,0.000000e+00,1.100100e+00

@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-QPNBOEI2,GN-sob,false,MAX_ITER,50000,1618.7,6.164053e+02,1.044930e-06,2.950110e+05
+QPNBOEI2,GN-sob,false,MAX_ITER,50000,1636.7,1.739953e+03,1.861857e-05,2.115272e+06

@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-MAKELA4,PG-sob,true,KKT_success,52,12.0,8.550393e-05,0.000000e+00,8.550539e-05
+MAKELA4,PG-sob,true,KKT_success,52,12.8,8.550393e-05,0.000000e+00,8.550539e-05

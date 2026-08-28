@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-DISCS,PG-sob,true,KKT_success,1846,20.3,5.413287e-05,8.439010e-06,1.200008e+01
+DISCS,PG-sob,true,KKT_success,1979,18.7,6.365904e-05,4.540408e-06,1.200008e+01

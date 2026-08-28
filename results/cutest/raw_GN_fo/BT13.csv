@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-BT13,GN-fo,false,TIME_LIMIT,7598,3600.3,8.110549e-12,1.595524e-05,8.110549e-12
+BT13,GN-fo,false,TIME_LIMIT,6267,3600.1,8.110549e-12,1.595524e-05,8.110549e-12

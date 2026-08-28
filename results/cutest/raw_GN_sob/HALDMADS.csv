@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HALDMADS,GN-sob,true,KKT_success,69,25.4,1.819245e-05,0.000000e+00,1.405638e-04
+HALDMADS,GN-sob,true,KKT_success,69,24.8,1.819245e-05,0.000000e+00,1.405638e-04

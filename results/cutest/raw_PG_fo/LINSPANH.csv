@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-LINSPANH,PG-fo,true,KKT_success,1,10.3,2.912194e-06,4.658984e-13,-7.700000e+01
+LINSPANH,PG-fo,true,KKT_success,1,10.6,2.912194e-06,4.658984e-13,-7.700000e+01

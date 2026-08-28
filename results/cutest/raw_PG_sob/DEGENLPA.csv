@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-DEGENLPA,PG-sob,false,MAX_ITER,50000,70.1,9.119193e-07,6.837635e-01,2.006001e-01
+DEGENLPA,PG-sob,false,MAX_ITER,50000,79.5,1.133576e-05,6.871092e-01,2.619586e+01

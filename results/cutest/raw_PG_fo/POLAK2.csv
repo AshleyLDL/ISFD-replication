@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-POLAK2,PG-fo,false,MAX_ITER,50000,30.6,4.832809e+00,6.834662e+00,4.977109e+01
+POLAK2,PG-fo,false,MAX_ITER,50000,30.4,4.832809e+00,6.834662e+00,4.977109e+01

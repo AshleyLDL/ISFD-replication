@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-MISTAKE,PG-sob,true,KKT_success,14,13.0,6.521323e-05,0.000000e+00,-9.999348e-01
+MISTAKE,PG-sob,true,KKT_success,14,11.5,6.521323e-05,0.000000e+00,-9.999348e-01

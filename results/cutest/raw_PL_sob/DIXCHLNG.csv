@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-DIXCHLNG,PL-sob,true,KKT_success,697,31.9,9.717100e-05,9.568632e-08,2.573454e-02
+DIXCHLNG,PL-sob,true,KKT_success,183,25.1,9.193633e-05,2.697904e-11,2.471898e+03

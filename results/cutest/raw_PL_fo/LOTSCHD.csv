@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-LOTSCHD,PL-fo,true,KKT_success,3,24.4,8.811105e-11,3.392261e-09,2.398416e+03
+LOTSCHD,PL-fo,true,KKT_success,3,26.2,8.810114e-11,3.392261e-09,2.398416e+03

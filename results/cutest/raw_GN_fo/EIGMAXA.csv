@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-EIGMAXA,GN-fo,true,KKT_success,5,27.5,8.512891e-08,3.195624e-06,-9.999977e-01
+EIGMAXA,GN-fo,true,KKT_success,5,26.2,8.512891e-08,3.195624e-06,-9.999977e-01

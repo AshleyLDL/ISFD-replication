@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HIMMELBJ,GN-sob,false,TIME_LIMIT,4245,3600.3,2.716540e-04,1.556680e-05,-4.518065e+01
+HIMMELBJ,GN-sob,false,TIME_LIMIT,3736,3600.5,1.096088e-06,1.333464e-05,-1.910345e+03

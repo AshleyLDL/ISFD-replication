@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-LEAKNET,PL-fo,false,TIME_LIMIT,3320,3600.3,2.203674e-04,5.683326e-09,8.059881e+00
+LEAKNET,PL-fo,false,TIME_LIMIT,3338,3600.1,2.205079e-04,4.904523e-09,8.059921e+00

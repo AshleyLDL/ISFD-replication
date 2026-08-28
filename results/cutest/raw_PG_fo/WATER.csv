@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-WATER,PG-fo,true,KKT_success,14872,28.3,9.999048e-05,3.149514e-08,5.023528e+01
+WATER,PG-fo,true,KKT_success,347,11.4,8.777885e-05,9.729953e-11,1.054938e+04

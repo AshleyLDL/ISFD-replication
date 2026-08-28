@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-EIGMAXA,GN-sob,true,KKT_success,5,26.5,7.556487e-08,3.195624e-06,-9.999977e-01
+EIGMAXA,GN-sob,true,KKT_success,5,28.1,7.556487e-08,3.195624e-06,-9.999977e-01

@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-TAXR13322,PG-sob,false,MAX_ITER,50000,1691.7,8.037056e-03,0.000000e+00,-1.189192e+01
+TAXR13322,PG-sob,false,MAX_ITER,50000,1626.8,3.190284e+00,0.000000e+00,-3.149377e+02

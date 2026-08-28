@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-FLETCHER,PL-sob,true,KKT_success,1168,26.6,9.210016e-05,3.502088e-12,1.952546e+01
+FLETCHER,PL-sob,true,KKT_success,1162,28.8,9.983231e-05,1.625367e-12,1.952547e+01

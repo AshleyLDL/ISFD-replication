@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-SPIRAL,PL-sob,true,KKT_success,382,11.3,9.975158e-05,0.000000e+00,5.530180e-07
+SPIRAL,PL-sob,true,KKT_success,382,11.7,9.975158e-05,0.000000e+00,5.530180e-07

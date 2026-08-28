@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-ACOPP30,PG-sob,false,MAX_ITER,50000,353.9,2.256565e-04,4.412952e-02,1.158785e+00
+ACOPP30,PG-sob,false,MAX_ITER,50000,357.5,2.676433e-01,4.195672e-02,5.626996e+02

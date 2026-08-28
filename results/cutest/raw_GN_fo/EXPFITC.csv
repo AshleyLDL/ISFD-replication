@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-EXPFITC,GN-fo,true,KKT_success,1529,21.4,9.999099e-05,0.000000e+00,2.227500e-04
+EXPFITC,GN-fo,true,KKT_success,518,13.4,8.767126e-05,0.000000e+00,2.330260e-02

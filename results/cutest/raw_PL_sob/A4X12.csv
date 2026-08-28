@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-A4X12,PL-sob,false,MAX_ITER,50000,1329.2,5.736113e-01,4.254326e-06,7.732028e-01
+A4X12,PL-sob,false,MAX_ITER,50000,1346.9,5.736113e-01,4.254326e-06,7.732028e-01

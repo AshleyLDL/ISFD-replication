@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-GMNCASE3,PL-sob,true,KKT_success,1139,169.6,9.965343e-05,0.000000e+00,6.402452e-01
+GMNCASE3,PL-sob,true,KKT_success,2965,371.1,9.993166e-05,0.000000e+00,1.525247e+00

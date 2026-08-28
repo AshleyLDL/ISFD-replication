@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HS8,PL-fo,true,KKT_success,6,24.0,0.000000e+00,3.301055e-11,-1.000000e+00
+HS8,PL-fo,true,KKT_success,6,24.8,0.000000e+00,3.301055e-11,-1.000000e+00

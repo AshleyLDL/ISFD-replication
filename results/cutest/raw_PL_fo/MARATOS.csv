@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-MARATOS,PL-fo,true,KKT_success,24,24.2,4.040969e-05,1.133990e-07,-1.000000e+00
+MARATOS,PL-fo,true,KKT_success,24,28.7,4.040969e-05,1.133990e-07,-1.000000e+00

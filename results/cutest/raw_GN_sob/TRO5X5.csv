@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-TRO5X5,GN-sob,false,TIME_LIMIT,2846,3600.6,3.148652e-03,5.176898e-06,8.999928e+00
+TRO5X5,GN-sob,false,TIME_LIMIT,2284,3601.0,7.116290e-02,6.517052e-06,9.004962e+00

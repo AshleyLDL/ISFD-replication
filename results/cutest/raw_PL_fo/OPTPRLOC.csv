@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-OPTPRLOC,PL-fo,true,KKT_success,58,24.6,4.831992e-05,0.000000e+00,-1.641974e+01
+OPTPRLOC,PL-fo,true,KKT_success,58,24.9,4.831992e-05,0.000000e+00,-1.641974e+01

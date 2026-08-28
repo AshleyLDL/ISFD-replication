@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-BYRDSPHR,GN-fo,true,KKT_success,11,26.1,5.342134e-05,3.895606e-08,-4.683300e+00
+BYRDSPHR,GN-fo,true,KKT_success,11,24.6,9.309142e-05,1.784082e-07,-4.683300e+00

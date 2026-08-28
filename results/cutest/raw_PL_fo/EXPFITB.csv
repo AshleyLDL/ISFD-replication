@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-EXPFITB,PL-fo,true,KKT_success,1624,13.1,9.999053e-05,0.000000e+00,2.210263e-04
+EXPFITB,PL-fo,true,KKT_success,294,10.6,9.781621e-05,0.000000e+00,5.019424e-03

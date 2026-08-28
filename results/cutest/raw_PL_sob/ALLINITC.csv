@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-ALLINITC,PL-sob,false,TIME_LIMIT,17295,3600.5,3.266638e+00,6.144019e-11,3.967931e+00
+ALLINITC,PL-sob,false,MAX_ITER,50000,23.8,2.613129e+01,1.110223e-10,3.173823e+01

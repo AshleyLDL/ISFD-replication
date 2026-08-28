@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-AVION2,GN-fo,false,TIME_LIMIT,3345,3600.9,9.923777e-04,1.885041e-05,4.115108e+03
+AVION2,GN-fo,false,TIME_LIMIT,3305,3601.3,8.366151e+03,1.906313e-05,9.468013e+07

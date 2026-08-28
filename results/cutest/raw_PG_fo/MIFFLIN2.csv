@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-MIFFLIN2,PG-fo,true,KKT_success,80,11.1,9.707944e-05,8.476637e-07,-1.000001e+00
+MIFFLIN2,PG-fo,true,KKT_success,80,11.0,9.707944e-05,8.476637e-07,-1.000001e+00

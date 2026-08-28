@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-MESH,PG-sob,false,MAX_ITER,50000,165.1,5.442021e+01,1.362942e-04,-1.953447e+04
+MESH,PG-sob,false,MAX_ITER,50000,160.3,5.443334e+01,8.181340e-05,-1.953719e+04

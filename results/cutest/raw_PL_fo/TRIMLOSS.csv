@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-TRIMLOSS,PL-fo,true,KKT_success,19778,163.9,9.999959e-05,2.471712e-09,6.070026e-01
+TRIMLOSS,PL-fo,true,KKT_success,36425,255.7,4.608555e-05,5.018652e-09,9.060001e+00

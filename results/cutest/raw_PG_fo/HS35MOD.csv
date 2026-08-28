@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HS35MOD,PG-fo,true,KKT_success,28,9.9,9.190003e-05,0.000000e+00,6.250002e-02
+HS35MOD,PG-fo,true,KKT_success,36,10.7,8.571689e-05,0.000000e+00,2.500000e-01

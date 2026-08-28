@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HAIFAM,GN-sob,true,KKT_success,34054,212.2,9.999538e-05,0.000000e+00,-4.495174e-01
+HAIFAM,GN-sob,true,KKT_success,1574,20.0,9.956163e-05,0.000000e+00,-4.500029e+01

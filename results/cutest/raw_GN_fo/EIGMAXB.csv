@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-EIGMAXB,GN-fo,true,KKT_success,135,31.5,5.487122e-13,9.945686e-06,-9.674485e-04
+EIGMAXB,GN-fo,true,KKT_success,135,29.8,5.487345e-13,9.945686e-06,-9.674485e-04

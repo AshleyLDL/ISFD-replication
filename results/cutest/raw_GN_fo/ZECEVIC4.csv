@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-ZECEVIC4,GN-fo,true,KKT_success,14,27.1,5.817479e-05,0.000000e+00,1.285291e-01
+ZECEVIC4,GN-fo,true,KKT_success,53,25.9,6.393152e-05,0.000000e+00,7.557508e+00

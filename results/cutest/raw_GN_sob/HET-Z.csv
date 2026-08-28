@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HET-Z,GN-sob,true,KKT_success,3,25.2,2.560273e-05,0.000000e+00,1.000026e+00
+HET-Z,GN-sob,true,KKT_success,3,25.6,2.560273e-05,0.000000e+00,1.000026e+00

@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-EXPFITC,GN-sob,true,KKT_success,1532,23.0,9.997705e-05,0.000000e+00,2.227418e-04
+EXPFITC,GN-sob,true,KKT_success,640,15.4,8.732015e-05,0.000000e+00,2.330278e-02

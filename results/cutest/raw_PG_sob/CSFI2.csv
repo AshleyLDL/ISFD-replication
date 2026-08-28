@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-CSFI2,PG-sob,false,MAX_ITER,50000,41.2,2.078921e+00,8.231380e-02,5.283159e+01
+CSFI2,PG-sob,false,MAX_ITER,50000,37.1,2.078921e+00,8.231380e-02,5.283159e+01

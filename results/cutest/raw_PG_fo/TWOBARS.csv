@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-TWOBARS,PG-fo,true,KKT_success,23,10.9,6.970844e-05,0.000000e+00,1.066778e+00
+TWOBARS,PG-fo,true,KKT_success,34,10.9,5.834967e-05,0.000000e+00,1.508652e+00

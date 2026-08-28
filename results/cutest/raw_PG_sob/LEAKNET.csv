@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-LEAKNET,PG-sob,false,MAX_ITER,50000,371.0,1.756870e-04,1.066113e-05,8.051181e+00
+LEAKNET,PG-sob,false,MAX_ITER,50000,382.5,1.756870e-04,1.066113e-05,8.051181e+00

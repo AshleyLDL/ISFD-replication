@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-TRO5X5,PG-fo,false,MAX_ITER,50000,197.8,6.546537e-01,6.546537e-01,-8.105978e+02
+TRO5X5,PG-fo,false,MAX_ITER,50000,197.4,6.546537e-01,6.546537e-01,-8.105978e+02

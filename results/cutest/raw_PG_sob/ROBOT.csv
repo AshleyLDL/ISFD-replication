@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-ROBOT,PG-sob,true,KKT_success,209,13.1,4.288076e-13,9.678765e-06,6.593231e+00
+ROBOT,PG-sob,true,KKT_success,209,12.5,4.288076e-13,9.678765e-06,6.593231e+00

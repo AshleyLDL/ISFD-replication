@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-CRESC132,PL-sob,true,KKT_success,115,34.9,9.125913e-05,0.000000e+00,1.482227e-01
+CRESC132,PL-sob,false,MAX_ITER,50000,2344.0,1.940056e-04,0.000000e+00,6.894810e-01

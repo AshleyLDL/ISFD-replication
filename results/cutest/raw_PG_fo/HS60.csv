@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HS60,PG-fo,true,KKT_success,121,12.1,9.593685e-05,8.593531e-08,1.628410e-02
+HS60,PG-fo,true,KKT_success,69,11.1,7.897081e-05,2.021445e-08,3.256820e-02

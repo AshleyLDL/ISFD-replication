@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-WATER,PL-sob,true,KKT_success,14838,43.1,9.997623e-05,7.520244e-09,5.023528e+01
+WATER,PL-sob,true,KKT_success,153,27.0,9.505001e-05,1.515514e-12,1.054938e+04

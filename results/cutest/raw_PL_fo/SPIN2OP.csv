@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-SPIN2OP,PL-fo,true,KKT_success,1790,143.8,9.780744e-05,2.604878e-07,1.468556e-07
+SPIN2OP,PL-fo,true,KKT_success,1017,96.7,9.061421e-05,1.124401e-07,2.526441e-08

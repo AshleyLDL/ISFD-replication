@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-CONGIGMZ,PG-fo,true,KKT_success,4907,12.7,9.558636e-05,0.000000e+00,2.800010e+01
+CONGIGMZ,PG-fo,true,KKT_success,4907,12.6,9.558636e-05,0.000000e+00,2.800010e+01

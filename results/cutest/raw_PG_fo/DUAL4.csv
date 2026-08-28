@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-DUAL4,PG-fo,true,KKT_success,67,11.5,9.542453e-05,9.845979e-09,6.919166e-01
+DUAL4,PG-fo,true,KKT_success,68,11.8,9.248467e-05,9.847591e-09,7.460907e-01

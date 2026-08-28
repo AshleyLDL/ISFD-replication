@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-LSQFIT,GN-fo,true,KKT_success,15,10.0,5.717500e-05,0.000000e+00,1.174791e-02
+LSQFIT,GN-fo,true,KKT_success,21,10.2,6.913950e-05,0.000000e+00,3.378699e-02

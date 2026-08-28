@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-TRO3X3,GN-sob,true,KKT_success,2188,1477.4,9.998602e-05,9.442558e-06,8.999943e+00
+TRO3X3,GN-sob,false,TIME_LIMIT,3218,3600.7,8.695022e-03,1.031363e-05,8.999987e+00

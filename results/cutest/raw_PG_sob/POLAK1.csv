@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-POLAK1,PG-sob,true,KKT_success,273,12.5,9.766759e-05,0.000000e+00,2.718283e+00
+POLAK1,PG-sob,true,KKT_success,273,14.0,9.766759e-05,0.000000e+00,2.718283e+00

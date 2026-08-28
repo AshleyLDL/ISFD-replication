@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-MIFFLIN2,GN-sob,true,KKT_success,16,25.2,3.091329e-05,0.000000e+00,-9.999994e-01
+MIFFLIN2,GN-sob,true,KKT_success,16,24.7,3.091329e-05,0.000000e+00,-9.999994e-01

@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-SSEBLIN,GN-fo,false,MAX_ITER,50000,283.6,8.460235e-02,5.445220e-07,1.158427e+04
+SSEBLIN,GN-fo,false,MAX_ITER,50000,286.6,8.760497e+05,3.732998e-07,1.851606e+07

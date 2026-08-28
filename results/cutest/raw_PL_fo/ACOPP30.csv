@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-ACOPP30,PL-fo,true,KKT_success,153,28.6,8.029877e-05,2.747557e-10,1.189469e+00
+ACOPP30,PL-fo,true,KKT_success,11130,1668.9,9.987691e-05,1.626943e-10,5.768925e+02

@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HS69,PL-fo,true,KKT_success,4894,27.1,9.955419e-05,1.381512e-08,-2.395712e+00
+HS69,PL-fo,false,MAX_ITER,50000,64.1,2.106231e+01,4.338799e-10,-9.531507e+02

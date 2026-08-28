@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-CANTILVR,PG-sob,true,KKT_success,33,12.1,7.693483e-05,0.000000e+00,1.339956e+00
+CANTILVR,PG-sob,true,KKT_success,33,11.5,7.693483e-05,0.000000e+00,1.339956e+00

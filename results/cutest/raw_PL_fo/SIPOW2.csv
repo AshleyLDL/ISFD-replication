@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-SIPOW2,PL-fo,true,KKT_success,14,10.1,9.243263e-05,0.000000e+00,-9.999076e-01
+SIPOW2,PL-fo,true,KKT_success,14,9.7,9.243263e-05,0.000000e+00,-9.999076e-01

@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HUBFIT,GN-sob,true,KKT_success,11,11.1,6.720049e-05,0.000000e+00,1.174792e-02
+HUBFIT,GN-sob,true,KKT_success,10,10.9,6.592237e-05,0.000000e+00,1.689352e-02

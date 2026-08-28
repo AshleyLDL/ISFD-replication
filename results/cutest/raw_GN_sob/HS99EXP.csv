@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HS99EXP,GN-sob,false,MAX_ITER,50000,598.3,1.880377e+06,2.550707e+02,-9.588087e+11
+HS99EXP,GN-sob,false,MAX_ITER,50000,669.3,1.880377e+06,2.550707e+02,-9.588087e+11

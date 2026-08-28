@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-EXTRASIM,GN-fo,true,KKT_success,3,24.5,3.694633e-05,1.435011e-07,1.000000e+00
+EXTRASIM,GN-fo,true,KKT_success,3,25.0,3.694633e-05,1.435011e-07,1.000000e+00

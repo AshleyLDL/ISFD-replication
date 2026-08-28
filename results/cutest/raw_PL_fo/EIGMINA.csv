@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-EIGMINA,PL-fo,false,TIME_LIMIT,1462,3600.6,1.029399e-12,1.000000e+00,-1.000000e+00
+EIGMINA,PL-fo,false,TIME_LIMIT,1574,3601.9,1.029399e-12,1.000000e+00,-1.000000e+00

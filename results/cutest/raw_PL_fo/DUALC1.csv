@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-DUALC1,PL-fo,true,KKT_success,79,26.3,9.737701e-05,3.724600e-09,1.830545e-03
+DUALC1,PL-fo,true,KKT_success,4920,48.4,9.203438e-05,4.184014e-13,6.155252e+03

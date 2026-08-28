@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-ACOPR57,PL-fo,true,KKT_success,178,34.0,9.198523e-05,2.263389e-10,1.043444e+01
+ACOPR57,PL-fo,false,MAX_ITER,50000,848.9,1.649869e+04,1.402902e-06,4.184760e+04

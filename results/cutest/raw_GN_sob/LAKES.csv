@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-LAKES,GN-sob,false,TIME_LIMIT,13789,3600.2,2.121633e+04,2.253256e+02,4.523683e+05
+LAKES,GN-sob,false,TIME_LIMIT,14980,3600.4,4.732337e+07,2.253235e+02,3.770015e+10

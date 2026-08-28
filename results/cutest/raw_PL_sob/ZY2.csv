@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-ZY2,PL-sob,true,KKT_success,9,11.2,9.816297e-05,0.000000e+00,2.034590e-01
+ZY2,PL-sob,true,KKT_success,12,11.2,6.717817e-05,0.000000e+00,2.000001e+00

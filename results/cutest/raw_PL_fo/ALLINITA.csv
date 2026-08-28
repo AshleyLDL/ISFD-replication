@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-ALLINITA,PL-fo,true,KKT_success,11,25.7,5.103322e-05,2.979819e-07,4.161062e+00
+ALLINITA,PL-fo,false,MAX_ITER,50000,46.2,Inf,2.974190e-07,3.330095e+01

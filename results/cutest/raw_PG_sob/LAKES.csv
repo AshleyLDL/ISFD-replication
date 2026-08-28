@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-LAKES,PG-sob,false,MAX_ITER,50000,216.9,3.844127e+05,1.647688e+03,1.319848e+06
+LAKES,PG-sob,false,MAX_ITER,50000,191.8,6.172814e+06,7.927054e+02,4.727559e+11

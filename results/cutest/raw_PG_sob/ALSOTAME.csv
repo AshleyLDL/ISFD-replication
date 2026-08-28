@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-ALSOTAME,PG-sob,false,MAX_ITER,50000,31.4,Inf,5.984721e-01,3.368973e-03
+ALSOTAME,PG-sob,false,MAX_ITER,50000,31.4,Inf,5.984721e-01,6.737947e-03

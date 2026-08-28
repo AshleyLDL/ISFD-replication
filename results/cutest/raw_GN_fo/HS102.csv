@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HS102,GN-fo,true,KKT_success,332,26.1,9.950445e-05,0.000000e+00,1.239180e+00
+HS102,GN-fo,false,MAX_ITER,50000,84.1,1.000134e+01,0.000000e+00,9.129302e+02

@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-EXTRASIM,PG-sob,true,KKT_success,5,13.3,5.495996e-12,5.682925e-06,1.000000e+00
+EXTRASIM,PG-sob,true,KKT_success,5,12.4,5.495996e-12,5.682925e-06,1.000000e+00

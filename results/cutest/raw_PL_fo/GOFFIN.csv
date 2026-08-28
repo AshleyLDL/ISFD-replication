@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-GOFFIN,PL-fo,true,KKT_success,20,24.6,5.230788e-05,0.000000e+00,5.230842e-05
+GOFFIN,PL-fo,true,KKT_success,20,26.0,5.230788e-05,0.000000e+00,5.230842e-05

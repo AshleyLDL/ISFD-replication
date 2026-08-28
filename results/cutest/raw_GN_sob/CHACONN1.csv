@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-CHACONN1,GN-sob,true,KKT_success,35,27.7,8.507781e-05,0.000000e+00,1.952310e+00
+CHACONN1,GN-sob,true,KKT_success,35,24.9,8.507781e-05,0.000000e+00,1.952310e+00

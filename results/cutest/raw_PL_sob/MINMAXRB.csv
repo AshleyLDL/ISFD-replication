@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-MINMAXRB,PL-sob,true,KKT_success,29,24.4,6.292719e-05,0.000000e+00,6.292798e-05
+MINMAXRB,PL-sob,true,KKT_success,29,26.8,6.292719e-05,0.000000e+00,6.292798e-05

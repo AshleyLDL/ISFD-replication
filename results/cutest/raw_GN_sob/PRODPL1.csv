@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-PRODPL1,GN-sob,true,KKT_success,110,74.2,9.844894e-05,9.163166e-06,7.147878e+00
+PRODPL1,GN-sob,true,KKT_success,476,196.6,9.838762e-05,2.111198e-07,3.573906e+01

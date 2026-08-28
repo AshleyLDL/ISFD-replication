@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-FEEDLOC,PG-sob,false,MAX_ITER,50000,702.2,4.751447e+00,2.194051e-02,5.845020e-01
+FEEDLOC,PG-sob,false,MAX_ITER,50000,692.6,4.751447e+00,2.194051e-02,5.845020e-01

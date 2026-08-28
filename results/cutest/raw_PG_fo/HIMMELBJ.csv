@@ -1,2 +1,2 @@
 problem,variant,success,status,iterations,time,kkt,infeas,f
-HIMMELBJ,PG-fo,false,MAX_ITER,50000,87.2,9.964666e-02,3.793865e-05,-4.443428e+01
+HIMMELBJ,PG-fo,false,MAX_ITER,50000,89.1,1.089213e+01,1.468330e-04,-1.894632e+03
