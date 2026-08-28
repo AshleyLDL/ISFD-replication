@@ -100,7 +100,6 @@ at the trial point of the accepted step.
 | CUTEst benchmark | `scripts/cutest/` | the six variants of the method itself, {PG, GN, PL} × {first-order, second-order main step}, on 344 problems |
 | QCQP | `scripts/qcqp/` | ISMFD against LCPG [Boob2024] on the QCQP instances of that paper |
 | Drinking-water network | `scripts/waternet/` | ISMFD against Ipopt on the degenerate instance of [HaeserHinderYe2021] |
-| Fritz–John examples | `scripts/bqw/` | ISMFD against Ipopt and against Algorithm 1 of [Birge2000], on that paper's Examples 1.1 and 1.2 |
 
 ### LCPG as implemented here
 
@@ -129,11 +128,6 @@ Full entries in `docs/references.bib`.
   drinking-water network of `scripts/waternet/`. We reproduce the instance
   from the authors' code rather than the constants printed in the paper (see
   the header of `scripts/waternet/waternet.jl`).
-* **[Birge2000]** J. R. Birge, L. Qi, Z. Wei, *A variant of the
-  Topkis–Veinott method for solving inequality constrained optimization
-  problems*, Applied Mathematics and Optimization 41 (2000) 309–330. Source of
-  the two Fritz–John examples of `scripts/bqw/` and of the reference algorithm
-  they are compared against.
 * **[Boob2024]** D. Boob, Q. Deng, G. Lan, *Level constrained first order
   methods for function constrained optimization*, Mathematical Programming.
   Source of the QCQP instances (Section 8.1) and of the LCPG method the QCQP

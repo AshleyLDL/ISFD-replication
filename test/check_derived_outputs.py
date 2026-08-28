@@ -103,19 +103,6 @@ check("waternet: ISMFD keeps the multipliers bounded",
 check("waternet: Ipopt without bound relaxation blows up",
       float(summary["Ipopt w/o perturb"]["max_dual"]) > 1e6)
 
-# -------------------------------------------------------------------- BQW ---
-bqw = {(r["problem"], r["solver"]): r for r in
-       csv.DictReader(open("results/bqw/summary.csv"))}
-p2 = bqw[("P2", "ISMFD")]
-check("BQW P2: ISMFD certifies the reachable KKT point",
-      p2["status"] == "KKT_success" and abs(float(p2["final_tau"]) - 3/19) < 1e-3,
-      f"status={p2['status']} tau={p2['final_tau']}")
-p1 = bqw[("P1", "ISMFD")]
-check("BQW P1: no KKT point, so the objective multiplier collapses",
-      float(p1["final_tau"]) < 1e-2, f"tau={p1['final_tau']}")
-check("BQW P1: Ipopt exits successfully with huge multipliers",
-      float(bqw[("P1", "Ipopt w/o perturb")]["tail_max_y"]) > 1e6)
-
 # ----------------------------------------------------------------- problems --
 names = [l.strip() for l in open("data/tasks_cutest_344.txt") if l.strip()]
 meta = list(csv.DictReader(open("data/cutest_problems.csv")))

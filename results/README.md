@@ -109,11 +109,6 @@ finishes near the iteration cap.
 * `lambda0_sweep.csv` — `scripts/waternet/lambda0_sweep.jl`, 56 starting
   points × {reselection off, on}.
 
-## `bqw/`
-
-Supplementary only — this example was dropped from the submitted paper.
-The scripts and results are kept for completeness; see `scripts/bqw/`.
-
 ## `degenerate/`
 
 Supplementary only — degenerate-geometry experiments beyond the paper's

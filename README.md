@@ -50,13 +50,12 @@ docs/       paper-to-code mapping, notation table, references (docs/)
 | Paper item | Command |
 |---|---|
 | Table: degenerate drinking-water problem (Haeser–Hinder–Ye) | `julia --project=scripts scripts/waternet/run_all.jl`; certificate cells: `scripts/waternet/certify.jl` (→ `results/waternet/certify.log`); λ₀ sweep: `scripts/waternet/lambda0_sweep.jl` |
-| (supplementary, not in the paper) Fritz–John examples of Birge–Qi–Wei | `julia --project=scripts scripts/bqw/run_all.jl` |
 | Table: CUTEst benchmark (6 variants × 344 problems) | submit `scripts/cutest/run_cutest.sbatch` for each `(REST, ARM)` in `{PG,GN,PL}×{fo,sob}` (see the header of that file); aggregate the per-problem CSVs under `results/cutest/raw_*` |
 | Figures: iterations scatter and ratio histograms (scalar vs curvature-enhanced) | `python3 scripts/figures/make_scatter_split.py` (reads `results/cutest/fo_so_iterations_*.csv`) |
 | Tables: convex / nonconvex QCQP vs LCPG | `julia --project=scripts scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{pcvx,pncvx} × {500,1000,2000,3000,4000} × {1..5}`, then `python3 scripts/qcqp/make_tables.py` (companion instances: settings `{cvx,ncvx}` and `--companion`) |
 
-To reproduce everything that fits on a workstation in one command (BQW,
-drinking-water, one QCQP cell, one CUTEst anchor problem):
+To reproduce everything that fits on a workstation in one command
+(drinking-water, one QCQP cell, one CUTEst anchor problem):
 
 ```
 bash scripts/reproduce_small.sh
@@ -78,7 +77,6 @@ Two further checks that back up claims in the text rather than a table:
 
 ```
 julia --project=scripts scripts/cutest/anchors.jl      # two campaign rows (see note above)
-julia --project=scripts scripts/bqw/multistart.jl     # the FJ conclusions do not depend on x0
 julia --project=scripts scripts/waternet/lambda0_sweep.jl   # 56 starts, certified reselection
 ```
 
@@ -96,9 +94,9 @@ The Julia suite builds its problems in code, so it needs neither the CUTEst
 collection nor the QCQP instance files: it checks the solver against analytic
 solutions, the algorithmic rules of the paper (Fritz–John normalization, the M
 carry, the restoration trigger, the termination modes), and the headline
-behaviour of the two degenerate examples — the drinking-water problem solved in
-three steps with bounded multipliers, and the Birge–Qi–Wei pair where one
-problem has a KKT point and the other does not.
+behaviour of the degenerate test problems — the drinking-water problem solved
+in three steps with bounded multipliers, and a pair of Fritz–John examples
+where one problem has a KKT point and the other does not.
 
 The Python check regenerates every derived artifact in `results/` from the raw
 per-cell outputs and compares, so a data update that forgets to rebuild a table
@@ -114,7 +112,7 @@ success = KKT residual ≤ 1e-4 and feasibility ≤ 1e-5 (CUTEst) or the shared
 KKT residual ≤ 1e-4 (QCQP). Per-experiment settings: CUTEst and the
 drinking-water problem use `M_lower=0.1, β=1e-3, θ=500`; QCQP uses
 `M_lower=1e-6, θ=1000, ψ₀ = α‖·‖₁, feas_slack=1e-7` (see
-`scripts/qcqp/README.md`); BQW uses `M_lower=1e-6, θ=1000`. CUTEst runs the
+`scripts/qcqp/README.md`). CUTEst runs the
 exact acceptance test (5b) (`feas_slack=0`).
 
 In the QCQP comparison both methods are held to identical conditions: the same
@@ -134,9 +132,7 @@ further tuning.
 ## Sources of the test problems
 
 The drinking-water network is the degenerate instance of Haeser, Hinder and Ye
-(Math. Program. 186, 2021); the two Fritz–John examples are Examples 1.1 and
-1.2 of Birge, Qi and Wei (Appl. Math. Optim. 41, 2000), whose Algorithm 1 is
-also reimplemented here as a reference method; the QCQP instances follow
+(Math. Program. 186, 2021); the QCQP instances follow
 Section 8.1 of the LCPG paper of Boob, Deng and Lan; the benchmark set is
 CUTEst. Full entries are in `docs/references.bib`, with per-problem provenance
 notes in `docs/paper_mapping.md`.

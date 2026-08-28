@@ -1,16 +1,13 @@
 #!/usr/bin/env bash
 # Reproduce every non-cluster experiment of the paper in one go:
-#   1. Birge-Qi-Wei Fritz-John examples   (~minutes)
-#   2. degenerate drinking-water network  (~minutes)
-#   3. one QCQP cell, convex n=500 seed 1 (~minutes; needs data/qcqp_instances/)
-#   4. one CUTEst anchor problem          (needs a CUTEst installation)
+#   1. degenerate drinking-water network  (~minutes)
+#   2. one QCQP cell, convex n=500 seed 1 (~minutes; needs data/qcqp_instances/)
+#   3. one CUTEst anchor problem          (needs a CUTEst installation)
 # The full CUTEst campaign (6 x 344 cells) is cluster-scale; see
 # scripts/cutest/run_cutest.sbatch and README.md.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-julia --project=scripts scripts/bqw/run_all.jl
-julia --project=scripts scripts/bqw/origin_start.jl
 julia --project=scripts scripts/waternet/run_all.jl
 
 if [ -f data/qcqp_instances/instances_paper_cvx/inst_n500_k0.mat ]; then

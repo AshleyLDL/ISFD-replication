@@ -1,0 +1,170 @@
+% ------------------------------------------------------------------
+% Section 5.4 rebuild: paper-text instances (m=10 both variants,
+% D ~ U[0,100]) as the MAIN experiment; reference-implementation
+% instances demoted to the Remark + online companion.
+% Numbers: PACE campaign 2026-08-15, results/qcqp_paper_exact (50 cells).
+% ------------------------------------------------------------------
+
+% ---- generation paragraph (replaces the current one) ----
+We set $\alpha=1$, $R_{\mathrm{ball}}=\sqrt{20}$, and $m=10$,
+corresponding to nine general quadratic constraints and one ball
+constraint.  For the objective and the general quadratic constraints
+($i=0,1,\dots,m-1$) we use the random generation scheme described in
+\cite[Section~8.1]{Boob2024}: $Q_i=V_iD_iV_i^\top$, where
+$V_i\in\mathbb R^{n\times n}$ is a sparse random matrix of density
+$0.01$ with nonzero entries uniform on $[0,1]$, and $D_i$ is diagonal
+with entries sampled uniformly from $[0,10^{2}]$.  The vectors are
+generated as $b_i=10e+v_i$, where $e$ denotes the vector of all ones
+and $v_i\sim\mathcal N(0,I_n)$, and we set $c_i=-10$.  For the
+nonconvex variant we generate $P_i$ by the same construction and set
+$Q_i=P_i-10I_n$ for $i=0,1,\dots,m-1$, yielding an indefinite
+objective and indefinite quadratic constraints; the ball constraint is
+not shifted.  The two variants share the random draws, so each
+nonconvex instance is the corresponding convex instance with $10I_n$
+subtracted, and differences between the two comparisons are
+attributable to the shift alone.  For each
+$n\in\{500,\,1000,\,2000,\,3000,\,4000\}$ we use five instances
+(generation script and the exact instances are included in our
+replication package).
+
+% ---- L_i sentence (replaces "certified upper bound") ----
+For \LCPG{}, we follow the reference implementation of
+\cite{Boob2024}, including its level initialization and summable
+update schedule.  The stepsize constants $L_i$ are computed by the
+routine of the reference implementation: the largest-magnitude
+eigenvalue of $Q_i$, estimated by a sparse Lanczos iteration (ARPACK,
+one Ritz pair, tolerance $10^{-3}$), with no safety factor applied, so
+$L_i\approx\|Q_i\|_2$ rather than an inflated bound; an a~posteriori
+comparison against dense eigendecompositions shows agreement to
+relative accuracy better than $10^{-8}$ on every matrix used.
+Inflating $L_i$ would shrink \LCPG{}'s steps and bias the comparison
+against it; \ISMFD{} does not use $L_i$.  All \LCPG{} level
+subproblems are solved with Clarabel using the same solver tolerances
+as the \ISMFD{} model subproblems.
+
+% ---- convex table ----
+\begin{table}[t]
+\centering
+\caption{Convex QCQP comparison on instances generated as described in
+\cite[Section~8.1]{Boob2024} with $m=10$,
+$\varepsilon_{\text{stat}}=10^{-4}$, using five instances per
+dimension.  An asterisk denotes the residual at the iteration cap.}
+\label{tab:qcqp-cvx}
+\begin{tabular}{rlrl}
+\toprule
+$n$ & method & obj & KKT: iters / time / residual (certified) \\
+\midrule
+\multirow{2}{*}{500}
+  & \ISMFD{} & $-176.64$ & \phantom{0}147 / \phantom{000}4\,s / $8.0\times10^{-5}$ \hfill (5/5) \\
+  & \LCPG{}  & $-176.64$ & \phantom{0}812 / \phantom{0}154\,s / $9.9\times10^{-5}$ \hfill (3/5) \\
+\addlinespace
+\multirow{2}{*}{1000}
+  & \ISMFD{} & $-95.22$ & \phantom{0}129 / \phantom{00}10\,s / $8.5\times10^{-5}$ \hfill (5/5) \\
+  & \LCPG{}  & $-95.22$ & \phantom{0}575 / \phantom{0}244\,s / $9.7\times10^{-5}$ \hfill (5/5) \\
+\addlinespace
+\multirow{2}{*}{2000}
+  & \ISMFD{} & $-54.07$ & \phantom{0}133 / \phantom{00}45\,s / $9.0\times10^{-5}$ \hfill (5/5) \\
+  & \LCPG{}  & $-54.07$ & 1000 / \phantom{0}991\,s / $1.2\times10^{-4}$\rlap{$^{*}$} \hfill (2/5) \\
+\addlinespace
+\multirow{2}{*}{3000}
+  & \ISMFD{} & $-40.02$ & \phantom{0}130 / \phantom{0}122\,s / $8.1\times10^{-5}$ \hfill (5/5) \\
+  & \LCPG{}  & $-40.02$ & 1000 / 1707\,s / $3.0\times10^{-3}$\rlap{$^{*}$} \hfill (0/5) \\
+\addlinespace
+\multirow{2}{*}{4000}
+  & \ISMFD{} & $-32.68$ & \phantom{0}147 / \phantom{0}294\,s / $5.4\times10^{-5}$ \hfill (5/5) \\
+  & \LCPG{}  & $-32.68$ & 1000 / 2339\,s / $2.1\times10^{-2}$\rlap{$^{*}$} \hfill (0/5) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---- nonconvex table ----
+\begin{table}[!ht]
+\centering
+\caption{Nonconvex QCQP comparison on instances generated as described
+in \cite[Section~8.1]{Boob2024} with $m=10$,
+$\varepsilon_{\text{stat}}=10^{-4}$: the same five instances per
+dimension as in Table~\ref{tab:qcqp-cvx} with all quadratic components
+except the ball shifted by $-10I_n$.  An asterisk denotes the residual
+at the iteration cap.}
+\label{tab:qcqp-ncvx}
+\begin{tabular}{rlrl}
+\toprule
+$n$ & method & obj & KKT: iters / time / residual (certified) \\
+\midrule
+\multirow{2}{*}{500}
+  & \ISMFD{} & $-211.24$ & \phantom{0}243 / \phantom{000}6\,s / $7.9\times10^{-5}$ \hfill (4/5) \\
+  & \LCPG{}  & $-211.24$ & \phantom{0}967 / \phantom{0}192\,s / $9.8\times10^{-5}$ \hfill (3/5) \\
+\addlinespace
+\multirow{2}{*}{1000}
+  & \ISMFD{} & $-101.05$ & \phantom{0}148 / \phantom{00}14\,s / $9.3\times10^{-5}$ \hfill (5/5) \\
+  & \LCPG{}  & $-101.05$ & \phantom{0}727 / \phantom{0}345\,s / $9.8\times10^{-5}$ \hfill (5/5) \\
+\addlinespace
+\multirow{2}{*}{2000}
+  & \ISMFD{} & $-55.33$ & \phantom{0}139 / \phantom{00}48\,s / $7.7\times10^{-5}$ \hfill (5/5) \\
+  & \LCPG{}  & $-55.33$ & 1000 / 1042\,s / $3.6\times10^{-4}$\rlap{$^{*}$} \hfill (0/5) \\
+\addlinespace
+\multirow{2}{*}{3000}
+  & \ISMFD{} & $-40.58$ & \phantom{0}131 / \phantom{0}124\,s / $8.4\times10^{-5}$ \hfill (5/5) \\
+  & \LCPG{}  & $-40.58$ & 1000 / 1649\,s / $4.5\times10^{-3}$\rlap{$^{*}$} \hfill (0/5) \\
+\addlinespace
+\multirow{2}{*}{4000}
+  & \ISMFD{} & $-33.02$ & \phantom{0}167 / \phantom{0}319\,s / $7.6\times10^{-5}$ \hfill (5/5) \\
+  & \LCPG{}  & $-33.02$ & 1000 / 2136\,s / $2.7\times10^{-2}$\rlap{$^{*}$} \hfill (0/5) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---- explanation of the single ISMFD miss (after the nonconvex
+%      paragraph; user-approved wording 2026-08-15) ----
+The single uncertified \ISMFD{} run (one $n=500$ nonconvex instance)
+terminates feasible at the same objective value as \LCPG{}'s certified
+run on that instance, with stationarity residual $6\times10^{-4}$ at
+the iteration cap.  The residual does not decrease but oscillates
+between $1.6\times10^{-4}$ and $6\times10^{-4}$ together with the
+adaptive regularization weight $M_k$: near this instance's solution,
+where all nine indefinite quadratic constraints are active and the
+predicted decrease $\operatorname{pred}_k$ falls below the numerical
+noise level, the carry-over rule alternately halves and re-doubles
+$M_k$, and the iterate cycles instead of converging.  A variant of the
+carry-over rule that ignores steps with
+$\operatorname{pred}_k\le10^{-6}(1+|F(\tilde x^k)|)$ certifies this
+instance in $324$ iterations; we nevertheless report all experiments
+under the single configuration stated above.
+
+% ---- remark demoting the reference-implementation experiment ----
+\begin{remark}\label{rem:released-code}
+The implementation released with \cite{Boob2024} deviates from the
+description in \cite[Section~8.1]{Boob2024} in two parameters: its
+convex campaign uses $m=9$ (eight general quadratic constraints plus
+the ball constraint) and samples the entries of $D_i$ from
+$[10^{-3},10^{2}]$, and its nonconvex campaign samples them from
+$[1,10^{3}]$.  Rerunning the released code with its own settings
+reproduces every entry of \cite[Table~3]{Boob2024} to the printed
+precision, so the published results correspond to the released
+implementation rather than to the printed description.  We repeated
+the full comparison on instances produced by the released
+implementation: the results, reported in the online companion, are
+qualitatively identical to Tables~\ref{tab:qcqp-cvx}
+and~\ref{tab:qcqp-ncvx} (\ISMFD{} certifies all $50$ runs there), and
+their objective values are directly comparable to those reported in
+\cite{Boob2024}.
+\end{remark}
+
+% ---- budget-sensitivity paragraph (FINAL, all 20 probe cells in) ----
+To separate iteration cost from capability, we re-ran the $n=4000$
+instances with the iteration cap raised to $5000$.  \LCPG{} then
+certifies four of the five convex instances ($1879$--$1970$
+iterations) and four of the five nonconvex ones ($1970$--$2083$
+iterations), at $1$--$2.5$ hours per instance; one nonconvex instance
+remains uncertified after $5000$ iterations (residual
+$3.7\times10^{-3}$).  \ISMFD{} certifies all ten instances within
+$172$ iterations and six minutes each.  The certification gap at the
+common cap of $1000$ is therefore primarily an iteration-cost effect:
+at this scale \LCPG{} requires $11$--$15\times$ as many iterations as
+\ISMFD{} to certify.
+
+% (Companion note: the same probe on the released-implementation
+% instances gives LCPG 3/5 convex (2147--2694 it; one run degrades to
+% residual 4.9 with a worse objective) and 0/5 nonconvex (residuals
+% stagnate at 1.2--2.3e-4 by ~4100--4600 it); ISMFD 10/10 within 315
+% it. Report alongside the companion tables.)

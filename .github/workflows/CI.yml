@@ -54,8 +54,6 @@ jobs:
         run: python3 scripts/qcqp/aggregate.py results/qcqp
       - name: Paper figures regenerate
         run: python3 scripts/figures/make_scatter_split.py
-      - name: BQW figure regenerates
-        run: python3 scripts/bqw/plot_results.py
       - name: No derived file drifted from its source
         run: |
           git diff --stat --exit-code -- results/cutest/fo_so_iterations_*.csv \

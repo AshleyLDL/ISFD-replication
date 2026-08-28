@@ -232,8 +232,9 @@ end
     # threshold dated from the 2-norm chi that eq. (6) never used)
 end
 
-@testset "Birge-Qi-Wei P2: the reachable KKT point is certified" begin
-    # min x1^2 + x2  s.t. -x1 - x2^5 <= 0, x1 + x2^2 + x3^2 <= 0.
+@testset "reachable KKT point is certified" begin
+    # min x1^2 + x2  s.t. -x1 - x2^5 <= 0, x1 + x2^2 + x3^2 <= 0
+    # (test problem from Birge, Qi & Wei 2000, Example 1.2).
     # From the strictly feasible start the reachable solution is (-1,1,0),
     # a genuine KKT point with tau = lambda0_bar -> 3/19.
     f(x) = x[1]^2 + x[2]
@@ -249,8 +250,9 @@ end
     @test res.history[end].lambda0_bar ≈ 3 / 19 atol = 1e-3
 end
 
-@testset "Birge-Qi-Wei P1: no KKT point exists, and the run says so" begin
-    # This problem has a unique Fritz-John point and no KKT point at all, so
+@testset "no KKT point exists, and the run says so" begin
+    # Test problem from Birge, Qi & Wei 2000 (Example 1.1): a unique
+    # Fritz-John point and no KKT point at all, so
     # lambda0_bar must be driven towards zero rather than the run declaring
     # success.
     f(x) = x[1]^2 + x[2] + x[3]^2
