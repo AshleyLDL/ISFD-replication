@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Aggregate the QCQP instance cells into the paper's comparison tables.
 
-Reads results/qcqp/cells/*.csv (ISMFD and LCPG, both at the shared 1e-4 KKT
-tolerance and with identical Clarabel subproblem tolerances) and writes
+Reads results/qcqp/cells/*.csv (companion, settings cvx/ncvx) and
+results/qcqp/cells_papertext/*.csv (paper tables, settings pcvx/pncvx),
+both at the shared 1e-4 residual with identical Clarabel tolerances; writes
 results/qcqp/qcqp_summary.csv plus a printed per-(setting, n) table.
 
 Usage: python3 scripts/qcqp/aggregate.py [results/qcqp]
@@ -14,7 +15,8 @@ base = sys.argv[1] if len(sys.argv) > 1 else "results/qcqp"
 key = lambda r: (r["setting"], int(r["n"]), int(r["seed"]))
 
 rows = {}
-for f in sorted(glob.glob(os.path.join(base, "cells", "*.csv"))):
+for f in sorted(glob.glob(os.path.join(base, "cells", "*.csv"))
+                + glob.glob(os.path.join(base, "cells_papertext", "*.csv"))):
     for r in csv.DictReader(open(f)):
         rows.setdefault(key(r), {})[r["method"]] = r
 

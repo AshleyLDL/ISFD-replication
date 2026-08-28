@@ -29,17 +29,23 @@ is designed not to need a feasible start.
 
 ## `qcqp_instances/`
 
-The QCQP instances used in the convex/nonconvex comparison tables, generated
-following Boob, Deng and Lan (Section 8.1) and stored as MATLAB `.mat` files:
+The QCQP instances of the comparison tables, stored as MATLAB `.mat` files:
 
 ```
-instances_boob/       convex:    inst_n{500,1000,2000,3000,4000}_k{0..4}.mat
-instances_boob_ncvx/  nonconvex: same grid
+instances_paper_cvx/   paper tables, convex:    inst_n{500,1000,2000,3000,4000}_k{0..4}.mat
+instances_paper_ncvx/  paper tables, nonconvex: same grid
+instances_boob/        companion, convex:  from the authors' released generator
+instances_boob_ncvx/   companion, nonconvex
 ```
 
-Each file holds `m` (number of constraints), `Q0..Qm` (quadratic terms),
-`b` ((m+1)×n matrix of linear terms, row i+1 = constraint i), and `c`
-(constraint right-hand sides). Seed `SEED` in `scripts/qcqp/run_qcqp.jl`
-maps to file suffix `k{SEED-1}`. Total size ≈ 9 GB; if you received a
-distribution without this directory, regenerate the instances per the paper's
-description or contact the authors.
+The `instances_paper_*` sets are generated per the TEXT of Boob, Deng and
+Lan Section 8.1 (m = 10 both variants, D ~ U[0,100]) by
+`scripts/qcqp/dump_paper_exact_instances.py` with numpy seed 111 re-seeded
+per dimension (bit-exact regenerable); the `instances_boob*` sets come from
+the authors' released code (which differs from their paper text in m and
+the D ranges). Each file holds `m` (number of constraints), `Q0..Qm`
+(quadratic terms), `b` ((m+1)×n matrix of linear terms, row i+1 =
+constraint i), and `c` (constraint right-hand sides). Seed `SEED` in
+`scripts/qcqp/run_qcqp.jl` maps to file suffix `k{SEED-1}`. Total size
+≈ 19 GB; if you received a distribution without these directories,
+regenerate them with the dump script (paper sets) or contact the authors.

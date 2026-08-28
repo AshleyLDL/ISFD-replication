@@ -221,7 +221,7 @@ function _warmup!()
                          max_iter=3, ε=1e-4, termination=:kkt,
                          subproblem_solver=ClarabelSolver(),
                          restoration_solver=ProxLinearSolver(),
-                         M_lower=1e-6, β=1e-3, θ=1000.0, κ=1e-1, feas_slack=1e-7,
+                         M_lower=1e-6, β=1e-3, θ=1000.0, feas_slack=1e-7,
                          verbose=false, print_iter_details=false)
         solve!(sw)
     catch
@@ -250,7 +250,7 @@ function run_cell(Q, b, c, α; ε=1e-4, ismfd_maxit=1000, lcpg_maxit=1000,
     t2 = @elapsed begin
         sol = ISMFDSolver(nlp; psi0=L1Psi0(α), max_iter=ismfd_maxit, ε=ε, termination=:kkt,
                           subproblem_solver=ClarabelSolver(), restoration_solver=ProxLinearSolver(),
-                          M_lower=1e-6, β=1e-3, θ=1000.0, κ=1e-1, feas_slack=1e-7,   # feas_slack: required for nonconvex QCQP (unscaled quadratic constraints => solve/curvature error ~1e-7 exceeds the step margin; see paper Remark)
+                          M_lower=1e-6, β=1e-3, θ=1000.0, feas_slack=1e-7,   # feas_slack: required for nonconvex QCQP (unscaled quadratic constraints => solve/curvature error ~1e-7 exceeds the step margin; see paper Remark)
                           verbose=false, print_iter_details=false)
         res = solve!(sol)
     end
