@@ -8,7 +8,7 @@ accompanying the paper
 >
 > H. Milton Stewart School of Industrial and Systems Engineering,
 > Georgia Institute of Technology, Atlanta, Georgia 30332
-> (dli620@gatech.edu, Johannes.Milz@gatech.edu)
+> (dli620@gatech.edu, Johannes.Milz@isye.gatech.edu)
 
 The solver implements the IS-MFD algorithm with the trust-region-ratio warm
 start of the regularization weight M, three feasibility-reduction mechanisms
