@@ -1,4 +1,4 @@
-# lambda0_sweep.jl — 56-start ISMFD sweep on the drinking-water problem,
+# lambda0_sweep.jl -- 56-start ISMFD sweep on the drinking-water problem,
 # reselect_multipliers OFF vs ON (112 solves total).
 #
 # Per-run CSV row:

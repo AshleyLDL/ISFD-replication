@@ -2,10 +2,10 @@
 """Build the paper's QCQP comparison tables from the instance cells.
 
 Default: the paper's Section-5.4 tables from results/qcqp/cells_papertext
-(settings pcvx/pncvx — instances generated per the TEXT of Boob et al.,
+(settings pcvx/pncvx -- instances generated per the TEXT of Boob et al.,
 Section 8.1, by scripts/qcqp/dump_paper_exact_instances.py).
 `--companion`: the companion tables from results/qcqp/cells (settings
-cvx/ncvx — instances from the authors' released generator).
+cvx/ncvx -- instances from the authors' released generator).
 
 Reporting convention, per dimension (five instances):
   * objective value  -> MEAN   (both methods reach the same value)

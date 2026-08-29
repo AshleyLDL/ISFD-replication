@@ -23,7 +23,7 @@ function main()
         # The problem is passed to the solver exactly as given: no objective
         # rescaling. (ISMFD_GMAX opts back into Ipopt-style gradient rescaling
         # for experimentation; the certificate always refers to the problem as
-        # given either way — see src/scaled_nlp.jl.)
+        # given either way -- see src/scaled_nlp.jl.)
         gmax = parse(Float64, get(ENV, "ISMFD_GMAX", "Inf"))
         model = isinf(gmax) ? nlp : ScaledNLPModel(nlp; gmax=gmax)
         restoration = rest == "GN" ? GaussNewtonSolver(max_iter=100) :

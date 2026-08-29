@@ -21,7 +21,7 @@ for f in sorted(glob.glob(os.path.join(base, "cells", "*.csv"))
         rows.setdefault(key(r), {})[r["method"]] = r
 
 if not rows:
-    sys.exit(f"no cells under {base}/cells — run scripts/qcqp/run_qcqp.jl first")
+    sys.exit(f"no cells under {base}/cells -- run scripts/qcqp/run_qcqp.jl first")
 
 out = os.path.join(base, "qcqp_summary.csv")
 with open(out, "w", newline="") as fh:

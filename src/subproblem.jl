@@ -225,7 +225,7 @@ function solve_subproblem(
     # P is the quadratic regularization on the d-block only. First-order: M·I
     # (so the objective is (M/2)‖d‖²). Second-order (B given): the d-block becomes
     # Q = M·I + B, where B is the symmetric Lagrangian Hessian; the caller MUST
-    # ensure Q ⪰ eig_floor·I so the QP stays convex. Clarabel uses the UPPER
+    # ensure Q - eig_floor*I is PSD so the QP stays convex. Clarabel uses the UPPER
     # triangle of P, so we pass triu(Q). B=nothing (default) => exact old behavior.
     if B === nothing
         P = sparse(collect(1:n), collect(1:n), fill(M, n), nz, nz)
@@ -248,7 +248,7 @@ function solve_subproblem(
     num_eq_rows   = p
     total_rows    = num_ineq_rows + num_eq_rows
 
-    # Assemble A as a sparse matrix via COO triplets — push only nonzeros so we
+    # Assemble A as a sparse matrix via COO triplets -- push only nonzeros so we
     # never materialize the total_rows×nz dense array. Dropping structural zeros
     # yields the exact same CSC (pattern and values) that sparse(A_dense) would.
     Ir = Int[]; Jc = Int[]; Vv = Float64[]
@@ -292,7 +292,7 @@ function solve_subproblem(
     end
 
     # 4) ψ₀ auxiliary rows over [d; u].  info.Ad/info.Au are sparse, so harvest
-    #    their nonzeros in O(nnz) via findnz — no per-row O(n) scan over 2n rows.
+    #    their nonzeros in O(nnz) via findnz -- no per-row O(n) scan over 2n rows.
     if num_psi0_rows > 0
         base = row
         rA, cA, vA = findnz(info.Ad)
@@ -412,11 +412,11 @@ Both stages are solved with Clarabel over the KEPT duals only (active
 inequality rows + all equality rows); the stationarity equalities are relaxed
 row-wise just enough that the original duals are feasible, so a face
 misidentification cannot manufacture an infeasible stage. If the objective row
-is inactive, λ0 = 0 is forced (an honest FJ certificate — never clamped up).
+is inactive, λ0 = 0 is forced (an honest FJ certificate -- never clamped up).
 
 Returns `(ok, λ0, λI, λE, reason)`. On ANY failure (solver error, bad status)
 `ok = false` and the caller must keep the original duals. The result is never
-used in an algorithmic decision — trajectory is identical with or without it.
+used in an algorithmic decision -- trajectory is identical with or without it.
 """
 function reselect_max_lambda0(P, q, A, b, zstar, ydual, m, p, num_ineq_rows, tol_gap)
     fail(reason) = (ok = false, λ0 = 0.0, λI = zeros(m), λE = zeros(p), reason = reason)

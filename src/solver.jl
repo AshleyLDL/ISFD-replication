@@ -69,7 +69,7 @@ Notation (matching the paper):
     F = f + psi0  objective plus the prox-friendly term
 
 Multipliers follow the same convention: the Fritz-John triple is
-(lambda0, lambdaI, lambdaE) — `λ0`, `λI`, `λE` in the code — normalized by
+(lambda0, lambdaI, lambdaE) -- `λ0`, `λI`, `λE` in the code -- normalized by
 chi = 1 + ||lambdaE||_1 (paper eq. (6)) and reported in the history as `lambda0_bar`, `lambdaI_bar`,
 `lambdaE_bar`. KKT multipliers are lambdaI/lambda0 and lambdaE/lambda0.
 
@@ -143,9 +143,22 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractRestoratio
         psi0::AbstractPsi0=NoPsi0(),
         slack_abs::Float64=1e-6,                 # acceptance slack = slack_abs + slack_rel*(1+|F|)
         slack_rel::Float64=0.0,                  # default (1e-6, 0) == previous fixed 1e-6 behavior
-        feas_slack::Float64=1e-7,                # (5b) tolerance: accept cI_new <= cI_plus + feas_slack, absorbing subproblem solve error on large unscaled constraints. The CUTEst campaign runs feas_slack=0 (the exact test); the QCQP campaign keeps 1e-7 for cross-platform robustness at n>=3000 — certification does not depend on it (see scripts/qcqp/README.md). feas_slack=0 restores the exact theoretical check.
-        feas_slack_quad::Float64=0.0,            # QUADRATIC (5b) tolerance: accept cI_new <= cI_plus + feas_slack + feas_slack_quad*||d||^2. The genuine curvature overshoot of a linearized step is (L/2)||d||^2, so c*||d||^2 absorbs it at EVERY step scale (no freeze) while vanishing quadratically as d->0 (exact check restored asymptotically => no active-set limit cycle, unlike a constant slack). 0 = off.
-        third_test::Symbol=:c3,                  # third acceptance test: :c3 = paper condition (5c) ||h(x+d)|| <= ||cE(x)|| + (M/4τ)||d||^2 (DEFAULT, matches Algorithm 1); :merit = legacy merit-decrease surrogate (weaker; pre-2026-07 campaigns used this)
+        # feas_slack: (5b) tolerance, accept cI_new <= cI_plus + feas_slack.
+        # Absorbs subproblem solve error on large unscaled constraints.
+        # CUTEst campaign: 0 (exact test). QCQP campaign: 1e-7 for
+        # cross-platform robustness at n >= 3000; certification does not
+        # depend on it (scripts/qcqp/README.md). 0 = exact theoretical check.
+        feas_slack::Float64=1e-7,
+        # feas_slack_quad: quadratic (5b) tolerance, accept
+        # cI_new <= cI_plus + feas_slack + feas_slack_quad*||d||^2.
+        # A linearized step overshoots a curved constraint by (L/2)||d||^2,
+        # so c*||d||^2 absorbs it at every step scale while vanishing as
+        # d -> 0 (exact check restored asymptotically). 0 = off.
+        feas_slack_quad::Float64=0.0,
+        # third_test: :c3 = paper condition (5c),
+        # ||h(x+d)|| <= ||cE(x)|| + (M/4τ)||d||^2 (default, Algorithm 1);
+        # :merit = legacy merit-decrease surrogate (weaker).
+        third_test::Symbol=:c3,
         c3_rel::Float64=0.0,                     # PROBE: extra RELATIVE (5c) tolerance c3_rel*(1+||cE(x)||), added on top of slack_abs. 0 = exact campaign behavior.
         c3_abs::Float64=-1.0,                    # PROBE: if >=0, REPLACES slack_abs in the (5c) test only ((5a) keeps slack_abs). -1 = shared slack_abs (campaign behavior).
         second_order::Bool=false,                # optional SQP-like curvature step. false = first-order method exactly.
@@ -153,7 +166,15 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractRestoratio
         eig_floor::Float64=1e-8,                 # raise M until λ_min(M I + B) >= eig_floor so the second-order QP stays convex
         curvature_normalize::Symbol=:fritzjohn,  # B_k multipliers: :fritzjohn (λ0,λI,λE as returned, λ0+ΣλI=1) or :kkt (divide by λ0)
         require_SO_better::Bool=false,           # also require F(x+d_SO) <= F(x+d_L) before accepting the SO step
-        reselect_multipliers::Bool=false         # opt-in, REPORTING-ONLY (ClarabelSolver): re-select the dual certificate as the max-λ0̄ point of the subproblem's dual optimal face (Stage 1: max λ0; Stage 2: min ‖λE‖). Changes ONLY kkt_residual and the reported lambda0_bar/lambdaI_bar/lambdaE_bar (and thereby the :kkt/:both certified stop); the trajectory, the FJ residual, acceptance and M updates are bit-for-bit those of the original duals. Falls back to the original duals if reselection fails.
+        # reselect_multipliers: opt-in, reporting-only (ClarabelSolver).
+        # Re-selects the dual certificate as the max-lambda0_bar point of
+        # the subproblem's dual optimal face (stage 1: max lambda0;
+        # stage 2: min ||lambdaE||). Changes only kkt_residual and the
+        # reported lambda0_bar/lambdaI_bar/lambdaE_bar (and thereby the
+        # :kkt/:both certified stop); the trajectory, FJ residual,
+        # acceptance and M updates are bit-for-bit those of the original
+        # duals. Falls back to the original duals if reselection fails.
+        reselect_multipliers::Bool=false
     ) where {T, S<:AbstractSubproblemSolver, R<:AbstractRestorationSolver}
         @assert τ > 0.0
         @assert γτ > 1.0
@@ -646,7 +667,7 @@ measures stationarity together with complementarity only:
 
     max( dist_2(-∇f(x) - JI(x)'yI - JE(x)'yE, N_[l,u](x)),  Σ_i |yI_i cI_i(x)| ).
 
-Primal feasibility (||cI_+(x)|| and ||cE(x)||) is deliberately *excluded* — it is
+Primal feasibility (||cI_+(x)|| and ||cE(x)||) is deliberately *excluded* -- it is
 owned by the separate `eps_feas` tolerance, so callers must check feasibility
 alongside this residual to certify a KKT point. Returns `+Inf` when λ0 collapses
 (`λ0 <= LAMBDA0_KKT_TOL`), i.e. for a Fritz-John point that is not a genuine KKT
@@ -665,7 +686,7 @@ function compute_kkt_residual(
 
     # The rescaling conversion below is exact only when ψ0 is absent (or an
     # indicator, which is invariant under the 1/s weight the prox then
-    # carries). A nonzero ψ0 would silently be certified as ψ0/s — refuse
+    # carries). A nonzero ψ0 would silently be certified as ψ0/s -- refuse
     # loudly instead (outside the try, which maps errors to Inf).
     if obj_scale(solver.nlp) != 1.0 && !(solver.psi0 isa NoPsi0)
         error("compute_kkt_residual: objective rescaling (obj_scale = " *
@@ -820,7 +841,7 @@ function find_M_and_solve_subproblem!(
 
     # Curvature-enhanced variant: the Lagrangian curvature B, built from the
     # PREVIOUS iteration's accepted multipliers, enters the MAIN subproblem
-    # (Q = M·I + B).  The warm-start M is floored so Q ⪰ eig_floor·I; the
+    # (Q = M·I + B).  The warm-start M is floored so Q - eig_floor*I is PSD; the
     # backtracking doublings below only add convexity.  With no stored
     # multipliers yet (first iteration, or hess unavailable), B = nothing and
     # the subproblem is the first-order one.
@@ -1212,9 +1233,9 @@ function solve!(solver::ISMFDSolver)
             nfj_trial.λE_bar,
         )
         # Reporting-only max-λ0 reselection: when enabled and the dual-face
-        # reselection succeeded, the CERTIFICATE — kkt_residual (hence the
+        # reselection succeeded, the CERTIFICATE -- kkt_residual (hence the
         # :kkt/:both certified stop) and the normalized multipliers stored in
-        # history — comes from the reselected duals. Everything algorithmic
+        # history -- comes from the reselected duals. Everything algorithmic
         # (r_trial, acceptance, restoration trigger, M carry) stays on the
         # original Step-1 duals, so the trajectory is unchanged.
         nfj_report = nfj_trial

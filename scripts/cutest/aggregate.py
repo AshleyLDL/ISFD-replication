@@ -24,7 +24,7 @@ for d in sorted(glob.glob(os.path.join(base, "raw_*"))):
     rows.append((variant, ok, n, err))
 
 if not rows:
-    sys.exit(f"no raw_* directories under {base} — run the SLURM campaign first")
+    sys.exit(f"no raw_* directories under {base} -- run the SLURM campaign first")
 print(f"{'variant':<10} {'success':>8} {'attempted':>10} {'errors':>7}")
 for variant, ok, n, err in rows:
     print(f"{variant:<10} {ok:>8} {n:>10} {err:>7}")

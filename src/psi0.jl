@@ -57,7 +57,7 @@ end
 psi0_clarabel(::NoPsi0, x::AbstractVector) = nothing
 function psi0_clarabel(ψ::L1Psi0, x::AbstractVector)
     n = length(x)
-    Id = spdiagm(0 => ones(n))   # sparse identity — no dense n×n allocation; vcat below stays sparse
+    Id = spdiagm(0 => ones(n))   # sparse identity -- no dense n×n allocation; vcat below stays sparse
     # Rewrite obj row  ∇f'd + α·1ᵀu ≤ t + α‖x‖₁,  with  u_j ≥ |x_j + d_j|:
     #   d_j − u_j ≤ −x_j      (u_j ≥  x_j + d_j)
     #  −d_j − u_j ≤  x_j      (u_j ≥ −(x_j + d_j))

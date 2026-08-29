@@ -1,4 +1,4 @@
-# Anchor test: the cleaned solver must reproduce the campaign rows —
+# Anchor test: the cleaned solver must reproduce the campaign rows --
 # iteration counts and verdicts exactly on any platform; residual digits
 # exactly on the campaign's Linux x86-64 nodes (last digits are
 # platform-dependent).

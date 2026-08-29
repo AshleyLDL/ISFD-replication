@@ -78,7 +78,7 @@ open(joinpath(CT_OUT, "runs.csv"), "w") do io
 end
 
 open(joinpath(CT_OUT, "report.md"), "w") do io
-    println(io, "# Conclusion stress test — prediction vs outcome\n")
+    println(io, "# Conclusion stress test -- prediction vs outcome\n")
     println(io, "Preregistered predictions in `conclusion_test.jl` (PRED); ")
     println(io, "bounded means ‖y‖ ≤ $(BOUND_OK), blow-up means ≥ $(BOUND_BLOW).\n")
     println(io, "| instance | multiplier set (C1) | ISMFD (C2/C3) | IPOPT |")

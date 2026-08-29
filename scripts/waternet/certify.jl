@@ -76,7 +76,7 @@ function ipopt_cells(; perturb::Bool)
     Jt = waternet_J(v)'
     stat, s = findmin(s -> maximum(abs, gradf .+ s .* (Jt * y) .- zL .+ zU),
                       (1.0, -1.0))
-    # Table cell: equality multipliers (mult_g) only — the same block the
+    # Table cell: equality multipliers (mult_g) only -- the same block the
     # ISMFD row reports. The max over (mult_g, z_L, z_U) stays as a diagnostic.
     ynorm  = maximum(abs, y)
     ynormB = max(ynorm, maximum(abs, zL), maximum(abs, zU))

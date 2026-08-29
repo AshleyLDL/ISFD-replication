@@ -1,5 +1,5 @@
-# Full 60-instance run of the frozen stable-core manifest (user-approved
-# extension of the smoke phase). Decisive configuration: one frozen start,
+# Full 60-instance run of the frozen stable-core manifest (extension of
+# the smoke phase). Decisive configuration: one frozen start,
 # tol 1e-6, 200k-iteration budget (the E5/P4 transient scale), 900 s cap.
 # ISMFD itself is UNCHANGED (registered configuration, first-order arm).
 #
@@ -33,7 +33,7 @@ insts = ALL_STABLE_CORE()
 open(joinpath(F60_OUT, "runs.csv"), "w") do io
     write(io, RUNS_HDR)
     diagio = open(joinpath(F60_OUT, "dual_diagnostics.md"), "w")
-    println(diagio, "# Offline dual diagnostics — full 60-instance run\n")
+    println(diagio, "# Offline dual diagnostics -- full 60-instance run\n")
     for t in insts
         nlp, res, ts = run_one(t)
         H = res.history

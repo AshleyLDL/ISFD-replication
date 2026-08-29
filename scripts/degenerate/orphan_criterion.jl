@@ -12,7 +12,7 @@
 #                      (ii) f moves: max_t |f(x*+td) - f(x*)| >= F_MOVE.
 #   TRAP prediction: orphaned direction exists AND there are NO healthy rows
 #                    (nothing anchors lambda0) => permanent lambda0-collapse.
-#   (Tier III instances collapse regardless — forced by Corollary 1.)
+#   (Tier III instances collapse regardless -- forced by Corollary 1.)
 #
 #   julia --project=scripts scripts/degenerate/orphan_criterion.jl
 

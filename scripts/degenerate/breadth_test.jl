@@ -19,7 +19,7 @@ const BT_OUT = joinpath(@__DIR__, "..", "..", "results", "degenerate", "breadth"
 const BT_TRAJ = joinpath(BT_OUT, "traj")
 mkpath(BT_TRAJ)
 
-# (set_unb, ismfd_bounded, ipopt_bounded)  — preregistered
+# (set_unb, ismfd_bounded, ipopt_bounded)  -- preregistered
 PRED = Dict(
     "b_opp_d10"        => (true,  true,  false),
     "b_opp_d20"        => (true,  true,  false),

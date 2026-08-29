@@ -10,7 +10,7 @@
 # finite lvar/uvar entry is one bound.
 #
 # `infeas_x0` is the initial infeasibility ||[cI_+(x0); cE(x0)]||_2 at the
-# problem's own starting point — the quantity an infeasible-start method has to
+# problem's own starting point -- the quantity an infeasible-start method has to
 # remove, and 0 exactly when x0 is already feasible.
 #
 # Usage: julia --project=scripts scripts/cutest/problem_metadata.jl [OUTFILE]

@@ -2,7 +2,7 @@
 #
 # Protocol: multiplier reselection stays OFF in every campaign and in all
 # reported numbers. It is invoked only as a diagnostic, and only for the
-# stable-core instances whose full60 terminal lambda0_bar fell below 0.05 —
+# stable-core instances whose full60 terminal lambda0_bar fell below 0.05 --
 # to distinguish "the solver returned a bad point of a good dual face"
 # (P6_3) from "the whole face is collapsed" (traps, Tier III).
 #

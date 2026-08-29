@@ -29,7 +29,7 @@ using LinearAlgebra
 
 # ----------------------------------------------------------------------------
 # Map the split model multipliers (λI for the inequality rows, λE for the
-# equality rows — in the order produced by `split_constraint_values`) back to a
+# equality rows -- in the order produced by `split_constraint_values`) back to a
 # single per-NLP-constraint multiplier vector y such that
 #
 #     sum_i  y_i * ∇²c_i(x)  ==  sum over g-rows λI * ∇²g  +  sum over h-rows λE * ∇²h

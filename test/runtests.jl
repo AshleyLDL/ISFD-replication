@@ -172,7 +172,7 @@ end
     @test raw_res.success && sc_res.success
     @test raw_res.x ≈ [1.0, 1.0] atol = 1e-5
     @test sc_res.x  ≈ [1.0, 1.0] atol = 1e-5
-    # both certificates refer to the same problem, so they are the same size —
+    # both certificates refer to the same problem, so they are the same size --
     # not a factor obj_scale apart
     a = raw_res.history[end].kkt_residual
     b = sc_res.history[end].kkt_residual

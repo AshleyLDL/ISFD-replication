@@ -15,7 +15,7 @@ gradient than before. The reported experiments use `gmax = 1`; Ipopt's own
 default is 100, which on some problems leaves the objective steep enough to
 drive the model constant M to its ceiling, after which the step length collapses
 and the run stalls short of feasibility. Constraints and bounds are NOT touched,
-so the feasible set is exactly the original one and x* is unchanged — the
+so the feasible set is exactly the original one and x* is unchanged -- the
 constant only sets the scale on which the model subproblem trades objective
 decrease against constraint violation.
 

@@ -6,7 +6,7 @@
 # template (P7 contributes both the n=20 high-dimensional and the
 # mixed-scale instance), one Tier-I control, one Tier-II trap control, one
 # Tier-III control. ISMFD runs with the repository's registered
-# configuration (harness build_ismfd — UNCHANGED algorithm, parameters,
+# configuration (harness build_ismfd -- UNCHANGED algorithm, parameters,
 # stopping rule, normalization), one frozen deterministic start, tol 1e-6.
 # Offline dual diagnostics run afterwards at ~5 checkpoints per run.
 #

@@ -28,7 +28,7 @@ function write_manifest()
     entries = manifest_entry.(insts)
     mpath = joinpath(SC_OUT, "manifest.jl")
     open(mpath, "w") do io
-        println(io, "# FROZEN pre-registration manifest — stable-core suite.")
+        println(io, "# FROZEN pre-registration manifest -- stable-core suite.")
         println(io, "# Generated deterministically by stable_core_manifest.jl;")
         println(io, "# instance functions live in stable_core_families.jl whose")
         println(io, "# SHA-256 is recorded in the FROZEN stamp.")
@@ -39,7 +39,7 @@ function write_manifest()
         println(io, "]")
     end
     open(joinpath(SC_OUT, "manifest.md"), "w") do io
-        println(io, "# Stable-core suite — frozen manifest ($(length(entries)) instances)\n")
+        println(io, "# Stable-core suite -- frozen manifest ($(length(entries)) instances)\n")
         println(io, "| id | template | params | n | ncon | tier | mechanism |")
         println(io, "|---|---|---|---|---|---|---|")
         for e in entries

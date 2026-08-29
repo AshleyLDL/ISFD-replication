@@ -7,7 +7,7 @@
 # too fast let ||y||_inf blow up. Used to compare the dual trajectories of ISMFD,
 # and IPOPT.
 #
-# IMPORTANT — we reproduce the AUTHORS' CODE instance (build_drink() in
+# IMPORTANT -- we reproduce the AUTHORS' CODE instance (build_drink() in
 # github.com/ohinder/lagrange-multipliers-behavior, results/results.jl), NOT the
 # printed eq. (27). The paper's eq. (27) prints constants (supply 2, demands 1,1)
 # but the code uses (supply 1, demands 0.5, 0.5). Only the code instance matches
@@ -82,7 +82,7 @@ end
     ismfd_dual_trajectory(result) -> (iters, ynorm, lambda0)
 
 Per-iteration max Lagrange multiplier `||y_k||_inf` from an ISMFD `solve!` result,
-where `y_k = [lambdaI_bar; lambdaE_bar] / lambda0_bar` — all six waternet
+where `y_k = [lambdaI_bar; lambdaE_bar] / lambda0_bar` -- all six waternet
 constraints are equalities, so their multipliers live in `lambdaE_bar`
 (`lambdaI_bar` covers inequality rows and is empty here).
 `lambda0` (the Fritz-John objective multiplier) is returned too: if it drifts to 0

@@ -1,4 +1,4 @@
-# Ipopt on the 60 stable-core instances — the fairness companion to the
+# Ipopt on the 60 stable-core instances -- the fairness companion to the
 # full60 ISMFD campaign: same frozen instances, same frozen start, same
 # tolerance 1e-6. Two arms: Ipopt default and bound_relax_factor = 0.
 # The 300-iteration Ipopt cap matches the pilot/breadth harness; the run

@@ -66,7 +66,7 @@ def dump(outdir, gen, seed):
     # makes this a PAIRED design: each nonconvex instance is exactly the
     # corresponding convex instance with 10 I subtracted from the objective
     # and general-constraint matrices.  This is a deliberate, disclosed
-    # choice (user decision 2026-08-15): differences between the convex and
+    # choice: differences between the convex and
     # nonconvex results are then attributable purely to the -10 I shift.
     os.makedirs(outdir, exist_ok=True)
     for n in DIMS:
