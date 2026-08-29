@@ -50,6 +50,33 @@ the campaign answers is whether ISMFD's certificate finds it.
   the designed failure classes, and no trap or Tier-III instance was
   "rescued" into a fake healthy certificate.
 
+## Ipopt fairness companion (`full60/ipopt_runs.csv`)
+
+Ipopt (default and `bound_relax_factor = 0`) on the same 60 frozen
+instances, same frozen starts, tolerance 1e-6
+(`scripts/degenerate/stable_core_ipopt.jl`; the 300-iteration cap was
+never active — every run self-terminated). Bounded means returned dual
+norm ≤ 10² — a *looser* bar than the ≲ 20 the ISMFD column clears:
+
+| | Tier-I controls (4) | Tier-II positives (48) | traps (4) | Tier III (4) | total ≤ 10² |
+|---|---|---|---|---|---|
+| ISMFD (returned duals) | 4 | 47 | 0 | 0 | **51/60** |
+| Ipopt default | 4 | 23 | 0 | 0 | **27/60** |
+| Ipopt brf0 | 4 | 15 | 0 | 0 | **19/60** |
+
+Two observations beyond the counts:
+
+* On the 48 Tier-II positives — where a bounded KKT branch *provably
+  exists* (certificate C3) — Ipopt returns duals of 10³–10⁵⁰ on half of
+  them while reporting its `first_order` success status: its scaled
+  convergence test divides by the multiplier magnitude, so blow-up and
+  "success" coexist.
+* On the traps and Tier III (8/8, both arms) Ipopt reports first-order
+  success with duals 8.5·10²–5.6·10⁸. On Tier III **no KKT multiplier
+  exists** — these are certificates of a point that has none. ISMFD's
+  λ̄₀ collapse on the same instances is the honest report of the same
+  geometry.
+
 ## Files
 
 * `full60/` — the 60-run campaign (runs.csv, per-run trajectories, offline
