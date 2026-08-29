@@ -65,6 +65,26 @@ s.t. (x₁−½x₂)³ = 0. At x* = 0 the constraint gradient vanishes while
 ∇f(0) ≠ 0: only the abnormal Fritz–John certificate exists, and λ̄₀
 collapses honestly (5·10⁻⁴).
 
+## ISMFD vs Ipopt on the same 60 problems
+
+Same frozen instances and starts, tolerance 1e-6, no active iteration cap
+on either solver (`stable_core/full60/ipopt_runs.csv`; runner
+`scripts/degenerate/stable_core_ipopt.jl`). "Bounded" means returned dual
+norm ≤ 10² — a looser bar than the ≲ 20 the ISMFD column clears:
+
+| bounded duals | Tier-I (4) | Tier-II positives (48) | traps (4) | Tier III (4) | total |
+|---|---|---|---|---|---|
+| ISMFD (returned, no selection) | 4 | 47 | 0 | 0 | **51/60** |
+| Ipopt default | 4 | 23 | 0 | 0 | **27/60** |
+| Ipopt `bound_relax_factor=0` | 4 | 15 | 0 | 0 | **19/60** |
+
+On half of the Tier-II positives — where a bounded KKT branch provably
+exists — Ipopt returns duals of 10³–10⁵⁰ while reporting first-order
+success (its convergence test scales by the multiplier magnitude). On the
+traps and the KKT-empty Tier III it reports success with duals up to
+5.6·10⁸; ISMFD's λ̄₀ collapse there is the honest report of the same
+geometry. Details in `stable_core/README.md`.
+
 ## Budgets
 
 All runs use tolerance 1e-6 and the registered configuration
