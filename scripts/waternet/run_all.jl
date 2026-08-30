@@ -6,7 +6,7 @@
 # Runs ISMFD and IPOPT (with and without bound relaxation).
 #
 # Writes (repo-level):
-#   results/waternet/dual_trajectories.csv   (long: solver, iter, lambda_E_norm = ||lambda_hat_E||_inf)
+#   results/waternet/dual_trajectories.csv   (long: solver, iter, lambda_hat_E_inf = ||lambda_hat_E||_inf)
 #   results/waternet/summary.csv             (Table-1 style: iters, max_dual)
 #
 # Run:  julia --project=scripts scripts/waternet/run_all.jl
@@ -43,7 +43,7 @@ function main()
     push!(runs, ("Ipopt w/ perturb", p1_it, p1_y))
 
     open(joinpath(RESULTS, "dual_trajectories.csv"), "w") do io
-        println(io, "solver,iter,lambda_E_norm")
+        println(io, "solver,iter,lambda_hat_E_inf")
         for (name, its, ys) in runs, j in eachindex(its)
             @printf(io, "%s,%d,%.16g\n", name, its[j], ys[j])
         end
