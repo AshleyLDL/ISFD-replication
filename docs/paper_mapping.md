@@ -98,7 +98,7 @@ at the trial point of the accepted step.
 | Paper section | Driver | What is compared |
 |---|---|---|
 | CUTEst benchmark | `scripts/cutest/` | the six variants of the method itself, {PG, GN, ProxLin} × {first-order, second-order main step}, on 344 problems |
-| QCQP | `scripts/qcqp/` | ISMFD against LCPG [Boob2024] on the QCQP instances of that paper |
+| QCQP | `scripts/qcqp/` | ISMFD against LCPG [Boob2025] on the QCQP instances of that paper |
 | Drinking-water network | `scripts/waternet/` | ISMFD against Ipopt on the degenerate instance of [HaeserHinderYe2021] |
 
 ### LCPG as implemented here
@@ -128,7 +128,7 @@ Full entries in `docs/references.bib`.
   drinking-water network of `scripts/waternet/`. We reproduce the instance
   from the authors' code rather than the constants printed in the paper (see
   the header of `scripts/waternet/waternet.jl`).
-* **[Boob2024]** D. Boob, Q. Deng, G. Lan, *Level constrained first order
+* **[Boob2025]** D. Boob, Q. Deng, G. Lan, *Level constrained first order
   methods for function constrained optimization*, Mathematical Programming
   209 (2025) 1--61.
   Source of the QCQP instances (Section 8.1) and of the LCPG method the QCQP
