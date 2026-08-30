@@ -14,7 +14,7 @@ The code uses the paper's symbols directly.
 | $\nabla c_{\mathcal I}(x)$ | `JI` | Jacobian of $c_{\mathcal I}$ |
 | $\nabla c_{\mathcal E}(x)$ | `JE` | Jacobian of $c_{\mathcal E}$ |
 | $\ell \le x \le u$ | `lvar`, `uvar` | variable bounds |
-| $F = f + \psi_0$ | `F_value`, `psi0` | objective plus the prox-friendly term |
+| $F = f + \psi_0$ | `F_value`, `psi0` | composite objective: smooth $f$ plus the simple convex term $\psi_0$ |
 | $(\lambda_0, \lambda_{\mathcal I}, \lambda_{\mathcal E})$ | `λ0`, `λI`, `λE` | Fritz–John multipliers of the Step-1 subproblem |
 | $(\bar\lambda_0, \bar\lambda_{\mathcal I}, \bar\lambda_{\mathcal E})$ | `lambda0_bar`, `lambdaI_bar`, `lambdaE_bar` | the same, normalized by $\chi = 1 + \Vert\lambda_{\mathcal E}\Vert_1$ (history fields) |
 | $\widehat\lambda_{\mathcal I} = \lambda_{\mathcal I}/\lambda_0$, $\widehat\lambda_{\mathcal E} = \lambda_{\mathcal E}/\lambda_0$ | `yI`, `yE` | KKT-scaled multipliers, formed wherever a KKT quantity is computed or reported |
