@@ -1,24 +1,26 @@
 # ============================================================================
-#  Optional SECOND-ORDER extension for the IS-MFD / FSQP solver.
+#  Curvature-enhanced variant of the ISMFD solver (`second_order = true`).
 #
-#  The first-order method solves, at x_k, the regularized max-model subproblem
+#  The scalar-regularized formulation solves, at x_k, the regularized
+#  max-model subproblem
 #
 #      min_d  p_k(d) + (M_k/2)||d||^2   s.t.  l <= x_k+d <= u,  J_h d = rhs
 #
 #  where p_k is the epigraph max-model of the objective and inequality rows.
-#  This file adds the option to replace the SCALAR regularization M_k I by
+#  This file adds the option to replace the scalar regularization M_k I by
 #
 #      Q_k = M_k I + B_k,
 #
-#  where B_k is the Hessian of the LOCAL LAGRANGIAN (curvature), giving an SQP-like
-#  second-order step. The nonsmooth psi0 is deliberately kept OUT of B_k (it stays
-#  in the existing model/prox structure). M_k I remains the safeguard: we raise M_k
-#  until Q_k is positive definite, and we only accept the second-order step if it
-#  passes the SAME true nonlinear tests as the first-order step; otherwise we fall
-#  back to the first-order step d_L.
+#  where B_k is the Hessian of the local Lagrangian (curvature), giving an
+#  SQP-like step. The nonsmooth psi0 is deliberately kept OUT of B_k (it stays
+#  in the existing model/prox structure). M_k I remains the safeguard: we raise
+#  M_k until Q_k is positive definite, and we only accept the curvature-enhanced
+#  step if it passes the SAME true nonlinear acceptance tests as the scalar
+#  step; otherwise we fall back to the scalar-regularized step d_L.
 #
-#  Circularity is avoided (Approach A): B_k is built from the multipliers of the
-#  FIRST-ORDER subproblem (already solved with M_k I), NOT from the second-order one.
+#  Circularity is avoided: B_k is built from the multipliers of the
+#  scalar-regularized subproblem (already solved with M_k I), NOT from the
+#  curvature-enhanced one.
 #
 #  This file is `include`d by src/ISMFD.jl AFTER solver.jl, so it shares the ISMFD
 #  module scope: `solve_subproblem`, `split_constraint_values`, `is_equality_bound`,

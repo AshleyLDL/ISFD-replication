@@ -19,7 +19,7 @@ include("psi0.jl")          # ψ₀ hook: must precede subproblem.jl / solver.jl
 include("subproblem.jl")
 include("reduction.jl")
 include("solver.jl")
-include("second_order.jl")  # curvature-enhanced variant (Approach B)
+include("curvature_enhanced.jl")  # curvature-enhanced variant (second_order = true)
 include("example_problem.jl")
 
 # second-order option surface

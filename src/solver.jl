@@ -981,9 +981,6 @@ function find_M_and_solve_subproblem!(
                     solver.rho_last = pred > 1e-14 ? (f_curr - f_new) / pred : NaN
                     solver.M_prev = M
                 end
-                # Approach B: remember the accepted subproblem's multipliers for the
-                # next iteration's curvature (stored only on acceptance; a warn-exit
-                # keeps the previous estimates).
                 # Curvature-enhanced variant: remember the accepted subproblem's
                 # multipliers; the next iteration builds B_{k+1} from them
                 # (stored only on acceptance; a warn-exit keeps the previous
