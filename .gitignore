@@ -10,3 +10,7 @@ slurm_logs/
 __pycache__/
 results/cutest/anchor_*.csv
 results/qcqp/anchor_*.csv
+
+# internal working documents, not part of the public package
+docs/section5_audit.md
+docs/qcqp_section_B_main.tex
