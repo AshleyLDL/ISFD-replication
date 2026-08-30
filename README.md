@@ -58,7 +58,7 @@ docs/       paper-to-code mapping, multiplier note, references
 | Paper item | Command |
 |---|---|
 | Table: degenerate drinking-water problem (Haeser–Hinder–Ye) | `julia --project=scripts scripts/waternet/run_all.jl`; certificate cells: `scripts/waternet/certify.jl` (→ `results/waternet/certify.log`); λ₀ sweep: `scripts/waternet/lambda0_sweep.jl` |
-| Table: CUTEst benchmark (6 variants × 344 problems) | submit `scripts/cutest/run_cutest.sbatch` for each `(REST, ARM)` in `{PG,GN,PL}×{fo,sob}` (see the header of that file); aggregate the per-problem CSVs under `results/cutest/raw_*` |
+| Table: CUTEst benchmark (6 variants × 344 problems) | submit `scripts/cutest/run_cutest.sbatch` for each `(REST, ARM)` in `{PG,GN,PL}×{fo,sob}` (`PL` = the paper's ProxLin) (see the header of that file); aggregate the per-problem CSVs under `results/cutest/raw_*` |
 | Figures: iterations scatter and ratio histograms (scalar vs curvature-enhanced) | `python3 scripts/figures/make_scatter_split.py` (reads `results/cutest/fo_so_iterations_*.csv`) |
 | Tables: convex / nonconvex QCQP vs LCPG | `julia --project=scripts scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{pcvx,pncvx} × {500,1000,2000,3000,4000} × {1..5}`, then `python3 scripts/qcqp/make_tables.py` (companion instances: settings `{cvx,ncvx}` and `--companion`) |
 

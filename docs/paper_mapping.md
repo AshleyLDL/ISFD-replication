@@ -91,13 +91,13 @@ at the trial point of the accepted step.
 |---|---|
 | proximal gradient (PG) | `ProximalGradientSolver` |
 | regularized Gauss–Newton (GN) | `GaussNewtonSolver` |
-| prox-linear (PL) | `ProxLinearSolver` |
+| prox-linear (ProxLin; `PL` in file and directory names) | `ProxLinearSolver` |
 
 ## Experiments
 
 | Paper section | Driver | What is compared |
 |---|---|---|
-| CUTEst benchmark | `scripts/cutest/` | the six variants of the method itself, {PG, GN, PL} × {first-order, second-order main step}, on 344 problems |
+| CUTEst benchmark | `scripts/cutest/` | the six variants of the method itself, {PG, GN, ProxLin} × {first-order, second-order main step}, on 344 problems |
 | QCQP | `scripts/qcqp/` | ISMFD against LCPG [Boob2024] on the QCQP instances of that paper |
 | Drinking-water network | `scripts/waternet/` | ISMFD against Ipopt on the degenerate instance of [HaeserHinderYe2021] |
 
