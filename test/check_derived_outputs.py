@@ -24,8 +24,8 @@ def check(name, ok, detail=""):
 
 
 # ---------------------------------------------------------------- CUTEst ----
-EXPECTED = {"PG_fo": 259, "PG_sob": 265, "GN_fo": 265,
-            "GN_sob": 276, "PL_fo": 282, "PL_sob": 294}
+EXPECTED = {"PG_scalar": 259, "PG_curvature": 265, "GN_scalar": 265,
+            "GN_curvature": 276, "PL_scalar": 282, "PL_curvature": 294}
 
 counts = {}
 for d in sorted(glob.glob("results/cutest/raw_*")):
@@ -48,12 +48,12 @@ for v, exp in EXPECTED.items():
 with tempfile.TemporaryDirectory() as tmp:
     for d in glob.glob("results/cutest/raw_*"):
         os.symlink(os.path.abspath(d), os.path.join(tmp, os.path.basename(d)))
-    subprocess.run([sys.executable, "scripts/cutest/build_fo_so_csv.py", tmp],
+    subprocess.run([sys.executable, "scripts/cutest/build_iteration_comparison.py", tmp],
                    check=True, stdout=subprocess.DEVNULL)
     for arm in ("PG", "GN", "PL"):
-        a = os.path.join(tmp, f"fo_so_iterations_{arm}.csv")
-        b = f"results/cutest/fo_so_iterations_{arm}.csv"
-        check(f"fo_so_iterations_{arm}.csv matches the raw cells",
+        a = os.path.join(tmp, f"scalar_vs_curvature_iterations_{arm}.csv")
+        b = f"results/cutest/scalar_vs_curvature_iterations_{arm}.csv"
+        check(f"scalar_vs_curvature_iterations_{arm}.csv matches the raw cells",
               filecmp.cmp(a, b, shallow=False))
 
 # ------------------------------------------------------------------ QCQP ----
@@ -148,7 +148,7 @@ check("metadata parsed for every problem",
       f"{sum(r['n'] == 'NaN' for r in meta)} problems failed to load")
 check("the benchmark cells cover the same problems",
       sorted(os.path.basename(f)[:-4]
-             for f in glob.glob("results/cutest/raw_PG_fo/*.csv")) == sorted(names))
+             for f in glob.glob("results/cutest/raw_PG_scalar/*.csv")) == sorted(names))
 
 # ------------------------------------------------------------- dead source --
 # Every file in src/ must actually be loaded by the module; an orphan is dead

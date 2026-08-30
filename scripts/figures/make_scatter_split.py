@@ -28,13 +28,13 @@ ANNOTATE = {"DUAL1", "DUAL2", "DUAL3", "HS69", "HS70", "SPIRAL", "HS112",
             "HS89", "CRESC132"}
 
 def load(v):
-    rows = list(csv.DictReader(open(f"results/cutest/fo_so_iterations_{v}.csv")))
-    both = [(int(r["FO_iters"]), int(r["SO_iters"]), r["problem"]) for r in rows
-            if r["FO_solved"] == "Y" and r["SO_solved"] == "Y"]
-    resc = [(BUDGET, int(r["SO_iters"])) for r in rows
-            if r["FO_solved"] == "N" and r["SO_solved"] == "Y"]
-    brk = [(int(r["FO_iters"]), BUDGET) for r in rows
-           if r["FO_solved"] == "Y" and r["SO_solved"] == "N"]
+    rows = list(csv.DictReader(open(f"results/cutest/scalar_vs_curvature_iterations_{v}.csv")))
+    both = [(int(r["scalar_iters"]), int(r["curvature_iters"]), r["problem"]) for r in rows
+            if r["scalar_solved"] == "Y" and r["curvature_solved"] == "Y"]
+    resc = [(BUDGET, int(r["curvature_iters"])) for r in rows
+            if r["scalar_solved"] == "N" and r["curvature_solved"] == "Y"]
+    brk = [(int(r["scalar_iters"]), BUDGET) for r in rows
+           if r["scalar_solved"] == "Y" and r["curvature_solved"] == "N"]
     return rows, both, resc, brk
 
 # ---------------- Figure 1: scatter panels ----------------
@@ -85,7 +85,7 @@ fig.legend(handles=handles, loc="upper center", ncol=3, fontsize=5.6,
            frameon=False, bbox_to_anchor=(0.5, 0.965), handletextpad=0.3,
            columnspacing=1.0)
 fig.subplots_adjust(top=0.90)
-for name in ("results/figures/scatter_fo_sob_dots_v3.pdf", "results/figures/scatter_fo_sob_dots_v3.png"):
+for name in ("results/cutest/figures/scatter_fo_sob_dots_v3.pdf", "results/cutest/figures/scatter_fo_sob_dots_v3.png"):
     fig.savefig(name, dpi=300, bbox_inches="tight")
 plt.close(fig)
 
@@ -129,6 +129,6 @@ for hax in haxes:
     hax.yaxis.set_major_formatter(PercentFormatter(decimals=0))
 haxes[1].set_xlabel("iteration ratio (left of `=': curvature-enhanced needs more)",
                     fontsize=6, labelpad=1.5)
-for name in ("results/figures/ratio_bars_pct_v2.pdf", "results/figures/ratio_bars_pct_v2.png"):
+for name in ("results/cutest/figures/ratio_bars_pct_v2.pdf", "results/cutest/figures/ratio_bars_pct_v2.png"):
     fig.savefig(name, dpi=300, bbox_inches="tight")
 print("saved both split figures")

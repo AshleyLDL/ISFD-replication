@@ -18,9 +18,10 @@ set -euo pipefail
 command -v julia >/dev/null 2>&1 || module load julia
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
 export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4
+SUFFIX=$([ "$ARM" = "fo" ] && echo scalar || echo curvature)
 NAME=$(sed -n "${SLURM_ARRAY_TASK_ID}p" data/tasks_cutest_344.txt)
 [ -n "$NAME" ] || exit 0
-mkdir -p results/cutest/raw_${REST}_${ARM}
-OUT="results/cutest/raw_${REST}_${ARM}/${NAME}.csv"
+mkdir -p results/cutest/raw_${REST}_${SUFFIX}
+OUT="results/cutest/raw_${REST}_${SUFFIX}/${NAME}.csv"
 if [[ -s "$OUT" ]]; then echo exists; exit 0; fi
 ARM=$ARM julia --project=scripts scripts/cutest/run_cutest.jl "$NAME" "$REST" "$OUT"

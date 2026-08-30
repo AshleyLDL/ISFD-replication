@@ -1,4 +1,4 @@
-arm,problem,FO_iters,FO_solved,SO_iters,SO_solved,speedup_FO_over_SO
+arm,problem,scalar_iters,scalar_solved,curvature_iters,curvature_solved,speedup_scalar_over_curvature
 PL,A4X12,50000,N,50000,N,
 PL,ACOPP14,242,Y,83,Y,2.92
 PL,ACOPP30,11130,Y,10129,Y,1.10

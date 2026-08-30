@@ -3,12 +3,13 @@
 #
 # Per-run CSV row:
 #   flag, start_label, iterations, status, lambda0_final, lambda0_min,
-#   ynorm_final, y2_final, h1_err, infeas_final, fallbacks
+#   lambda_hat_E_inf, lambda_hat_E_2, h1_err, infeas_final, fallbacks
 #
-# ynorm_final = maximum(abs, lambdaE_bar ./ lambda0_bar) at the final iterate
-#               (Inf if lambda0_bar <= 1e-12);
-# y2_final    = Euclidean norm of the same KKT-normalized equality-multiplier
-#               vector lambdaE_bar ./ lambda0_bar (same 1e-12 guard).
+# lambda_hat_E_inf = maximum(abs, lambdaE_bar ./ lambda0_bar) at the final
+#                    iterate (Inf if lambda0_bar <= 1e-12) -- the paper's
+#                    ||lambda_hat_E||_inf;
+# lambda_hat_E_2   = Euclidean norm of the same KKT-scaled equality-multiplier
+#                    vector (same 1e-12 guard).
 # fallbacks   = delta of ISMFD.RESELECT_FALLBACK_COUNT[] across the run (-1 if
 #               the counter is not accessible).
 
@@ -122,7 +123,7 @@ function run_one(flag::Bool, x0::Vector{Float64})
 end
 
 open(CSV_PATH, "w") do io
-    println(io, "flag,start_label,iterations,status,lambda0_final,lambda0_min,ynorm_final,y2_final,h1_err,infeas_final,fallbacks")
+    println(io, "flag,start_label,iterations,status,lambda0_final,lambda0_min,lambda_hat_E_inf,lambda_hat_E_2,h1_err,infeas_final,fallbacks")
     for flag in (false, true)
         for (label, x0) in starts
             t0 = time()

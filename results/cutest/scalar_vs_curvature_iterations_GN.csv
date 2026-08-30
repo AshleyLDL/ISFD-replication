@@ -1,4 +1,4 @@
-arm,problem,FO_iters,FO_solved,SO_iters,SO_solved,speedup_FO_over_SO
+arm,problem,scalar_iters,scalar_solved,curvature_iters,curvature_solved,speedup_scalar_over_curvature
 GN,A4X12,17887,N,18218,N,
 GN,ACOPP14,591,Y,171,Y,3.46
 GN,ACOPP30,6312,N,5093,N,
