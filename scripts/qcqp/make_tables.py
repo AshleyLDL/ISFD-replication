@@ -86,11 +86,11 @@ print("% Clarabel subproblem tolerances and graded by the same shared")
 print("% fixed-point residual at 1e-4.\n")
 if companion:
     cvx_cap = ("Convex QCQP comparison on instances from the released "
-               "generator of \\cite[Section~8.1]{Boob2024}, five instances "
+               "generator of \\cite[Section~8.1]{Boob2025}, five instances "
                "per dimension. An asterisk denotes the residual at the "
                "iteration cap.")
     ncvx_cap = ("Nonconvex QCQP comparison on instances from the released "
-                "generator of \\cite[Section~8.1]{Boob2024}, five instances "
+                "generator of \\cite[Section~8.1]{Boob2025}, five instances "
                 "per dimension. An asterisk denotes the residual at the "
                 "iteration cap.")
     labels = ("tab:qcqp-cvx-companion", "tab:qcqp-ncvx-companion")
