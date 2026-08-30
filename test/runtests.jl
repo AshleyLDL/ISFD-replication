@@ -271,3 +271,17 @@ end
 
 
 end
+
+@testset "ASCII aliases for unicode kwargs" begin
+    f(x) = x[1]^2 + x[2]^2
+    c(x) = [x[1] + x[2] - 1.0]
+    nlp = ADNLPModel(f, [0.3, 0.3], c, [-Inf], [0.0])
+    a = ISMFDSolver(nlp; β = 0.01, θ = 250.0, τ = 2.0, γτ = 3.0, ε = 1e-7)
+    b = ISMFDSolver(nlp; beta = 0.01, theta = 250.0, tau = 2.0,
+                    gamma_tau = 3.0, epsilon = 1e-7)
+    @test a.β == b.β && a.θ == b.θ && a.τ == b.τ && a.γτ == b.γτ
+    @test a.eps_feas == b.eps_feas && a.eps_stat == b.eps_stat
+    # ASCII wins when both spellings are passed
+    m = ISMFDSolver(nlp; β = 0.5, beta = 0.01)
+    @test m.β == 0.01
+end

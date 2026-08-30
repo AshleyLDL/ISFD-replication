@@ -56,6 +56,10 @@ constraints" would therefore be wrong.
 | — | `second_order` | `false` = scalar-regularized formulation, `true` = curvature-enhanced variant (second-order subproblem and the matching acceptance tests (5a)/(5c)) |
 | — | `reselect_multipliers` | opt-in, reporting-only: re-pick the dual certificate as the max-$\bar\lambda_0$ point of the subproblem's dual optimal face (used by the drinking-water $\lambda_0$ sweep; the trajectory is bit-for-bit unchanged) |
 
+Every unicode keyword has an ASCII alias: `beta`, `theta`, `tau`,
+`gamma_tau`, `epsilon`. If both spellings are passed, the ASCII name
+wins.
+
 ## Update rule of M (trust-region-ratio warm start)
 
 Implemented in `src/solver.jl`:

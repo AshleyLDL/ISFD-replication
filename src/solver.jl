@@ -134,6 +134,13 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionS
         eps_stat::Union{Float64, Nothing}=nothing,
         ε_feas::Union{Float64, Nothing}=nothing,
         ε_stat::Union{Float64, Nothing}=nothing,
+        # ASCII aliases for the unicode kwargs (identical meaning; if both
+        # spellings are passed, the ASCII name wins)
+        beta::Union{Float64, Nothing}=nothing,
+        theta::Union{Float64, Nothing}=nothing,
+        tau::Union{Float64, Nothing}=nothing,
+        gamma_tau::Union{Float64, Nothing}=nothing,
+        epsilon::Union{Float64, Nothing}=nothing,
         max_iter::Int=1000,
         time_limit_seconds::Float64=Inf,
         verbose::Bool=false,
@@ -182,6 +189,11 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionS
         if !(termination in (:fj, :kkt, :both))
             throw(ArgumentError("termination must be :fj (normalized Fritz-John residual), :kkt (KKT residual), or :both (stop when BOTH are satisfied); got $(termination)."))
         end
+        beta      === nothing || (β = beta)
+        theta     === nothing || (θ = theta)
+        tau       === nothing || (τ = tau)
+        gamma_tau === nothing || (γτ = gamma_tau)
+        epsilon   === nothing || (ε = epsilon)
         if !(third_test in (:c3, :merit))
             throw(ArgumentError("third_test must be :c3 (condition (5c)) or :merit (legacy merit surrogate); got $(third_test)."))
         end
