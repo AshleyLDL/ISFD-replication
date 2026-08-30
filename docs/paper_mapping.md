@@ -29,7 +29,19 @@ minimize the same quantity,
 
 $$\tfrac12\Vert\tau(x)_+\Vert^2 = \tfrac12\bigl(\Vert (c_{\mathcal I}(x))_+\Vert^2 + \Vert c_{\mathcal E}(x)\Vert^2\bigr) = \tfrac12\Vert c^+(x)\Vert^2 = \upsilon(x),$$
 
-the squared violation of the paper. Reading `tau_func` as "the inequality
+the squared violation of the paper. The identity holds row-wise because
+for any scalar $e$
+
+$$(e)_+^2 + (-e)_+^2 = e^2,$$
+
+so each equality contributes through whichever of the pair
+$`c_{\mathcal E}, -c_{\mathcal E}`$ is currently violated, and the sum of
+the two squared positive parts reconstructs $`c_{\mathcal E}^2`$ exactly.
+Concretely, `tau_func` is the closure `x -> reduction_residual(nlp, x)`
+that the solver passes to `solve_reduction`, and `tau_jac` returns the
+stacked Jacobian $`[J_{\mathcal I}; J_{\mathcal E}; -J_{\mathcal E}]`$;
+the three reduction schemes receive only $\tau$ and therefore contain no
+inequality-versus-equality logic. Reading `tau_func` as "the inequality
 constraints" would therefore be wrong.
 
 ## Solver constructor (`ISMFDSolver`, `src/solver.jl`)
