@@ -11,8 +11,8 @@ The code uses the paper's symbols directly.
 |---|---|---|
 | $c_{\mathcal I}(x) \le 0$ | `cI_vals` | inequality constraints |
 | $c_{\mathcal E}(x) = 0$ | `cE_vals` | equality constraints |
-| $J_{\mathcal I}(x)$ | `JI` | Jacobian of $c_{\mathcal I}$ |
-| $J_{\mathcal E}(x)$ | `JE` | Jacobian of $c_{\mathcal E}$ |
+| $\nabla c_{\mathcal I}(x)$ | `JI` | Jacobian of $c_{\mathcal I}$ |
+| $\nabla c_{\mathcal E}(x)$ | `JE` | Jacobian of $c_{\mathcal E}$ |
 | $\ell \le x \le u$ | `lvar`, `uvar` | variable bounds |
 | $F = f + \psi_0$ | `F_value`, `psi0` | objective plus the prox-friendly term |
 | $(\lambda_0, \lambda_{\mathcal I}, \lambda_{\mathcal E})$ | `λ0`, `λI`, `λE` | Fritz–John multipliers of the Step-1 subproblem |
