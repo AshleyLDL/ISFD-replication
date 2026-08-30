@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 # ------------------------------------------------------------------ QCQP ----
 # Paper campaign (paper-text instances, settings pcvx/pncvx)
-pcells = glob.glob("results/qcqp/cells_papertext/*.csv")
+pcells = glob.glob("results/qcqp/cells_paper/*.csv")
 check("QCQP paper: 50 instance cells", len(pcells) == 50, f"found {len(pcells)}")
 p_ismfd_cert = sum(
     1 for f in pcells for r in csv.DictReader(open(f))
@@ -67,7 +67,7 @@ check("QCQP paper: ISMFD certifies 49 of 50 instances", p_ismfd_cert == 49,
       f"got {p_ismfd_cert}")
 
 # Companion campaign (released-generator instances, settings cvx/ncvx)
-cells = glob.glob("results/qcqp/cells/*.csv")
+cells = glob.glob("results/qcqp/cells_companion/*.csv")
 check("QCQP companion: 50 instance cells", len(cells) == 50, f"found {len(cells)}")
 
 methods, dims = set(), set()

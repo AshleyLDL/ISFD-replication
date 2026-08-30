@@ -70,13 +70,13 @@ node we tested.
 
 ## `qcqp/`
 
-* `cells_papertext/cell_{pcvx,pncvx}_n<N>_s<SEED>.csv` — the 50 instance
+* `cells_paper/cell_{pcvx,pncvx}_n<N>_s<SEED>.csv` — the 50 instance
   cells behind the paper's two QCQP tables. Instances are generated per the
   *text* of Boob et al., Section 8.1 (as printed, in contrast to their
   released code) (m = 10 for both variants, D ~ U[0,100]),
   by `scripts/qcqp/dump_paper_exact_instances.py` (numpy seed 111, re-seeded
   per dimension; the convex and nonconvex generators share the same draws).
-* `cells/cell_{cvx,ncvx}_n<N>_s<SEED>.csv` — companion cells on instances
+* `cells_companion/cell_{cvx,ncvx}_n<N>_s<SEED>.csv` — cells on instances
   from the authors' released generator (their code's settings, which differ
   from the paper text in m and the D ranges).
 * `qcqp_summary.csv` — all cells of both campaigns in one table

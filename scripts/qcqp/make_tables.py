@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Build the paper's QCQP comparison tables from the instance cells.
 
-Default: the paper's Section-5.4 tables from results/qcqp/cells_papertext
+Default: the paper's Section-5.4 tables from results/qcqp/cells_paper
 (settings pcvx/pncvx -- instances generated per the TEXT of Boob et al.,
 Section 8.1, by scripts/qcqp/dump_paper_exact_instances.py).
-`--companion`: the companion tables from results/qcqp/cells (settings
+`--companion`: the companion tables from results/qcqp/cells_companion (settings
 cvx/ncvx -- instances from the authors' released generator).
 
 Reporting convention, per dimension (five instances):
@@ -19,7 +19,7 @@ import csv, glob, os, statistics, sys
 args = [a for a in sys.argv[1:] if a != "--companion"]
 companion = "--companion" in sys.argv[1:]
 base = args[0] if args else "results/qcqp"
-sub = "cells" if companion else "cells_papertext"
+sub = "cells_companion" if companion else "cells_paper"
 settings = ("cvx", "ncvx") if companion else ("pcvx", "pncvx")
 CAP = 1000
 
