@@ -33,7 +33,9 @@ using JuMP, Ipopt
 # Faithful port of the authors' extraction (shared.jl IPOPT_solver_history):
 # re-solve capping max_iter = k for k = 0,1,...,K and read the raw inner
 # multipliers after each capped solve.
-#   y_norm = max(||mult_g||_inf, ||mult_x_L||_inf, ||mult_x_U||_inf)
+#   y_norm = ||mult_g||_inf -- the equality-multiplier norm, i.e. the same
+#   block as the paper's ||lambda_hat_E||_inf column (the bounds-included
+#   max is kept in certify.log as a diagnostic)
 # Authors' options: tol=1e-6, max_iter=300, acceptable_iter=99999 (acceptable
 # termination disabled), and for "w/o perturb" bound_relax_factor = 0.0;
 # "w/ perturb" leaves IPOPT's default (1e-8). No scaling override, no start point.
@@ -53,9 +55,7 @@ function record_ipopt(; perturb::Bool, max_iter::Int = 60)
             # a capped solve can throw before populating; record the last known point
         end
         inner = unsafe_backend(m).inner            # Ipopt.IpoptProblem
-        yk = max(norm(inner.mult_g, Inf),
-                 norm(inner.mult_x_L, Inf),
-                 norm(inner.mult_x_U, Inf))
+        yk = norm(inner.mult_g, Inf)
         push!(iters, k); push!(ynorm, yk)
     end
     return iters, ynorm, nothing

@@ -5,7 +5,7 @@ max dual (tail 20%)      = 0.585241
 |h1 - h1*|               = 2.958e-11
 sign convention s        = +1
 stationarity ||.||_inf   = 4.554e-11   (grad f + s J'y - z, z = positive part)
-r_KKT (eq. 10, shared)   = 1.553e-07
+r_fp(w,1,lambda_hat_E)   = 1.553e-07   (eq. 10, shared residual)
 eq-system max residual   = 1.553e-07   (y4+y5-1, y1+y2+a*y4, y1+y3+a*y5)
 complementarity max|v.z| = 4.459e-08
 strict comp min(v+z)     = 0.058146
@@ -17,8 +17,7 @@ iterations               = 6
 ||lambda_E||_inf (mult_g)= 2.982e+14
 ||y||_inf (incl. bounds) = 2.982e+14
 |h1 - h1*|               = 4.123e-04
-R_stat ||.||_inf         = 1.658e+10   (grad f + s J'y - zL + zU, s = +1, IPOPT's own multipliers)
-r_KKT (eq. 10, shared)   = 2.192e+08
+r_fp(w,1,lambda_hat_E)   = 2.192e+08   (eq. 10, shared residual)
 
 [IPOPT default]
 status                   = Error_In_Step_Computation
@@ -26,5 +25,4 @@ iterations               = 27
 ||lambda_E||_inf (mult_g)= 1.218e+04
 ||y||_inf (incl. bounds) = 1.218e+04
 |h1 - h1*|               = 1.152e-04
-R_stat ||.||_inf         = 2.803e+01   (grad f + s J'y - zL + zU, s = +1, IPOPT's own multipliers)
-r_KKT (eq. 10, shared)   = 3.055e-04
+r_fp(w,1,lambda_hat_E)   = 3.055e-04   (eq. 10, shared residual)

@@ -2,13 +2,13 @@ solver,iter,y_norm
 ISMFD,1,0.3333333400992645
 ISMFD,2,0.5148013955266962
 ISMFD,3,0.5852408449332179
-Ipopt w/o perturb,0,1
+Ipopt w/o perturb,0,0
 Ipopt w/o perturb,1,17611.25955517673
 Ipopt w/o perturb,2,484320259.3371589
 Ipopt w/o perturb,3,296988085903005.6
 Ipopt w/o perturb,4,298155204177564
-Ipopt w/o perturb,5,47.26590734719429
-Ipopt w/o perturb,6,697.2144859832333
+Ipopt w/o perturb,5,0
+Ipopt w/o perturb,6,44.76824839318718
 Ipopt w/o perturb,7,298155204177564
 Ipopt w/o perturb,8,298155204177564
 Ipopt w/o perturb,9,298155204177564
@@ -63,7 +63,7 @@ Ipopt w/o perturb,57,298155204177564
 Ipopt w/o perturb,58,298155204177564
 Ipopt w/o perturb,59,298155204177564
 Ipopt w/o perturb,60,298155204177564
-Ipopt w/ perturb,0,1
+Ipopt w/ perturb,0,0
 Ipopt w/ perturb,1,17611.2455062136
 Ipopt w/ perturb,2,11754.77617478618
 Ipopt w/ perturb,3,10499.03048130359

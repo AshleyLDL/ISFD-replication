@@ -1,11 +1,10 @@
 # Regenerate the certificate cells of the paper's drinking-water table from a
 # fresh ISMFD run (paper config, see recorders.jl): iterations, max dual,
-# |h1 - h1*|, the unscaled stationarity residual ||grad f + J'y - z||_inf with
-# recovered bound multipliers z, the absolute residuals of the analytic
-# optimality system (y4+y5=1, y1+y2+a*y4=0, y1+y3+a*y5=0), complementarity,
-# and strict complementarity. Also regenerates the two IPOPT rows of the table
-# (default and bound_relax_factor=0) from single uncapped solves, evaluating
-# R_stat at IPOPT's own terminal point with IPOPT's own multipliers, so every
+# |h1 - h1*|, the shared fixed-point residual r_fp(w, 1, lambda_hat_E) of
+# eq. (10), plus ISMFD certificate diagnostics (recovered bound multipliers,
+# analytic optimality-system residuals, complementarity, strict
+# complementarity). Also regenerates the two IPOPT rows of the table
+# (default and bound_relax_factor=0) from single uncapped solves, so every
 # cell of the paper table comes from this one script. Writes a provenance log
 # next to the CSVs.
 #
@@ -43,7 +42,7 @@ so the nonnegativity bounds are handled by the projection --- no bound
 multipliers are reconstructed). y = equality multipliers as returned
 (ISMFD: KKT-rescaled; IPOPT: its mult_g), better of the two sign
 conventions."
-function shared_rkkt(v, y)
+function shared_rfp(v, y)
     nlp = waternet_nlp()
     sol = ISMFDSolver(nlp; verbose = false, print_iter_details = false,
         max_iter = 1, ε = 1e-6, termination = :kkt,
@@ -72,10 +71,6 @@ function ipopt_cells(; perturb::Bool)
     y  = collect(inner.mult_g)                # equality multipliers, IPOPT sign
     zL = collect(inner.mult_x_L)
     zU = collect(inner.mult_x_U)
-    gradf = [0.0, 0.0, 0.0, 1.0, 0.0, 0.0]
-    Jt = waternet_J(v)'
-    stat, s = findmin(s -> maximum(abs, gradf .+ s .* (Jt * y) .- zL .+ zU),
-                      (1.0, -1.0))
     # Table cell: equality multipliers (mult_g) only -- the same block the
     # ISMFD row reports. The max over (mult_g, z_L, z_U) stays as a diagnostic.
     ynorm  = maximum(abs, y)
@@ -85,9 +80,7 @@ function ipopt_cells(; perturb::Bool)
             ynorm  = ynorm,
             ynormB = ynormB,
             h1err  = abs(v[4] - H1STAR),
-            rstat  = stat,
-            rkkt   = shared_rkkt(v, y),
-            s      = (1.0, -1.0)[s])
+            rfp    = shared_rfp(v, y))
 end
 
 function main()
@@ -144,7 +137,7 @@ function main()
             @printf(o, "|h1 - h1*|               = %.3e\n", abs(v[4] - h1s))
             @printf(o, "sign convention s        = %+d\n", Int(best.s))
             @printf(o, "stationarity ||.||_inf   = %.3e   (grad f + s J'y - z, z = positive part)\n", best.stat)
-            @printf(o, "r_KKT (eq. 10, shared)   = %.3e\n", shared_rkkt(v, best.s .* y))
+            @printf(o, "r_fp(w,1,lambda_hat_E)   = %.3e   (eq. 10, shared residual)\n", shared_rfp(v, best.s .* y))
             @printf(o, "eq-system max residual   = %.3e   (y4+y5-1, y1+y2+a*y4, y1+y3+a*y5)\n", best.eqres)
             @printf(o, "complementarity max|v.z| = %.3e\n", comp)
             @printf(o, "strict comp min(v+z)     = %.6f\n", strict)
@@ -165,9 +158,7 @@ function main()
                 @printf(o, "||lambda_E||_inf (mult_g)= %.3e\n", c.ynorm)
                 @printf(o, "||y||_inf (incl. bounds) = %.3e\n", c.ynormB)
                 @printf(o, "|h1 - h1*|               = %.3e\n", c.h1err)
-                @printf(o, "R_stat ||.||_inf         = %.3e   (grad f + s J'y - zL + zU, s = %+d, IPOPT's own multipliers)\n",
-                        c.rstat, Int(c.s))
-                @printf(o, "r_KKT (eq. 10, shared)   = %.3e\n", c.rkkt)
+                @printf(o, "r_fp(w,1,lambda_hat_E)   = %.3e   (eq. 10, shared residual)\n", c.rfp)
             end
         end
     end
