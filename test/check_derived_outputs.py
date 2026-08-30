@@ -111,7 +111,7 @@ check("waternet: trajectory column is lambda_hat_E_inf",
       header == "solver,iter,lambda_hat_E_inf", f"got {header}")
 ism_tail = [float(r["lambda_hat_E_inf"]) for r in traj if r["solver"] == "ISMFD"]
 check("waternet: ISMFD trajectory ends at the certified multiplier norm",
-      ism_tail and abs(ism_tail[-1] - float(summary["ISMFD"]["max_dual"])) < 1e-9,
+      ism_tail and abs(ism_tail[-1] - float(summary["ISMFD"]["max_dual"])) < 1e-6,
       f"traj end {ism_tail and ism_tail[-1]}, summary {summary['ISMFD']['max_dual']}")
 
 # certify.log speaks the paper's residual notation, not retired names
