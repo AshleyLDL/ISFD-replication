@@ -9,24 +9,25 @@ The code uses the paper's symbols directly.
 
 | Paper | Code | Meaning |
 |---|---|---|
-| c_I(x) ≤ 0 | `cI_vals` | inequality constraints |
-| c_E(x) = 0 | `cE_vals` | equality constraints |
-| J_I(x) | `JI` | Jacobian of c_I |
-| J_E(x) | `JE` | Jacobian of c_E |
-| ℓ ≤ x ≤ u | `lvar`, `uvar` | variable bounds |
-| F = f + ψ₀ | `F_value`, `psi0` | objective plus the prox-friendly term |
-| (λ₀, λ_I, λ_E) | `λ0`, `λI`, `λE` | Fritz–John multipliers of the Step-1 subproblem |
-| (λ̄₀, λ̄_I, λ̄_E) | `lambda0_bar`, `lambdaI_bar`, `lambdaE_bar` | the same, normalized by χ = 1 + ‖λ_E‖₁ (history fields) |
-| y_I = λ_I/λ₀, y_E = λ_E/λ₀ | `yI`, `yE` | KKT multipliers, formed wherever a KKT quantity is computed or reported |
-| c⁺(x) | `tau_func`, `reduction_residual` | the violation vector of Step 3. The code stacks it as τ(x) = [c_I; c_E; −c_E] so that a single positive part covers both constraint types: ‖τ(x)₊‖ = ‖c⁺(x)‖, and the reduction merit υ(x) = ½‖c⁺(x)‖² is ½‖τ(x)₊‖². τ is an implementation device, not paper notation. |
-| c(x) = [c_I₊(x); c_E(x)] | `feasibility_vector` | the stacked feasibility vector of the acceptance tests |
+| $c_{\mathcal I}(x) \le 0$ | `cI_vals` | inequality constraints |
+| $c_{\mathcal E}(x) = 0$ | `cE_vals` | equality constraints |
+| $J_{\mathcal I}(x)$ | `JI` | Jacobian of $c_{\mathcal I}$ |
+| $J_{\mathcal E}(x)$ | `JE` | Jacobian of $c_{\mathcal E}$ |
+| $\ell \le x \le u$ | `lvar`, `uvar` | variable bounds |
+| $F = f + \psi_0$ | `F_value`, `psi0` | objective plus the prox-friendly term |
+| $(\lambda_0, \lambda_{\mathcal I}, \lambda_{\mathcal E})$ | `λ0`, `λI`, `λE` | Fritz–John multipliers of the Step-1 subproblem |
+| $(\bar\lambda_0, \bar\lambda_{\mathcal I}, \bar\lambda_{\mathcal E})$ | `lambda0_bar`, `lambdaI_bar`, `lambdaE_bar` | the same, normalized by $\chi = 1 + \Vert\lambda_{\mathcal E}\Vert_1$ (history fields) |
+| $\widehat\lambda_{\mathcal I} = \lambda_{\mathcal I}/\lambda_0$, $\widehat\lambda_{\mathcal E} = \lambda_{\mathcal E}/\lambda_0$ | `yI`, `yE` | KKT-scaled multipliers, formed wherever a KKT quantity is computed or reported |
+| $c^+(x)$ | `tau_func`, `reduction_residual` | the violation vector of Step 3. The code stacks it as $\tau(x) = [c_{\mathcal I};\, c_{\mathcal E};\, -c_{\mathcal E}]$ so that a single positive part covers both constraint types: $\Vert\tau(x)_+\Vert = \Vert c^+(x)\Vert$, and the reduction merit $\upsilon(x) = \tfrac12\Vert c^+(x)\Vert^2$ is $\tfrac12\Vert\tau(x)_+\Vert^2$. $\tau$ is an implementation device, not paper notation. |
+| $c(x) = [c_{\mathcal I,+}(x);\, c_{\mathcal E}(x)]$ | `feasibility_vector` | the stacked feasibility vector of the acceptance tests |
 
-Note that `tau_func` in `src/reduction.jl` receives the *stacked* vector τ,
-not the inequality block alone. Writing an equality as the pair c_E, −c_E lets
-one positive part express both constraint types at once, so the three
-feasibility-reduction solvers all minimize the same quantity,
+Note that `tau_func` in `src/reduction.jl` receives the *stacked* vector
+$\tau$, not the inequality block alone. Writing an equality as the pair
+$c_{\mathcal E}, -c_{\mathcal E}$ lets one positive part express both
+constraint types at once, so the three feasibility-reduction solvers all
+minimize the same quantity,
 
-    ½‖τ(x)₊‖² = ½(‖c_I₊(x)‖² + ‖c_E(x)‖²) = ½‖c⁺(x)‖² = υ(x),
+$$\tfrac12\Vert\tau(x)_+\Vert^2 = \tfrac12\bigl(\Vert c_{\mathcal I,+}(x)\Vert^2 + \Vert c_{\mathcal E}(x)\Vert^2\bigr) = \tfrac12\Vert c^+(x)\Vert^2 = \upsilon(x),$$
 
 the squared violation of the paper. Reading `tau_func` as "the inequality
 constraints" would therefore be wrong.
@@ -35,24 +36,25 @@ constraints" would therefore be wrong.
 
 | Paper symbol | Constructor keyword | Paper role |
 |---|---|---|
-| M̲ | `M_lower` | lower bound of the regularization weight |
-| β | `β` | feasibility-reduction trigger factor (reduction is invoked when infeasibility ≤ β·r would fail; see the acceptance tests) |
-| θ | `θ` | reduction sufficient-reduction factor |
-| ε (ε_feas, ε_stat) | `ε` or `eps_feas`/`eps_stat` | stopping tolerances |
+| $\underline{M}$ | `M_lower` | lower bound of the regularization weight |
+| $\beta$ | `β` | feasibility-reduction trigger factor (reduction is invoked when infeasibility $\le \beta r$ would fail; see the acceptance tests) |
+| $\theta$ | `θ` | reduction step-size cap factor |
+| $\varepsilon$ ($\varepsilon_{\mathrm{feas}}, \varepsilon_{\mathrm{stat}}$) | `ε` or `eps_feas`/`eps_stat` | stopping tolerances |
 | — | `termination` | `:fj` normalized Fritz–John residual, `:kkt` KKT residual, `:both` |
 | — | `second_order` | `false` = scalar-regularized formulation, `true` = curvature-enhanced variant (second-order subproblem and the matching acceptance tests (5a)/(5c)) |
-| — | `reselect_multipliers` | opt-in, reporting-only: re-pick the dual certificate as the max-λ̄₀ point of the subproblem's dual optimal face (used by the drinking-water λ₀ sweep; the trajectory is bit-for-bit unchanged) |
+| — | `reselect_multipliers` | opt-in, reporting-only: re-pick the dual certificate as the max-$\bar\lambda_0$ point of the subproblem's dual optimal face (used by the drinking-water $\lambda_0$ sweep; the trajectory is bit-for-bit unchanged) |
 
 ## Update rule of M (trust-region-ratio warm start)
 
 Implemented in `src/solver.jl`:
 
 * Per-iteration initialization: `M = max(M_lower, M_prev)`.
-* After an accepted step, the ratio `ρ_k = (F(x̃ᵏ) − F(x^{k+1})) / pred_k`
-  with `pred_k = −(∇f(x̃ᵏ)ᵀ d_eff + ψ₀(x^{k+1}) − ψ₀(x̃ᵏ))` (guarded by
-  `pred > 1e-14`) sets the carry:
-  * `ρ < 0.1` → `M_prev = 2·M_k` (grow),
-  * `ρ ≥ 0.9` and no reduction this iteration → `M_prev = max(M_lower, M_k/2)` (shrink),
+* After an accepted step, the ratio
+  $\rho_k = \bigl(F(\tilde x^k) - F(x^{k+1})\bigr)/\mathrm{pred}_k$ with
+  $\mathrm{pred}_k = -\bigl(\nabla f(\tilde x^k)^\top d + \psi_0(x^{k+1}) - \psi_0(\tilde x^k)\bigr)$
+  (guarded by $\mathrm{pred}_k > 10^{-14}$) sets the carry:
+  * $\rho_k < 0.1$: `M_prev = 2*M_k` (grow),
+  * $\rho_k \ge 0.9$ and no reduction this iteration: `M_prev = max(M_lower, M_k/2)` (shrink),
   * otherwise `M_prev = M_k` (keep).
 
 Constants `TR_ETA_LOW = 0.1`, `TR_ETA_HIGH = 0.9`, `TR_GROW = 2.0`,
