@@ -52,7 +52,7 @@ function run_ismfd_long(nlp, tol, sgn)
         verbose = false, max_iter = 100000, eps_feas = tol, eps_stat = tol,
         termination = :kkt, M_lower = 1e-1, β = 1e-3, θ = 500.0, adaptive_M = true, feas_slack = 0.0, time_limit_seconds = 420.0,
         subproblem_solver = ClarabelSolver(),
-        restoration_solver = ProximalGradientSolver(max_iter = 100),
+        reduction_solver = ProximalGradientSolver(max_iter = 100),
         second_order = false, curvature_normalize = :fritzjohn)
     t = @elapsed res = ISMFD.solve!(solver)
     rows = NamedTuple[]

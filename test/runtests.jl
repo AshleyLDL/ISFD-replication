@@ -7,7 +7,7 @@
 #
 #   * the solver returns certified points on problems whose solution is known
 #     analytically,
-#   * the algorithmic rules described in the paper (M carry, restoration
+#   * the algorithmic rules described in the paper (M carry, reduction
 #     trigger, Fritz-John normalization) are the ones implemented,
 #   * the headline behaviour of the paper's small experiments still holds.
 #
@@ -25,7 +25,7 @@ solver_for(nlp; kwargs...) = ISMFDSolver(nlp;
     verbose = false, print_iter_details = false,
     max_iter = 2000, ε = EPS, termination = :kkt,
     subproblem_solver = ClarabelSolver(),
-    restoration_solver = ProxLinearSolver(),
+    reduction_solver = ProxLinearSolver(),
     M_lower = 1e-1, β = 1e-3, θ = 500.0, kwargs...)
 
 @testset "ISMFD" begin
@@ -76,7 +76,7 @@ end
     solver = ISMFDSolver(nlp; psi0 = L1Psi0(0.5), verbose = false,
         print_iter_details = false, max_iter = 2000, ε = EPS,
         termination = :kkt, subproblem_solver = ClarabelSolver(),
-        restoration_solver = ProxLinearSolver(),
+        reduction_solver = ProxLinearSolver(),
         M_lower = 1e-1, β = 1e-3, θ = 500.0)
     res = solve!(solver)
     @test res.success
@@ -92,7 +92,7 @@ end
                  GaussNewtonSolver(max_iter = 100),
                  ProxLinearSolver(max_iter = 100))
         nlp = create_example_problem([0.5, 0.5])
-        res = solve!(solver_for(nlp; restoration_solver = rest))
+        res = solve!(solver_for(nlp; reduction_solver = rest))
         @test res.success
         h = res.history[end]
         @test h.infeas_trial <= EPS
@@ -108,7 +108,7 @@ end
     res = solve!(solver_for(nlp))
     @test res.success
     @test res.x ≈ [1.0, 1.0] atol = 1e-5
-    @test any(h -> h.restoration_called, res.history)   # restoration did fire
+    @test any(h -> h.reduction_called, res.history)   # reduction did fire
 end
 
 @testset "determinism: identical runs give identical trajectories" begin
@@ -135,7 +135,7 @@ end
 
 @testset "M update rule follows the trust-region carry" begin
     # After an accepted step the solver stores rho_last and carries M by
-    # grow (rho < 0.1) / shrink (rho >= 0.9, no restoration) / keep.
+    # grow (rho < 0.1) / shrink (rho >= 0.9, no reduction) / keep.
     nlp = create_example_problem([0.5, 0.5])
     solver = solver_for(nlp)
     res = solve!(solver)
@@ -219,7 +219,7 @@ end
     res = solve!(ISMFDSolver(nlp; verbose = false, print_iter_details = false,
         max_iter = 5000, ε = 1e-6, termination = :kkt,
         subproblem_solver = ClarabelSolver(),
-        restoration_solver = ProxLinearSolver(),
+        reduction_solver = ProxLinearSolver(),
         M_lower = 1e-1, β = 1e-3, θ = 500.0))
     @test res.success
     @test res.iterations == 3
@@ -243,7 +243,7 @@ end
     res = solve!(ISMFDSolver(nlp; verbose = false, print_iter_details = false,
         max_iter = 500, ε = 1e-8, termination = :kkt,
         subproblem_solver = ClarabelSolver(),
-        restoration_solver = ProxLinearSolver(),
+        reduction_solver = ProxLinearSolver(),
         M_lower = 1e-6, β = 1e-3, θ = 1000.0))
     @test res.success
     @test res.x ≈ [-1.0, 1.0, 0.0] atol = 1e-5
@@ -261,7 +261,7 @@ end
     res = solve!(ISMFDSolver(nlp; verbose = false, print_iter_details = false,
         max_iter = 300, ε = 1e-8, termination = :kkt,
         subproblem_solver = ClarabelSolver(),
-        restoration_solver = ProxLinearSolver(),
+        reduction_solver = ProxLinearSolver(),
         M_lower = 1e-6, β = 1e-3, θ = 1000.0))
     @test !res.success                              # no KKT point to certify
     λ0 = [h.lambda0_bar for h in res.history]

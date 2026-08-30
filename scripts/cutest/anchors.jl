@@ -8,13 +8,13 @@ using CUTEst, NLPModels, ISMFD, Printf
 function run_anchor(name, rest, arm; maxit=50000, tlim=3600.0)
     nlp = CUTEstModel{Float64}(name; decode=false)
     try
-        restoration = rest == "PG" ? ProximalGradientSolver(max_iter=100) :
+        reduction = rest == "PG" ? ProximalGradientSolver(max_iter=100) :
                       rest == "GN" ? GaussNewtonSolver(max_iter=100) :
                                      ProxLinearSolver(max_iter=100)
         solver = ISMFDSolver(nlp;
             verbose=false, max_iter=maxit, eps_feas=1e-5, eps_stat=1e-4,
             termination=:kkt, M_lower=1e-1, β=1e-3, θ=500.0, adaptive_M=true, feas_slack=0.0, time_limit_seconds=tlim,
-            subproblem_solver=ClarabelSolver(), restoration_solver=restoration,
+            subproblem_solver=ClarabelSolver(), reduction_solver=reduction,
             second_order=(arm == "sob"), curvature_normalize=:fritzjohn)
         r = solve!(solver)
         last = r.history[end]

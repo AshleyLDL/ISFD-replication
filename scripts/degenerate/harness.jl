@@ -59,7 +59,7 @@ function build_ismfd(nlp, tol)
         termination = :kkt, M_lower = 1e-1, β = 1e-3, θ = 500.0, adaptive_M = true, feas_slack = 0.0,
         time_limit_seconds = ISMFD_TIME_LIM,
         subproblem_solver = ClarabelSolver(),
-        restoration_solver = ProximalGradientSolver(max_iter = 100),
+        reduction_solver = ProximalGradientSolver(max_iter = 100),
         second_order = false, curvature_normalize = :fritzjohn,
     )
 end

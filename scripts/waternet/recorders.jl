@@ -12,7 +12,7 @@ using ISMFD
 Config = the paper's waternet run. NOTE: M_lower matters for the REPORTED
 duals here even though the primal trajectory is
 M-independent (JE is square nonsingular, so the Step-1 QP returns d≈0 and
-restoration does the primal work; the degenerate dual face at d≈0 shifts with
+reduction does the primal work; the degenerate dual face at d≈0 shifts with
 the M·I scaling). M_lower=1e-1 reproduces the paper's ≈0.58 max dual."
 function record_ismfd(; max_iter = 5000, eps = 1e-6)
     nlp = waternet_nlp()
@@ -20,7 +20,7 @@ function record_ismfd(; max_iter = 5000, eps = 1e-6)
         verbose = false, print_iter_details = false,
         max_iter = max_iter, ε = eps, termination = :kkt,
         subproblem_solver  = ClarabelSolver(),
-        restoration_solver = ProxLinearSolver(),
+        reduction_solver = ProxLinearSolver(),
         M_lower = 1e-1, adaptive_M = true, β = 1e-3, θ = 500.0)
     res = solve!(solver)
     iters, ynorm, lambda0 = ismfd_dual_trajectory(res)

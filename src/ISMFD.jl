@@ -5,7 +5,7 @@ using NLPModels
 using ADNLPModels
 
 # Export main types and functions
-export AbstractSubproblemSolver, AbstractRestorationSolver
+export AbstractSubproblemSolver, AbstractReductionSolver
 export FrankWolfeSolver, ClarabelSolver, ConvexSolver
 export GaussNewtonSolver, ProximalGradientSolver, ProxLinearSolver
 export ISMFDSolver, solve!
@@ -17,7 +17,7 @@ export AbstractPsi0, NoPsi0, L1Psi0, psi0_value, psi0_prox, psi0_clarabel
 include("scaled_nlp.jl")
 include("psi0.jl")          # ψ₀ hook: must precede subproblem.jl / solver.jl
 include("subproblem.jl")
-include("restoration.jl")
+include("reduction.jl")
 include("solver.jl")
 include("second_order.jl")  # curvature-enhanced variant (Approach B)
 include("example_problem.jl")

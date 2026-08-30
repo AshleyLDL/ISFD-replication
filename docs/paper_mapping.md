@@ -18,10 +18,10 @@ The code uses the paper's symbols directly.
 | (λ₀, λ_I, λ_E) | `λ0`, `λI`, `λE` | Fritz–John multipliers of the Step-1 subproblem |
 | (λ̄₀, λ̄_I, λ̄_E) | `lambda0_bar`, `lambdaI_bar`, `lambdaE_bar` | the same, normalized by χ = 1 + ‖λ_E‖₁ (history fields) |
 | y_I = λ_I/λ₀, y_E = λ_E/λ₀ | `yI`, `yE` | KKT multipliers, formed wherever a KKT quantity is computed or reported |
-| c⁺(x) | `tau_func`, `restoration_residual` | the violation vector of Step 3. The code stacks it as τ(x) = [c_I; c_E; −c_E] so that a single positive part covers both constraint types: ‖τ(x)₊‖ = ‖c⁺(x)‖, and the restoration merit υ(x) = ½‖c⁺(x)‖² is ½‖τ(x)₊‖². τ is an implementation device, not paper notation. |
+| c⁺(x) | `tau_func`, `reduction_residual` | the violation vector of Step 3. The code stacks it as τ(x) = [c_I; c_E; −c_E] so that a single positive part covers both constraint types: ‖τ(x)₊‖ = ‖c⁺(x)‖, and the reduction merit υ(x) = ½‖c⁺(x)‖² is ½‖τ(x)₊‖². τ is an implementation device, not paper notation. |
 | c(x) = [c_I₊(x); c_E(x)] | `feasibility_vector` | the stacked feasibility vector of the acceptance tests |
 
-Note that `tau_func` in `src/restoration.jl` receives the *stacked* vector τ,
+Note that `tau_func` in `src/reduction.jl` receives the *stacked* vector τ,
 not the inequality block alone. Writing an equality as the pair c_E, −c_E lets
 one positive part express both constraint types at once, so the three
 feasibility-reduction solvers all minimize the same quantity,
@@ -36,8 +36,8 @@ constraints" would therefore be wrong.
 | Paper symbol | Constructor keyword | Paper role |
 |---|---|---|
 | M̲ | `M_lower` | lower bound of the regularization weight |
-| β | `β` | feasibility-reduction trigger factor (restoration is invoked when infeasibility ≤ β·r would fail; see the acceptance tests) |
-| θ | `θ` | restoration sufficient-reduction factor |
+| β | `β` | feasibility-reduction trigger factor (reduction is invoked when infeasibility ≤ β·r would fail; see the acceptance tests) |
+| θ | `θ` | reduction sufficient-reduction factor |
 | ε (ε_feas, ε_stat) | `ε` or `eps_feas`/`eps_stat` | stopping tolerances |
 | — | `termination` | `:fj` normalized Fritz–John residual, `:kkt` KKT residual, `:both` |
 | — | `second_order` | `false` = scalar-regularized formulation, `true` = curvature-enhanced variant (second-order subproblem and the matching acceptance tests (5a)/(5c)) |
@@ -52,7 +52,7 @@ Implemented in `src/solver.jl`:
   with `pred_k = −(∇f(x̃ᵏ)ᵀ d_eff + ψ₀(x^{k+1}) − ψ₀(x̃ᵏ))` (guarded by
   `pred > 1e-14`) sets the carry:
   * `ρ < 0.1` → `M_prev = 2·M_k` (grow),
-  * `ρ ≥ 0.9` and no restoration this iteration → `M_prev = max(M_lower, M_k/2)` (shrink),
+  * `ρ ≥ 0.9` and no reduction this iteration → `M_prev = max(M_lower, M_k/2)` (shrink),
   * otherwise `M_prev = M_k` (keep).
 
 Constants `TR_ETA_LOW = 0.1`, `TR_ETA_HIGH = 0.9`, `TR_GROW = 2.0`,
@@ -67,7 +67,7 @@ KKT residual, feasibility and objective values all refer to that problem.
 Earlier iterations of the benchmark rescaled the objective by
 s = min(1, 1/||grad f(x0)||_inf) (the shape of Ipopt's gradient-based rule).
 That was abandoned: a systematic two-protocol comparison showed the unscaled
-protocol certifies more problems on both restoration arms tested, and the
+protocol certifies more problems on both reduction arms tested, and the
 rescaling manufactured artificial hardness on problems with large initial
 gradients (EQC, ||grad f(x0)|| ~ 7e11, solves in 15 iterations as given but
 stalls for 50000 iterations when rescaled). `src/scaled_nlp.jl` retains the
@@ -85,7 +85,7 @@ KKT: objective multiplier 1). `history` rows expose `kkt_residual`, `r_fj`,
 `lambda0_bar`, `lambdaI_bar`, and `infeas_trial`; certificates are evaluated
 at the trial point of the accepted step.
 
-## Feasibility-reduction mechanisms (`restoration_solver`)
+## Feasibility-reduction mechanisms (`reduction_solver`)
 
 | Paper name | Type |
 |---|---|

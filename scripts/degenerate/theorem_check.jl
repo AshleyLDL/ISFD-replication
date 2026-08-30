@@ -90,7 +90,7 @@ open(joinpath(@__DIR__, "..", "..", "results", "degenerate", "theorem_check", "t
             M_lower = 1e-1, β = 1e-3, θ = 500.0, adaptive_M = true,
             feas_slack = 0.0, time_limit_seconds = 90.0,
             subproblem_solver = ClarabelSolver(),
-            restoration_solver = ProximalGradientSolver(max_iter = 100))
+            reduction_solver = ProximalGradientSolver(max_iter = 100))
         res = try ISMFD.solve!(solver) catch e; nothing; end
         res === nothing && (println(io, "$(t.id),$(t.expected_tier),SOLVE_ERROR"); continue)
         r = try check_instance(t, nlp, res) catch e; nothing; end
@@ -112,7 +112,7 @@ for t in ALL_STABLE_CORE()
         M_lower = 1e-1, β = 1e-3, θ = 500.0, adaptive_M = true,
         feas_slack = 0.0, time_limit_seconds = 90.0,
         subproblem_solver = ClarabelSolver(),
-        restoration_solver = ProximalGradientSolver(max_iter = 100),
+        reduction_solver = ProximalGradientSolver(max_iter = 100),
         reselect_multipliers = true)
     res = ISMFD.solve!(solver)
     e = res.history[end]
@@ -127,7 +127,7 @@ let
     solver = ISMFDSolver(nlp; verbose = false, max_iter = 5000, ε = 1e-6,
         termination = :kkt, M_lower = 1e-1, adaptive_M = true, β = 1e-3,
         θ = 500.0, subproblem_solver = ClarabelSolver(),
-        restoration_solver = ProxLinearSolver())
+        reduction_solver = ProxLinearSolver())
     res = ISMFD.solve!(solver)
     xstar = [0.5, 0.5, 0.0, 0.5^1.8, 0.0, 0.0]
     t = (n = 6, ncon = 6, row_kind = fill(:eq, 6),

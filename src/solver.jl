@@ -79,10 +79,10 @@ feasibility vector
 
     c(x) = [cI_+(x); cE(x)].
 """
-mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractRestorationSolver}
+mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionSolver}
     nlp::AbstractNLPModel{T, Vector{T}}
     subproblem_solver::S
-    restoration_solver::R
+    reduction_solver::R
     M_lower::Float64
     M_upper::Union{Float64, Nothing}
     β::Float64
@@ -122,7 +122,7 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractRestoratio
     function ISMFDSolver(
         nlp::AbstractNLPModel{T, Vector{T}};
         subproblem_solver::S=ClarabelSolver(),
-        restoration_solver::R=GaussNewtonSolver(),
+        reduction_solver::R=GaussNewtonSolver(),
         M_lower::Float64=1e-6,
         M_upper::Union{Float64, Nothing}=nothing,
         β::Float64=0.05,
@@ -175,7 +175,7 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractRestoratio
         # acceptance and M updates are bit-for-bit those of the original
         # duals. Falls back to the original duals if reselection fails.
         reselect_multipliers::Bool=false
-    ) where {T, S<:AbstractSubproblemSolver, R<:AbstractRestorationSolver}
+    ) where {T, S<:AbstractSubproblemSolver, R<:AbstractReductionSolver}
         @assert τ > 0.0
         @assert γτ > 1.0
         @assert time_limit_seconds > 0.0
@@ -196,7 +196,7 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractRestoratio
         @assert feas_tol > 0.0
         @assert stat_tol > 0.0
         new{T, S, R}(
-            nlp, subproblem_solver, restoration_solver,
+            nlp, subproblem_solver, reduction_solver,
             M_lower, M_upper, β, θ, τ, γτ, ε, feas_tol, stat_tol,
             max_iter, time_limit_seconds, verbose,
             2 * M_lower,
@@ -479,15 +479,15 @@ function merit_theta(
 end
 
 """
-    restoration_residual(nlp, x; on_error=:throw)
+    reduction_residual(nlp, x; on_error=:throw)
 
-Return the raw restoration residual
+Return the raw reduction residual
     τ(x) = [cI(x); cE(x); -cE(x)].
 
-The restoration solver then applies positive-part internally, so
+The reduction solver then applies positive-part internally, so
     (1/2)||τ(x)_+||^2 = (1/2)(||cI_+(x)||^2 + ||cE(x)||^2).
 """
-function restoration_residual(
+function reduction_residual(
     nlp::AbstractNLPModel,
     x::AbstractVector;
     on_error::Symbol = :throw,
@@ -497,12 +497,12 @@ function restoration_residual(
 end
 
 """
-    restoration_jacobian(nlp, x)
+    reduction_jacobian(nlp, x)
 
 Return Jacobian of
     τ(x) = [cI(x); cE(x); -cE(x)].
 """
-function restoration_jacobian(nlp::AbstractNLPModel, x::AbstractVector)
+function reduction_jacobian(nlp::AbstractNLPModel, x::AbstractVector)
     JI, JE = split_constraint_jacobian(nlp, x)
     return vcat(JI, JE, -JE)
 end
@@ -1039,7 +1039,7 @@ function update_tau_for_merit_acceptance!(
 
     if infeas_next >= infeas_trial
         if solver.verbose
-            @warn "Cannot enforce Θτ(tilde_next) <= Θτ(trial) by increasing τ because restoration did not reduce infeasibility."
+            @warn "Cannot enforce Θτ(tilde_next) <= Θτ(trial) by increasing τ because reduction did not reduce infeasibility."
         end
         return theta_trial, theta_next, tau_updates
     end
@@ -1236,7 +1236,7 @@ function solve!(solver::ISMFDSolver)
         # reselection succeeded, the CERTIFICATE -- kkt_residual (hence the
         # :kkt/:both certified stop) and the normalized multipliers stored in
         # history -- comes from the reselected duals. Everything algorithmic
-        # (r_trial, acceptance, restoration trigger, M carry) stays on the
+        # (r_trial, acceptance, reduction trigger, M carry) stays on the
         # original Step-1 duals, so the trajectory is unchanged.
         nfj_report = nfj_trial
         if solver.reselect_multipliers && resel !== nothing && resel.ok
@@ -1356,11 +1356,11 @@ function solve!(solver::ISMFDSolver)
                 tau = solver.τ,
                 tau_updates = 0,
                 M = M_k,
-                restoration_called = false,
-                restoration_steps = 0,
-                restoration_success = true,
-                restoration_ratio = 1.0,
-                accepted_without_restoration = true,
+                reduction_called = false,
+                reduction_steps = 0,
+                reduction_success = true,
+                reduction_ratio = 1.0,
+                accepted_without_reduction = true,
             ))
 
             if solver.print_iter_details && ((k + 1) % PRINT_ITER_EVERY == 0)
@@ -1407,35 +1407,35 @@ function solve!(solver::ISMFDSolver)
         # Fritz-John residual r_trial, accept x_trial;
         # otherwise restore from x_trial.
         # ------------------------------------------------------------
-        accepted_without_restoration = (infeas_trial <= solver.β * r_trial) && (msg != "warn")
+        accepted_without_reduction = (infeas_trial <= solver.β * r_trial) && (msg != "warn")
 
-        restoration_called = !accepted_without_restoration
-        restoration_steps = 0
-        restoration_success = true
+        reduction_called = !accepted_without_reduction
+        reduction_steps = 0
+        reduction_success = true
 
-        if accepted_without_restoration
+        if accepted_without_reduction
             xbar_next = x_trial
         else
             # As with subproblem solves, this call may contain long inner work
             # that cannot always be interrupted from this thread; the limit is
             # checked immediately after it returns.
-            xbar_next = solve_restoration(
-                solver.restoration_solver,
+            xbar_next = solve_reduction(
+                solver.reduction_solver,
                 x_trial,
-                x -> restoration_residual(nlp, x; on_error = :inf),
-                x -> restoration_jacobian(nlp, x),
+                x -> reduction_residual(nlp, x; on_error = :inf),
+                x -> reduction_jacobian(nlp, x),
                 solver.θ,
                 nlp,
             )
-            restoration_info = last_restoration_info()
-            restoration_steps = restoration_info.steps
-            restoration_success = restoration_info.success
+            reduction_info = last_reduction_info()
+            reduction_steps = reduction_info.steps
+            reduction_success = reduction_info.success
 
             # safeguard for variable bounds
             lvar = nlp.meta.lvar
             uvar = nlp.meta.uvar
             if any(xbar_next .< lvar) || any(xbar_next .> uvar)
-                @warn "Restoration produced infeasible variable bounds; repairing."
+                @warn "Reduction produced infeasible variable bounds; repairing."
                 xbar_next = repair_bounds(xbar_next, lvar, uvar)
             end
         end
@@ -1455,7 +1455,7 @@ function solve!(solver::ISMFDSolver)
         r_bar_next = nfj_bar_next.r
         R1_bar_next = nfj_bar_next.R1
         R2_bar_next = nfj_bar_next.R2
-        restoration_ratio = restoration_called ? safe_ratio(infeas_bar_next, infeas_trial) : 1.0
+        reduction_ratio = reduction_called ? safe_ratio(infeas_bar_next, infeas_trial) : 1.0
         τ_before_update = solver.τ
         theta_trial, theta_bar_next, tau_updates =
             update_tau_for_merit_acceptance!(solver, x_trial, xbar_next)
@@ -1463,11 +1463,11 @@ function solve!(solver::ISMFDSolver)
         # Warm-start carry M̂_{k+1} (paper, setup section). The trust-region
         # ratio ρ_k was computed at acceptance inside find_M_and_solve_subproblem!;
         # q_k = 1 iff the feasibility-reduction step was invoked at Step 3
-        # (restoration_called). Shrinking is disabled on restoration iterations.
+        # (reduction_called). Shrinking is disabled on reduction iterations.
         if solver.adaptive_M
             ρq = solver.rho_last
             grow = !isnan(ρq) && ρq < TR_ETA_LOW
-            shrink = !restoration_called && !isnan(ρq) && ρq >= TR_ETA_HIGH
+            shrink = !reduction_called && !isnan(ρq) && ρq >= TR_ETA_HIGH
             solver.M_prev = grow ? TR_GROW * M_k :
                             shrink ? max(solver.M_lower, M_k * TR_SHRINK) : M_k
         end
@@ -1518,11 +1518,11 @@ function solve!(solver::ISMFDSolver)
             tau = solver.τ,
             tau_updates = tau_updates,
             M = M_k,
-            restoration_called = restoration_called,
-            restoration_steps = restoration_steps,
-            restoration_success = restoration_success,
-            restoration_ratio = restoration_ratio,
-            accepted_without_restoration = accepted_without_restoration,
+            reduction_called = reduction_called,
+            reduction_steps = reduction_steps,
+            reduction_success = reduction_success,
+            reduction_ratio = reduction_ratio,
+            accepted_without_reduction = accepted_without_reduction,
         ))
 
         if solver.print_iter_details && ((k + 1) % PRINT_ITER_EVERY == 0)
@@ -1540,14 +1540,14 @@ function solve!(solver::ISMFDSolver)
                 ipopt_kkt_trial.overall,
                 nfj_trial.λ0_bar,
                 norm(d),
-                restoration_called ? "yes" : "no",
-                restoration_steps,
-                restoration_ratio,
+                reduction_called ? "yes" : "no",
+                reduction_steps,
+                reduction_ratio,
             )
         end
 
         if solver.verbose
-            @info "Iter $k update: accepted=$(accepted_without_restoration), " *
+            @info "Iter $k update: accepted=$(accepted_without_reduction), " *
                   "||c(trial)||=$(Printf.@sprintf("%.6e", infeas_trial)), " *
                   "||c(tilde_next)||=$(Printf.@sprintf("%.6e", infeas_bar_next)), " *
                   "||cI_+(tilde_next)||=$(Printf.@sprintf("%.6e", cIplus_bar_next)), " *

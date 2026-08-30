@@ -86,7 +86,7 @@ function run_one(flag::Bool, x0::Vector{Float64})
         ε = 1e-6,
         termination = :kkt,
         subproblem_solver = ClarabelSolver(),
-        restoration_solver = ProxLinearSolver(),
+        reduction_solver = ProxLinearSolver(),
         M_lower = 1e-1,
         adaptive_M = true,
         β = 1e-3,

@@ -1,5 +1,5 @@
 # CUTEst benchmark driver (paper: Table "CUTEst benchmark", Figure "iterations
-# scatter"). Runs ONE (problem, restoration, order) cell and writes a one-row CSV.
+# scatter"). Runs ONE (problem, reduction, order) cell and writes a one-row CSV.
 #
 #   REST in {PG, GN, PL}: feasibility-reduction mechanism
 #     PG = proximal gradient, GN = regularized Gauss-Newton, PL = prox-linear
@@ -27,14 +27,14 @@ function main()
         # given either way -- see src/scaled_nlp.jl.)
         gmax = parse(Float64, get(ENV, "ISMFD_GMAX", "Inf"))
         model = isinf(gmax) ? nlp : ScaledNLPModel(nlp; gmax=gmax)
-        restoration = rest == "GN" ? GaussNewtonSolver(max_iter=100) :
+        reduction = rest == "GN" ? GaussNewtonSolver(max_iter=100) :
                       rest == "PG" ? ProximalGradientSolver(max_iter=100) :
                                      ProxLinearSolver(max_iter=100)
         solver = ISMFDSolver(
             model;
             verbose=false, max_iter=maxit, eps_feas=1e-5, eps_stat=1e-4,
             termination=:kkt, M_lower=1e-1, β=1e-3, θ=500.0, adaptive_M=true, feas_slack=0.0, time_limit_seconds=tlim,
-            subproblem_solver=ClarabelSolver(), restoration_solver=restoration,
+            subproblem_solver=ClarabelSolver(), reduction_solver=reduction,
             second_order=(arm == "sob"), curvature_normalize=:fritzjohn,
         )
         result = solve!(solver)

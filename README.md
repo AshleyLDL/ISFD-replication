@@ -101,7 +101,7 @@ python3 test/check_derived_outputs.py          # results/ still follows from the
 The Julia suite builds its problems in code, so it needs neither the CUTEst
 collection nor the QCQP instance files: it checks the solver against analytic
 solutions, the algorithmic rules of the paper (Fritz–John normalization, the M
-carry, the restoration trigger, the termination modes), and the headline
+carry, the reduction trigger, the termination modes), and the headline
 behavior of the degenerate test problems — the drinking-water problem solved
 in three steps with bounded multipliers, and a pair of Fritz–John examples
 where one problem has a KKT point and the other does not.
@@ -114,7 +114,7 @@ fails loudly. Both run on every push via `.github/workflows/CI.yml`.
 
 All experiments use the same algorithm configuration (hard-coded or set in the
 drivers): warm start `M_{k,0} = max(M_lower, M̂_k)` with the trust-region-ratio
-carry (η = 0.1/0.9, factors 2 and 1/2, no shrink on restoration iterations);
+carry (η = 0.1/0.9, factors 2 and 1/2, no shrink on reduction iterations);
 acceptance tests (5a)–(5c);
 success = KKT residual ≤ 1e-4 and feasibility ≤ 1e-5 (CUTEst) or the shared
 KKT residual ≤ 1e-4 (QCQP). Per-experiment settings: CUTEst and the

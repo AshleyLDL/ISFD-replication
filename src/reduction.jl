@@ -5,16 +5,16 @@ using SCS
 using LinearAlgebra
 
 """
-    AbstractRestorationSolver
+    AbstractReductionSolver
 
-Base type for restoration phase solvers in Step 3 of the IS-MFD algorithm.
+Base type for reduction phase solvers in Step 3 of the IS-MFD algorithm.
 """
-abstract type AbstractRestorationSolver end
+abstract type AbstractReductionSolver end
 
 """
-    solve_restoration(solver, x, tau_func, tau_jac, θ)
+    solve_reduction(solver, x, tau_func, tau_jac, θ)
 
-Compute the restoration step s of Step 3.
+Compute the reduction step s of Step 3.
 
 The caller passes the problem's constraints already stacked into the single
 residual whose positive part measures infeasibility,
@@ -23,7 +23,7 @@ residual whose positive part measures infeasibility,
               cE(x);
              -cE(x) ]      (`tau_func`, with Jacobian `tau_jac`)
 
-so that the restoration merit is
+so that the reduction merit is
 
     Φ(x) = (1/2) ||τ(x)_+||^2 = (1/2)( ||cI_+(x)||^2 + ||cE(x)||^2 ).
 
@@ -33,7 +33,7 @@ Everything below therefore speaks of τ only: the inequality/equality split has
 already been folded in by the caller, and an equality shows up as the two rows
 cE and -cE, exactly one of which is violated when cE != 0.
 """
-function solve_restoration end
+function solve_reduction end
 
 # --- Helper functions -----------------------------------------------------------
 
@@ -41,14 +41,14 @@ function solve_restoration end
 
 const RESTORATION_LAST_INFO = Ref((called=false, steps=0, success=true))
 
-function record_restoration_info!(; steps::Int, success::Bool)
+function record_reduction_info!(; steps::Int, success::Bool)
     RESTORATION_LAST_INFO[] = (called=true, steps=steps, success=success)
     return RESTORATION_LAST_INFO[]
 end
 
-last_restoration_info() = RESTORATION_LAST_INFO[]
+last_reduction_info() = RESTORATION_LAST_INFO[]
 
-@inline function restoration_merit(raw_residual::AbstractVector)
+@inline function reduction_merit(raw_residual::AbstractVector)
     r_plus = positive_part(raw_residual)
     return 0.5 * sum(r_plus .^ 2)
 end
@@ -72,7 +72,7 @@ and returns that single accepted point (one reduction step per call).
 
 Field β is the paper's multiplier q (> 1); σ ∈ (0,1) is the decrease fraction.
 """
-struct GaussNewtonSolver <: AbstractRestorationSolver
+struct GaussNewtonSolver <: AbstractReductionSolver
     max_iter::Int       # maximum number of α trials (line-search length)
     β::Float64          # α multiplier per rejection (paper: q > 1)
     α0::Float64         # initial regularization α₀
@@ -90,7 +90,7 @@ struct GaussNewtonSolver <: AbstractRestorationSolver
     end
 end
 
-function solve_restoration(
+function solve_reduction(
     solver::GaussNewtonSolver,
     x::AbstractVector,
     tau_func::Function,
@@ -147,7 +147,7 @@ function solve_restoration(
         tau_new_plus = max.(tau_func(x_new), 0.0)
         new_val = 0.5 * sum(abs2, tau_new_plus)
         if new_val <= current_val - (solver.σ * α / 2.0) * sum(abs2, s)
-            record_restoration_info!(steps=it, success=true)
+            record_reduction_info!(steps=it, success=true)
             return x_new
         end
 
@@ -155,22 +155,22 @@ function solve_restoration(
     end
 
     @warn "Line search failed in composite Gauss-Newton reduction; returning zero step."
-    record_restoration_info!(steps=solver.max_iter, success=false)
+    record_reduction_info!(steps=solver.max_iter, success=false)
     return x
 end
 
 """
     ProximalGradientSolver
 
-Scaled proximal-gradient / projected-gradient restoration solver.
+Scaled proximal-gradient / projected-gradient reduction solver.
 
 This version:
-- builds a scaled gradient direction for the restoration merit
+- builds a scaled gradient direction for the reduction merit
 - projects onto the variable bounds immediately
 - uses the effective step after projection
-- enforces sufficient decrease of the restoration merit
+- enforces sufficient decrease of the reduction merit
 """
-struct ProximalGradientSolver <: AbstractRestorationSolver
+struct ProximalGradientSolver <: AbstractReductionSolver
     max_iter::Int
     β::Float64          # backtracking growth factor, should be > 1
     α0::Float64         # initial alpha
@@ -197,7 +197,7 @@ end
 
 
 """
-    solve_restoration(
+    solve_reduction(
         solver::ProximalGradientSolver,
         x::AbstractVector,
         tau_func::Function,
@@ -206,7 +206,7 @@ end
         nlp
     )
 
-Proximal-gradient restoration step for
+Proximal-gradient reduction step for
     φ(x) = 0.5 * ||τ(x)_+||^2 + I_[l,u](x).
 
 Inputs
@@ -221,7 +221,7 @@ Returns
 -------
 - accepted restored point, or `x` if backtracking fails
 """
-function solve_restoration(
+function solve_reduction(
     solver::ProximalGradientSolver,
     x::AbstractVector,
     tau_func::Function,
@@ -286,27 +286,27 @@ function solve_restoration(
             if solver.verbose
                 #@info "RestDbg: α=$α   ||H||=$(norm(H))"
             end
-            record_restoration_info!(steps=it, success=true)
+            record_reduction_info!(steps=it, success=true)
             return x_new
         end
 
         α *= solver.β
     end
 
-    @warn "Backtracking failed in ProximalGradient restoration; returning x."
-    record_restoration_info!(steps=solver.max_iter, success=false)
+    @warn "Backtracking failed in ProximalGradient reduction; returning x."
+    record_reduction_info!(steps=solver.max_iter, success=false)
     return x
 end
 """
     ProxLinearSolver
 
-Prox-linear restoration method using Clarabel to solve the proximal subproblem:
+Prox-linear reduction method using Clarabel to solve the proximal subproblem:
 
     min_{x, ℓ ≤ x ≤ u}  ||(g(xk) + J(xk)(x - xk))_+||_2 + (α/2)||x - xk||_2^2
 
 with backtracking on α (scaled by `β`) to enforce the step-size bound and decrease.
 """
-struct ProxLinearSolver <: AbstractRestorationSolver
+struct ProxLinearSolver <: AbstractReductionSolver
     max_iter::Int
     β::Float64          # α multiplier per rejection (paper: q > 1)
     α0::Float64         # initial regularization α₀
@@ -321,7 +321,7 @@ struct ProxLinearSolver <: AbstractRestorationSolver
     end
 end
 
-function solve_restoration(
+function solve_reduction(
     solver::ProxLinearSolver,
     x::AbstractVector,
     tau_func::Function,
@@ -395,14 +395,14 @@ function solve_restoration(
         # sigma = 0.5 replaces the former hardcoded coefficient 0.5 (implicit sigma = 1).
         if new_val <= current_val - (solver.σ / (2.0 * α)) * norm(H)^2
             #@info "RestDbg: α=$α  ||d||=$(norm(d_val))  ||H||=$(norm(H))  cur=$cur  pred=$pred  act=$new_val  rhs=$rhs"
-            record_restoration_info!(steps=it, success=true)
+            record_reduction_info!(steps=it, success=true)
             return x_new_val
         end
 
         α *= solver.β
     end
 
-    #@warn "Backtracking failed in Prox-Linear restoration; returning zero step."
-    record_restoration_info!(steps=solver.max_iter, success=false)
+    #@warn "Backtracking failed in Prox-Linear reduction; returning zero step."
+    record_reduction_info!(steps=solver.max_iter, success=false)
     return x
 end

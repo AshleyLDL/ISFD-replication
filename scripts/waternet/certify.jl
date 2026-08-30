@@ -48,7 +48,7 @@ function shared_rkkt(v, y)
     sol = ISMFDSolver(nlp; verbose = false, print_iter_details = false,
         max_iter = 1, ε = 1e-6, termination = :kkt,
         subproblem_solver  = ClarabelSolver(),
-        restoration_solver = ProxLinearSolver(),
+        reduction_solver = ProxLinearSolver(),
         M_lower = 1e-1, adaptive_M = true, β = 1e-3, θ = 500.0)
     return minimum(s -> ISMFD.raw_residual(sol, v, 1.0, Float64[], s .* y),
                    (1.0, -1.0))
