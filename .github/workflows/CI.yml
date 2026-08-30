@@ -56,7 +56,7 @@ jobs:
         run: python3 scripts/figures/make_scatter_split.py
       - name: No derived file drifted from its source
         run: |
-          git diff --stat --exit-code -- results/cutest/fo_so_iterations_*.csv \
+          git diff --stat --exit-code -- results/cutest/scalar_vs_curvature_iterations_*.csv \
                                           results/qcqp/tables.tex \
                                           results/qcqp/qcqp_summary.csv
 
