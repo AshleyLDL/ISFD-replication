@@ -29,7 +29,7 @@ The three predictions, and how each column scored:
 * **IPOPT** — *will Ipopt's returned duals stay bounded* (≤ 10²)?
   Predicted blow-up on 15 problems, bounded on 5. **6/20 correct**, and
   the misses went in both directions: on 13 problems Ipopt was predicted
-  to blow up but stopped at moderate duals (~9–30), typically by aborting
+  to blow up but stopped at moderate duals (0–30), typically by aborting
   with an error before riding the unbounded ray; on `b_eq_disguise` it was
   predicted bounded but blew up to 2.5·10⁹.
 
@@ -37,8 +37,10 @@ Note the 6/20 does **not** mean Ipopt's duals were bounded on only 6
 problems — they stayed under 10² on most. It means only 6 of the 20
 *predictions about Ipopt* came true.
 
-Budgets: ISMFD ran with a 100,000-iteration cap (active on the 4
-slow-flagged runs); Ipopt with a 300-iteration cap that was **never
+Budgets: ISMFD ran with a 100,000-iteration cap, active on the 4 runs
+that ended MAX_ITER (b_parab_line, b_quartic, b_e5_doubled, b_hybrid_r4);
+of the 3 runs slow-flagged in advance, b_curved_e5 nevertheless
+converged. Ipopt ran with a 300-iteration cap that was **never
 active** — every Ipopt run terminated on its own criteria at 2–70
 iterations, so raising its cap to match ISMFD's would reproduce all runs
 identically (Ipopt is deterministic here).
@@ -46,7 +48,7 @@ identically (Ipopt is deterministic here).
 ## Takeaway
 
 On these degenerate problems, ISMFD's certificate behavior — bounded
-multipliers where a KKT certificate exists, honest λ̄₀ collapse where none
+multipliers where a KKT certificate exists, correct λ̄₀ collapse where none
 does — was **fully predictable from problem structure alone** (40/40 on
 the structural and ISMFD cells). Ipopt's terminal dual norm was not
 (6/20): it follows internal failure heuristics rather than the problem's

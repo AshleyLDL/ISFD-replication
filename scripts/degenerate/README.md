@@ -62,6 +62,7 @@ julia --project=scripts scripts/degenerate/pilot.jl
 python3 scripts/degenerate/plots.py
 ```
 
-The pilot is deliberately minimal; the full sweep, breadth test, and
-60-instance stable-core suite are in results/degenerate/. This whole suite
-is supplementary and not referenced by the submitted paper.
+The pilot layer documented here is exploratory development history. The
+stable-core suite it led to backs the paper's appendix theorem and its
+"sixty degenerate test problems" remark — start at
+results/degenerate/README.md.

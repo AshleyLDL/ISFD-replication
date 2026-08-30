@@ -2,7 +2,9 @@
 
 Per-instance verification of the hypotheses of the bounded-multiplier-
 selection theorem (paper appendix "A bounded multiplier selection") on the
-60 stable-core instances plus the water network. Regenerate with
+60 stable-core instances; the checker script also runs the water network
+and prints its verdict (σ = 0.54, margin 0.5 — quoted in Findings below;
+the CSV holds the 60 suite rows). Regenerate with
 
 ```
 julia --project=scripts scripts/degenerate/theorem_check.jl   # ~40 min
@@ -14,11 +16,15 @@ the checker then evaluates, on the trajectory tail:
 * **(i/ii)** fixed positive-dual inequality support 𝒮 with λ₀ > 0, and a
   fixed set ℬ of active box faces (columns `i_S_stable`, `i_l0_pos`,
   `ii_B_stable`);
-* **(iii), surjectivity half**: σ_min of the augmented certifying matrix
+The assumption's two working parts are labeled as in the pre-merge
+numbering that the CSV columns carry: `iii_*` = uniform surjectivity,
+`iv_*` = strict limiting certificate.
+
+* **surjectivity (columns `iii_*`)**: σ_min of the augmented certifying matrix
   𝒜ₖ at tail iterates, with ℰ₀ = the healthy core rows (columns
   `iii_sigma`, `iii_row_ok` for 𝒜ₖ𝒜ₖᵀ ⪰ σ²I_{n+1}, `iii_col_ok` for
   column independence only);
-* **(iii), strict-certificate half**: the margin LP at x* — maximize t
+* **strict certificate (columns `iv_*`)**: the margin LP at x* — maximize t
   subject to 𝒜*θ = (0,1), λ₀ ≥ t, λ_𝒮 ≥ t, ν_ℬ ≥ t (columns
   `iv_margin`, `iv_ok`);
 * `Mk_dnorm` (the standing assumption M_k‖d^k‖ → 0) and the observed
@@ -38,10 +44,15 @@ lower bound on the selected λ̄₀ — so wherever the returned value is
 already healthy, the theorem's conclusion holds a fortiori. Rule (S) was
 evaluated explicitly (`reselect_multipliers = true`, reporting-only) on
 the collapse candidates: it rescues P6_3 (2/3 vs 3·10⁻⁴, hypotheses hold)
-and does not rescue the traps or P4_1/P7_2 (≤ 6·10⁻⁶, hypotheses fail).
+and does not rescue the traps (≤ 6·10⁻⁶, hypotheses fail).
 For Tier III the margin LP at x* is infeasible, so no selection over any
 dual face can produce a healthy certificate — and the probe confirms it:
 the reselected values equal the returned ones (λ̄₀ ≈ 5·10⁻⁴–6·10⁻³).
+
+For P4_1–4 and P7_2/5 the 20k re-solve terminates mid-transient, so
+their rows describe the transient tail, not the campaign limit; at the
+200k campaign budget all six certify with λ̄₀ = 0.21–0.46 (see
+`../stable_core/ADDENDUM_longbudget.md`).
 
 ## Findings
 

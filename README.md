@@ -1,10 +1,12 @@
-# Replication package: ISMFD — the Feasible-Direction-Type Method for Infeasible Starts 
+# Replication package: ISMFD — the Feasible-Direction-Type Method for Infeasible Starts
+
+[![CI](https://github.com/AshleyLDL/ISMFD-replication/actions/workflows/CI.yml/badge.svg)](https://github.com/AshleyLDL/ISMFD-replication/actions/workflows/CI.yml)
 
 This repository contains the Julia implementation and all experiment scripts
 accompanying the paper
 
-> Danlin Li and Johannes Milz, *[A Feasible-Direction-Type Method for Nonconvex Optimization with Infeasible Starts]*, [JOURNAL/ARXIV, YEAR].
-> <!-- TODO: fill in title and venue before submission -->
+> Danlin Li and Johannes Milz, *A Feasible-Direction-Type Method for
+> Nonconvex Optimization with Infeasible Starts*, manuscript, 2026.
 >
 > H. Milton Stewart School of Industrial and Systems Engineering,
 > Georgia Institute of Technology, Atlanta, Georgia 30332
@@ -25,12 +27,13 @@ src/        Julia package (module ISMFD)
 scripts/    experiment drivers, one subdirectory per paper experiment
 data/       CUTEst problem list and QCQP instance files (see data/README.md)
 results/    raw outputs behind every table and figure of the paper
-docs/       paper-to-code mapping, notation table, references (docs/)
+docs/       paper-to-code mapping, multiplier note, references
 ```
 
 ## Requirements
 
-* Julia ≥ 1.9 (experiments were run with Julia 1.12.5). There are two
+* Julia 1.12.x (the campaigns ran 1.12.5; the committed Manifests pin
+  1.12 stdlib versions, so older releases will not instantiate). There are two
   environments, both pinned by a committed `Manifest.toml`:
 
   ```
@@ -43,6 +46,11 @@ docs/       paper-to-code mapping, notation table, references (docs/)
 * The CUTEst experiments additionally require a working CUTEst installation
   (the `CUTEst.jl` artifact handles this automatically on Linux) and the
   decoded SIF problems for the 344 instances in `data/tasks_cutest_344.txt`.
+  Decode a problem once before using the drivers (they pass `decode=false`),
+  e.g. `julia --project=scripts -e 'using CUTEst; finalize(CUTEstModel{Float64}("READING6"))'`.
+* Python ≥ 3.10 with `matplotlib` (figures) and `numpy` + `scipy` (QCQP
+  instance regeneration); the aggregation scripts use only the standard
+  library.
 * The Ipopt comparison rows (drinking-water experiment) use `NLPModelsIpopt`.
 
 ## Replicating the paper's tables and figures
@@ -94,7 +102,7 @@ The Julia suite builds its problems in code, so it needs neither the CUTEst
 collection nor the QCQP instance files: it checks the solver against analytic
 solutions, the algorithmic rules of the paper (Fritz–John normalization, the M
 carry, the restoration trigger, the termination modes), and the headline
-behaviour of the degenerate test problems — the drinking-water problem solved
+behavior of the degenerate test problems — the drinking-water problem solved
 in three steps with bounded multipliers, and a pair of Fritz–John examples
 where one problem has a KKT point and the other does not.
 

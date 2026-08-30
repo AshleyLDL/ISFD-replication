@@ -1,5 +1,10 @@
 # Conclusion stress test — prediction vs outcome
 
+*Development-history layer (pre-stable-core). The net conclusion at the
+end was later refined: on the stable-core suite two instances show a
+third outcome (an M-locked primal stall) — see
+`../stable_core/ADDENDUM_longbudget.md`.*
+
 Preregistered predictions in `conclusion_test.jl` (PRED); 
 bounded means ‖y‖ ≤ 100.0, blow-up means ≥ 10000.0.
 

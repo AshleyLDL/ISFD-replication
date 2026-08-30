@@ -19,7 +19,10 @@ Per instance, 60/60:
 * a known analytic minimizer x\* and verified objective reduction (C1, C2);
 * an **explicit bounded KKT branch** — stationarity, signs and
   complementarity verified to ≤ 1e−9 — anchored entirely on the healthy
-  core, never on a degenerate row (C3, C6);
+  core, never on a degenerate row (C3, C6); the frozen certification
+  tables record λ̄₀(branch) under the 2-norm normalization in force at
+  freeze time (the paper's eq. (6) uses the 1-norm; the KKT-scaled
+  multipliers are unaffected);
 * **MFCQ failure** at x\* for every Tier-II/III instance, by the full
   definition (equality-block rank AND the direction LP, C4);
 * an **explicit unbounded ray** of the multiplier set (C5);
@@ -48,7 +51,7 @@ the campaign answers is whether ISMFD's certificate finds it.
     appendix theorem in one instance.
 * **Zero anomalies in either direction**: no instance collapsed outside
   the designed failure classes, and no trap or Tier-III instance was
-  "rescued" into a fake healthy certificate.
+  reported as carrying a healthy certificate.
 
 ## Ipopt fairness companion (`full60/ipopt_runs.csv`)
 
@@ -67,14 +70,14 @@ norm ≤ 10² — a *looser* bar than the ≲ 20 the ISMFD column clears:
 Two observations beyond the counts:
 
 * On the 48 Tier-II positives — where a bounded KKT branch *provably
-  exists* (certificate C3) — Ipopt returns duals of 10³–10⁵⁰ on half of
+  exists* (certificate C3) — Ipopt returns duals from ~3·10² up to 10⁵⁰ on half of
   them while reporting its `first_order` success status: its scaled
   convergence test divides by the multiplier magnitude, so blow-up and
   "success" coexist.
 * On the traps and Tier III (8/8, both arms) Ipopt reports first-order
   success with duals 8.5·10²–5.6·10⁸. On Tier III **no KKT multiplier
   exists** — these are certificates of a point that has none. ISMFD's
-  λ̄₀ collapse on the same instances is the honest report of the same
+  λ̄₀ collapse on the same instances correctly reflects the same
   geometry.
 
 ## Files

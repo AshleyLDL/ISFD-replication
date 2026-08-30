@@ -18,10 +18,18 @@ one cell of the resulting 2×2 table:
   row) spans ℝⁿ⁺¹ with a uniform smallest singular value along the
   trajectory tail.
 
+Cell assignments use the definitive full60 campaign (200,000-iteration
+budget) for outcomes and the theorem check for hypotheses.
+
 | | surjectivity holds | surjectivity fails |
 |---|---|---|
-| **certificate exists** | **guaranteed bounded** (the theorem): drinking-water network, P6_3, P8_1–3, ctrl_I_2/4 — selected λ̄₀ ∈ [0.14, 0.67] | **no guarantee, both outcomes occur**: bounded (P1, P2, P5, P6_5, P7_1/4/6, P8_4–6, ctrl_I_1/3) *and* collapsed (traps — certificate holds only vacuously) |
-| **certificate fails** | collapse (ctrl_III_3) | **collapse**: Tier III (the KKT multiplier set is *empty*), P4_1–4, P7_2/5 |
+| **certificate exists** | **guaranteed bounded** (the theorem): drinking-water network, P6_3, P8_1–3, ctrl_I_2/4 — selected λ̄₀ ∈ [0.14, 0.67] | **no guarantee, both outcomes occur**: bounded (P1, P2, P5, P6_5, P7_1/4, P8_4–6, ctrl_I_1/3, and — after long transients — P4_1–4, P7_2/5 with λ̄₀ = 0.21–0.46) *and* collapsed (traps — certificate condition holds only vacuously) |
+| **certificate fails** | collapse (ctrl_III_3) | **collapse**: Tier III (the KKT multiplier set is *empty*) |
+
+For P4_1–4 and P7_2/5 the 20k-budget theorem check ran mid-transient
+(the active support had not settled), so its hypothesis verdicts are not
+informative for them; at the campaign budget all six certify
+(`stable_core/ADDENDUM_longbudget.md`).
 
 The three lessons the table encodes:
 
@@ -43,9 +51,9 @@ diagnostics. At the same time, several instances outside the scope of the
 theorem still had selected λ̄₀ bounded away from zero, illustrating that
 the conditions are not necessary.
 
-## Four problems to look at first (one per cell)
+## Four problems to look at first (one per outcome)
 
-**P6_3** (guaranteed cell; also the returned-vs-selected showcase):
+**P6_3** (guaranteed cell; also the clearest returned-vs-selected example):
 min ½h₁ + (1, .5, .25, 2)ᵀv s.t. h₁ = 0, h₁² = 0, v ≥ 0, with
 h₁(x) = u₁(1+φ(x)²). The solver's returned certificate has λ̄₀ ≈ 3·10⁻⁴;
 the max-λ̄₀ selection over the same dual face gives λ̄₀ = 2/3.
@@ -53,7 +61,7 @@ the max-λ̄₀ selection over the same dual face gives λ̄₀ = 2/3.
 **P1_1** (bounded without guarantee): min 1.5h₁ + 2h₂ + v + w² s.t.
 h₁ = h₂ = 0, (h₁ + ½h₂)² = 0, v ≥ 0. The squared row is redundant with a
 vanishing gradient — its multiplier is free, Λ(x*) is unbounded — yet
-λ̄₀ = 0.145.
+λ̄₀ = 0.22 in the campaign.
 
 **ctrl_trap_1** (collapse despite bounded multipliers existing):
 min 2u₁² + ½u₂² s.t. u₁² = 0, u₂u₁² = 0 on [−2,2]². Every gradient
@@ -63,14 +71,16 @@ the objective weight along the trajectory and the selected λ̄₀ collapses.
 **ctrl_III_2** (no KKT multiplier exists): min −0.6(x₁−½x₂) + ½‖x‖²
 s.t. (x₁−½x₂)³ = 0. At x* = 0 the constraint gradient vanishes while
 ∇f(0) ≠ 0: only the abnormal Fritz–John certificate exists, and λ̄₀
-collapses honestly (5·10⁻⁴).
+correctly collapses (5·10⁻⁴).
 
 ## ISMFD vs Ipopt on the same 60 problems
 
-Same frozen instances and starts, tolerance 1e-6, no active iteration cap
-on either solver (`stable_core/full60/ipopt_runs.csv`; runner
-`scripts/degenerate/stable_core_ipopt.jl`). "Bounded" means returned dual
-norm ≤ 10² — a looser bar than the ≲ 20 the ISMFD column clears:
+Same frozen instances and starts, tolerance 1e-6
+(`stable_core/full60/ipopt_runs.csv`; runner
+`scripts/degenerate/stable_core_ipopt.jl`). Ipopt's 300-iteration cap was
+never active (every run self-terminated); the ISMFD column is the full60
+campaign under its 200k cap. "Bounded" means returned dual norm ≤ 10² — a
+looser bar than the ≲ 20 the ISMFD column clears:
 
 | bounded duals | Tier-I (4) | Tier-II positives (48) | traps (4) | Tier III (4) | total |
 |---|---|---|---|---|---|
@@ -79,11 +89,11 @@ norm ≤ 10² — a looser bar than the ≲ 20 the ISMFD column clears:
 | Ipopt `bound_relax_factor=0` | 4 | 15 | 0 | 0 | **19/60** |
 
 On half of the Tier-II positives — where a bounded KKT branch provably
-exists — Ipopt returns duals of 10³–10⁵⁰ while reporting first-order
-success (its convergence test scales by the multiplier magnitude). On the
-traps and the KKT-empty Tier III it reports success with duals up to
-5.6·10⁸; ISMFD's λ̄₀ collapse there is the honest report of the same
-geometry. Details in `stable_core/README.md`.
+exists — Ipopt returns duals from ~3·10² up to 10⁵⁰ while reporting
+first-order success (its convergence test scales by the multiplier
+magnitude). On the traps and the KKT-empty Tier III it reports success
+with duals up to 5.6·10⁸; ISMFD's λ̄₀ collapse there correctly reflects
+the same geometry. Details in `stable_core/README.md`.
 
 ## Budgets
 
@@ -118,7 +128,10 @@ the taxonomy's claims (see the note at the end).
   (templates P1–P8 and the control classes; each instance is runnable in
   isolation).
 
-P3 and several P4/P6 variants terminate at the iteration cap with
-M_k‖d^k‖ not tending to zero; they sit outside the theorem's standing
-assumption (no convergent subsequence to certify) and are excluded from
-the table's claims.
+Fourteen Tier-II instances end at the 200k cap (P3_1–6, P4_5/6,
+P6_1/2/4/6, P7_3, P7_6; ctrl_III_3 also caps but is classified above).
+They sit outside the theorem's standing assumption — no convergent
+subsequence with M_k‖d^k‖ → 0 to certify — and are excluded from the
+table's hypothesis claims, although several still show healthy λ̄₀ at
+the cap. The mechanism (an M-locked primal stall on opposing-pair
+templates) is characterized in `stable_core/ADDENDUM_longbudget.md`.

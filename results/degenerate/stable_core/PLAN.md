@@ -1,5 +1,8 @@
 # Stable-core suite — implementation plan (written before code)
 
+*Archival preregistration document, kept verbatim for provenance;
+"the task" refers to the internal experiment brief.*
+
 Conventions confirmed from the repository (not assumed):
 - inequality rows c(x) <= 0 (lcon=-Inf, ucon=0); equalities lcon=ucon=0;
 - Lagrangian L = f + y'c, y_ineq >= 0 (runtime-calibrated sign +1);

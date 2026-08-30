@@ -40,7 +40,8 @@ platform we ran.
   | PL-sob | 294 |
 
 * `fo_so_iterations_{PG,GN,PL}.csv` — per-problem iteration counts of the
-  scalar versus curvature-enhanced runs, the input of
+  scalar versus curvature-enhanced runs (rebuilt from the raw cells by
+  `python3 scripts/cutest/build_fo_so_csv.py`), the input of
   `scripts/figures/make_scatter_split.py`.
 
 The problem list `data/tasks_cutest_344.txt` is reproduced by
@@ -64,7 +65,8 @@ node we tested.
 
 * `cells_papertext/cell_{pcvx,pncvx}_n<N>_s<SEED>.csv` — the 50 instance
   cells behind the paper's two QCQP tables. Instances are generated per the
-  TEXT of Boob et al., Section 8.1 (m = 10 for both variants, D ~ U[0,100]),
+  *text* of Boob et al., Section 8.1 (as printed, in contrast to their
+  released code) (m = 10 for both variants, D ~ U[0,100]),
   by `scripts/qcqp/dump_paper_exact_instances.py` (numpy seed 111, re-seeded
   per dimension; the convex and nonconvex generators share the same draws).
 * `cells/cell_{cvx,ncvx}_n<N>_s<SEED>.csv` — companion cells on instances
@@ -73,7 +75,7 @@ node we tested.
 * `qcqp_summary.csv` — all cells of both campaigns in one table
   (`python3 scripts/qcqp/aggregate.py`).
 * `tables.tex` — the paper's two comparison tables
-  (`python3 scripts/qcqp/make_tables.py`); add `--companion` for the
+  (`python3 scripts/qcqp/make_tables.py > results/qcqp/tables.tex`); add `--companion` for the
   companion tables. Objective values are means over the five instances;
   iterations, times and residuals are medians.
 * `lmax_check.csv`, `lmax_check_papertext.csv` — a-posteriori comparison of

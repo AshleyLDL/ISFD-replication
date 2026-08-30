@@ -16,7 +16,7 @@ The code uses the paper's symbols directly.
 | ℓ ≤ x ≤ u | `lvar`, `uvar` | variable bounds |
 | F = f + ψ₀ | `F_value`, `psi0` | objective plus the prox-friendly term |
 | (λ₀, λ_I, λ_E) | `λ0`, `λI`, `λE` | Fritz–John multipliers of the Step-1 subproblem |
-| (λ̄₀, λ̄_I, λ̄_E) | `lambda0_bar`, `lambdaI_bar`, `lambdaE_bar` | the same, normalized by χ = 1 + ‖λ_E‖ (history fields) |
+| (λ̄₀, λ̄_I, λ̄_E) | `lambda0_bar`, `lambdaI_bar`, `lambdaE_bar` | the same, normalized by χ = 1 + ‖λ_E‖₁ (history fields) |
 | y_I = λ_I/λ₀, y_E = λ_E/λ₀ | `yI`, `yE` | KKT multipliers, formed wherever a KKT quantity is computed or reported |
 | c⁺(x) | `tau_func`, `restoration_residual` | the violation vector of Step 3. The code stacks it as τ(x) = [c_I; c_E; −c_E] so that a single positive part covers both constraint types: ‖τ(x)₊‖ = ‖c⁺(x)‖, and the restoration merit υ(x) = ½‖c⁺(x)‖² is ½‖τ(x)₊‖². τ is an implementation device, not paper notation. |
 | c(x) = [c_I₊(x); c_E(x)] | `feasibility_vector` | the stacked feasibility vector of the acceptance tests |

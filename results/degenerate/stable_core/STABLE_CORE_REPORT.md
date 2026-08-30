@@ -1,5 +1,9 @@
 # Stable-core degeneracy suite — report
 
+*Status: written at the certification + smoke stage. The full
+60-instance campaign that followed is summarized in `README.md` and
+`ADDENDUM_longbudget.md`; its data is in `full60/`.*
+
 60 instances (48 positive Tier-II across 8 structural templates, 12 matched
 controls), generated deterministically, certified mathematically before any
 solver run, frozen (SHA-256 stamps in `FROZEN`), then smoke-tested through
@@ -27,14 +31,13 @@ deterministic start per instance).
   σ_min ≥ 10⁻⁶ (mixed-scale P7 instances: σ_min tracks the row scale, all
   above threshold), and the core columns alone certify −∇f — the bounded
   branch never leans on a degenerate row (C6);
-* tier classification from the certifier, not the label (C7): 30 Tier II
-  positives + 2 Tier-II trap controls certified Tier II... precisely:
-  48 positives + 4 trap controls certified Tier II, 4 Tier I, 4 Tier III.
+tier classification from the certifier, not the label (C7):
+48 positives + 4 trap controls certified Tier II, 4 Tier I, 4 Tier III.
 
 **Construction-invalid record.** The v1 certification pass flagged 38
 instances: 33 were a certifier defect (C4 missing the equality-rank half of
-MFCQ — the mathematical formulation was corrected, per the task's explicit
-instruction, and documented); 5 were genuine construction defects
+MFCQ — the mathematical formulation was corrected and the
+correction documented); 5 were genuine construction defects
 (P8_{1,2,4,5}, ctrl_I_4: the active bound set coincided with the support of
 the dropped redundant node row, making the certifying core column-
 deficient). The defective versions are preserved in
@@ -107,12 +110,10 @@ Tests:
 ```
 julia --project=scripts scripts/degenerate/stable_core_tests.jl
 ```
-Full sweep (NOT launched in this task; enable after smoke review — the
-entry point currently refuses by design):
+Full 60-instance campaign (completed; data in `full60/`):
 ```
-julia --project=scripts scripts/degenerate/stable_core_smoke.jl full
-#   intended grid: all 60 instances x >= 2 starts x tol in {1e-4,1e-6,1e-8},
-#   plus dual diagnostics at every checkpoint.
+julia --project=scripts scripts/degenerate/stable_core_full60.jl
+julia --project=scripts scripts/degenerate/stable_core_ipopt.jl   # Ipopt companion
 ```
 
 ## Unresolved issues

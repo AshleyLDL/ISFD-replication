@@ -1,4 +1,12 @@
-# Degenerate-multiplier experiment — final report (v2)
+# Degenerate-multiplier experiment — report of the 37-instance campaign (v2)
+
+*Development-history document. This reports the earlier 37-instance
+campaign (pilot / breadth / sweep / conclusion-test layers), superseded
+by the 60-instance stable-core suite — see `README.md` in this directory.
+Its conclusion (A) is refined there: two opposing-pair templates stall
+primally with M locked (`stable_core/ADDENDUM_longbudget.md`), so the
+literal "eventually certifies whenever a bounded certificate exists"
+reading does not survive the larger suite.*
 
 *ISMFD vs. Ipopt on problems with degenerate KKT multiplier sets.
 37 instances, ~285 ISMFD solves, ~640 solver runs. Code in
@@ -36,7 +44,7 @@ membership and carries no further information.
 (active bounds ±e_j are always healthy), *dying* if ∇c_i(x\*) = 0.
 
 **Objective-orphaned direction** (machine-checkable,
-`orphan_criterion.jl`): a unit d with (i) J_healthy(x\*) d = 0,
+`scripts/degenerate/orphan_criterion.jl`): a unit d with (i) J_healthy(x\*) d = 0,
 (ii) **no feasibility change detected along the tested segment** x\* + t d
 (full nonlinear c at sampled t; "locally invariant along d" is asserted
 only for families where this is verified analytically — a finite grid
@@ -97,7 +105,7 @@ combined with the absence of any nonvanishing constraint-gradient anchor.*
 >
 > **(C) Proven.** A stopping point with FJ residual ≤ δ and λ̄₀ ≥ ε carries
 > a genuine (δ/ε)-approximate KKT certificate with ‖y‖∞ ≤ 1/ε
-> (`theory_note.md`, Proposition 1 / Corollary 2). Precisely: λ̄₀ is not a
+> (`scripts/degenerate/theory_note.md`, Proposition 1 / Corollary 2). Precisely: λ̄₀ is not a
 > standalone quality score — it measures whether a small FJ residual
 > converts *stably* into a KKT residual, and the delivered accuracy is the
 > joint quantity δ/λ̄₀. The experiments show this witness is attained
@@ -146,7 +154,7 @@ degeneracy; a λ̄₀-type disclosure can.
 (A) is empirical and budget-conditional (transients up to ~3×10⁴
 iterations; loose tolerances can stop inside a transient — observed once).
 The orphan criterion is a working formalization: straight-line probes,
-activity/gradient tolerances as in `orphan_criterion.jl`; its "compatible
+activity/gradient tolerances as in `scripts/degenerate/orphan_criterion.jl`; its "compatible
 vanishing rates" refinement for curved geometry is future work. Instances
 are small (n ≤ 20), synthetic except the water family; the randomized
 parameter sweep beyond 37 instances has not been run.
@@ -156,6 +164,6 @@ parameter sweep beyond 37 instances has not been run.
 `scripts/degenerate/`: families/extra_families/extra20_families.jl,
 metrics.jl, harness.jl, validation.jl, pilot.jl, conclusion_test.jl,
 breadth_test.jl, grand_sweep.jl, c37_test.jl, q2_recheck.jl,
-orphan_criterion.jl, theory_note.md, plots.py.
+orphan_criterion.jl, scripts/degenerate/theory_note.md, plots.py.
 `results/degenerate/`: pilot/, conclusion_test/, breadth/, sweep/,
 orphan_criterion.md, this report.

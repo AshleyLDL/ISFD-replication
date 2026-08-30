@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the accompanying paper."
+title: "ISMFD replication package"
+authors:
+  - family-names: Li
+    given-names: Danlin
+  - family-names: Milz
+    given-names: Johannes
+repository-code: "https://github.com/AshleyLDL/ISMFD-replication"
+preferred-citation:
+  type: article
+  title: "A Feasible-Direction-Type Method for Nonconvex Optimization with Infeasible Starts"
+  authors:
+    - family-names: Li
+      given-names: Danlin
+    - family-names: Milz
+      given-names: Johannes
+  year: 2026
