@@ -1,7 +1,7 @@
 # Full 60-instance run of the frozen stable-core manifest (extension of
 # the smoke phase). Decisive configuration: one frozen start,
 # tol 1e-6, 200k-iteration budget (the E5/P4 transient scale), 900 s cap.
-# ISMFD itself is UNCHANGED (registered configuration, first-order arm).
+# ISMFD itself is UNCHANGED (registered configuration, scalar-regularized formulation).
 #
 #   julia --project=scripts scripts/degenerate/stable_core_full60.jl
 

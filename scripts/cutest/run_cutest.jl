@@ -4,7 +4,7 @@
 #   REST in {PG, GN, PL}: feasibility-reduction mechanism
 #     PG = proximal gradient, GN = regularized Gauss-Newton, PL = prox-linear
 #     (PL appears as ProxLin in the paper)
-#   ARM  in {fo, sob}:     fo = first-order main step, sob = second-order main step
+#   ARM  in {fo, sob}:     fo = scalar-regularized formulation, sob = curvature-enhanced variant
 #
 # Usage:  ARM=fo|sob julia --project=scripts scripts/cutest/run_cutest.jl NAME REST OUTFILE [MAXIT] [TLIM]
 # Batch:  sbatch scripts/cutest/run_cutest.sbatch   (SLURM array over data/tasks_cutest_344.txt)

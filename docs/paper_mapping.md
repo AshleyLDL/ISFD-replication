@@ -115,7 +115,7 @@ at the trial point of the accepted step.
 
 | Paper section | Driver | What is compared |
 |---|---|---|
-| CUTEst benchmark | `scripts/cutest/` | the six variants of the method itself, {PG, GN, ProxLin} × {first-order, second-order main step}, on 344 problems |
+| CUTEst benchmark | `scripts/cutest/` | the six variants of the method itself, {PG, GN, ProxLin} × {scalar-regularized formulation, curvature-enhanced variant}, on 344 problems |
 | QCQP | `scripts/qcqp/` | ISMFD against LCPG [Boob2025] on the QCQP instances of that paper |
 | Drinking-water network | `scripts/waternet/` | ISMFD against Ipopt on the degenerate instance of [HaeserHinderYe2021] |
 

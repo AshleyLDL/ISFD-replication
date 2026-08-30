@@ -168,7 +168,7 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionS
         third_test::Symbol=:c3,
         c3_rel::Float64=0.0,                     # PROBE: extra RELATIVE (5c) tolerance c3_rel*(1+||cE(x)||), added on top of slack_abs. 0 = exact campaign behavior.
         c3_abs::Float64=-1.0,                    # PROBE: if >=0, REPLACES slack_abs in the (5c) test only ((5a) keeps slack_abs). -1 = shared slack_abs (campaign behavior).
-        second_order::Bool=false,                # optional SQP-like curvature step. false = first-order method exactly.
+        second_order::Bool=false,                # curvature-enhanced variant; false = the scalar-regularized formulation exactly.
         eta_F::Float64=1.0,                      # Armijo fraction in the SO decrease test F(x+d)<=F(x)-0.5*eta_F*d'Qd (1.0 matches the first-order condition)
         eig_floor::Float64=1e-8,                 # raise M until λ_min(M I + B) >= eig_floor so the second-order QP stays convex
         curvature_normalize::Symbol=:fritzjohn,  # B_k multipliers: :fritzjohn (λ0,λI,λE as returned, λ0+ΣλI=1) or :kkt (divide by λ0)

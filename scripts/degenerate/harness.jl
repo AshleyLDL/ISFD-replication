@@ -4,7 +4,7 @@
 #
 # The ISMFD algorithm and its published parameters are NOT touched: the
 # solver is constructed exactly as in scripts/cutest/run_cutest.jl
-# (first-order arm), and only the requested tolerances, iteration cap and
+# (scalar-regularized formulation), and only the requested tolerances, iteration cap and
 # time limit are experiment inputs. All extra quantities are read from the
 # solver's existing per-iteration history or recomputed here from (x, y).
 #
@@ -50,7 +50,7 @@ function calibrate_ismfd_sign()
 end
 
 # ---------------------------------------------------------------- ISMFD
-"CUTEst-campaign configuration, first-order arm (run_cutest.jl verbatim)."
+"CUTEst-campaign configuration, scalar-regularized formulation (run_cutest.jl verbatim)."
 function build_ismfd(nlp, tol)
     ISMFDSolver(
         nlp;

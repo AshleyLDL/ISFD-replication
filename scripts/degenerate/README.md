@@ -4,7 +4,8 @@ Does ISMFD survive on problems where MFCQ fails at the solution but a
 bounded (Fritz–John) certificate still exists — and how does Ipopt behave
 on the same instances? This harness is fully isolated: it never modifies
 the ISMFD algorithm or its published parameters (the solver is constructed
-exactly as in `scripts/cutest/run_cutest.jl`, first-order arm; only the
+exactly as in `scripts/cutest/run_cutest.jl`, scalar-regularized
+formulation; only the
 requested tolerance, iteration cap and time limit are experiment inputs).
 
 ## Families (`families.jl`)
@@ -24,7 +25,7 @@ constraints, bounds, starting point, tolerance).
 
 ## Solvers
 
-* **ISMFD** — published CUTEst configuration, first-order arm.
+* **ISMFD** — published CUTEst configuration, scalar-regularized formulation.
   Per-iteration data comes from the solver's existing history
   (`x_trial`, raw and κ-normalized Fritz–John multipliers, λ̄₀).
 * **IPOPT / IPOPT_brf0** — via NLPModelsIpopt; `_brf0` sets
