@@ -26,7 +26,7 @@ constraints, bounds, starting point, tolerance).
 
 * **ISMFD** — published CUTEst configuration, first-order arm.
   Per-iteration data comes from the solver's existing history
-  (`x_trial`, raw and χ-normalized Fritz–John multipliers, λ̄₀).
+  (`x_trial`, raw and κ-normalized Fritz–John multipliers, λ̄₀).
 * **IPOPT / IPOPT_brf0** — via NLPModelsIpopt; `_brf0` sets
   `bound_relax_factor = 0`. Water instances with p < 2 use
   `hessian_approximation = limited-memory`. Trajectories use the
@@ -41,7 +41,7 @@ Multiplier sign conventions are *calibrated at runtime* on
 objective; feasibility norm ‖[max(g,0); h]‖₂; independently recomputed
 stationarity residual ‖x − Π_box(x − (∇f + Jᵀy))‖∞ (projected-gradient form:
 bound multipliers are absorbed exactly); complementarity max|yᵢgᵢ|;
-constraint / bound multiplier norms; ISMFD λ̄₀ (χ-normalized objective
+constraint / bound multiplier norms; ISMFD λ̄₀ (κ-normalized objective
 multiplier) and KKT-rescaled norm ‖λ/λ₀‖∞; rank, nullity and positive
 singular values of the active constraint Jacobian (activity tol 1e-6,
 rank tol 1e-8·σmax); empirical feasibility-PL ratio

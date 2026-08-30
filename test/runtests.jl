@@ -125,7 +125,7 @@ end
     nlp = create_example_problem([0.5, 0.5])
     res = solve!(solver_for(nlp))
     for h in res.history
-        # the normalized multipliers live on the simplex scaled by chi = 1+||lambdaE||
+        # the normalized multipliers live on the simplex scaled by kappa = 1+||lambdaE||
         s = h.lambda0_bar + sum(h.lambdaI_bar)
         @test 0.0 <= h.lambda0_bar <= 1.0 + 1e-9
         @test all(>=(-1e-9), h.lambdaI_bar)
@@ -228,8 +228,8 @@ end
     y = vcat(collect(h.lambdaI_bar), collect(h.lambdaE_bar)) ./ h.lambda0_bar
     @test maximum(abs, y) < 1.0                    # bounded multipliers (paper: 0.585)
     @test h.lambda0_bar > 0.3                      # objective weight does not collapse
-    # (0.365 under chi = 1 + ||lambdaE||_1, the paper's eq. (6); the old 0.4
-    # threshold dated from the 2-norm chi that eq. (6) never used)
+    # (0.365 under kappa = 1 + ||lambdaE||_1, the paper's eq. (6); the old 0.4
+    # threshold dated from the 2-norm kappa that eq. (6) never used)
 end
 
 @testset "reachable KKT point is certified" begin

@@ -9,13 +9,13 @@ Everything here separates three labels: **proved**, **empirical**, **open**.
 ## 0. Setting and conventions (verified against the implementation)
 
 min f(x) s.t. c_I(x) ≤ 0, c_E(x) = 0, x ∈ X = [l, u], data C¹.
-Λ(x\*) = KKT multiplier set. ISMFD reports χ-normalized Fritz–John
+Λ(x\*) = KKT multiplier set. ISMFD reports κ-normalized Fritz–John
 multipliers λ̄ = (λ̄₀, λ̄_I, λ̄_E) ∈ compact Λ̄; from the implemented
-normalization (subproblem simplex λ₀ + Σλ_I = 1, χ = 1 + ‖λ_E‖₁),
+normalization (subproblem simplex λ₀ + Σλ_I = 1, κ = 1 + ‖λ_E‖₁),
 a KKT branch y corresponds to
 
     λ̄₀(y) = 1 / (1 + Σ y_I + ‖y_E‖₁),   i.e.   m(y) := Σ y_I + ‖y_E‖₁ = 1/λ̄₀ − 1
-(χ = 1 + ‖λ_E‖₁ per paper eq. (6); the code was aligned to this on 2026-08-14).
+(κ = 1 + ‖λ_E‖₁ per paper eq. (6); the code was aligned to this on 2026-08-14).
 
 FJ residual r(x, λ̄) = max(R₁, R₂) as in `src/solver.jl`. By Gauvin
 (Math. Programming 12 (1977) 136–138), at a local minimum Λ(x\*) is

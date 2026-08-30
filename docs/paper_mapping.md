@@ -16,10 +16,10 @@ The code uses the paper's symbols directly.
 | $\ell \le x \le u$ | `lvar`, `uvar` | variable bounds |
 | $F = f + \psi_0$ | `F_value`, `psi0` | composite objective: smooth $f$ plus the simple convex term $\psi_0$ |
 | $(\lambda_0, \lambda_{\mathcal I}, \lambda_{\mathcal E})$ | `λ0`, `λI`, `λE` | Fritz–John multipliers of the Step-1 subproblem |
-| $(\bar\lambda_0, \bar\lambda_{\mathcal I}, \bar\lambda_{\mathcal E})$ | `lambda0_bar`, `lambdaI_bar`, `lambdaE_bar` | the same, normalized by $\chi = 1 + \Vert\lambda_{\mathcal E}\Vert_1$ (history fields) |
+| $(\bar\lambda_0, \bar\lambda_{\mathcal I}, \bar\lambda_{\mathcal E})$ | `lambda0_bar`, `lambdaI_bar`, `lambdaE_bar` | the same, normalized by $\kappa = 1 + \Vert\lambda_{\mathcal E}\Vert_1$ (history fields) |
 | $\widehat\lambda_{\mathcal I} = \lambda_{\mathcal I}/\lambda_0$, $\widehat\lambda_{\mathcal E} = \lambda_{\mathcal E}/\lambda_0$ | `yI`, `yE` | KKT-scaled multipliers, formed wherever a KKT quantity is computed or reported |
-| $c^+(x)$ | `tau_func`, `reduction_residual` | the violation vector of Step 3. The code stacks it as $\tau(x) = [c_{\mathcal I};\, c_{\mathcal E};\, -c_{\mathcal E}]$ so that a single positive part covers both constraint types: $\Vert\tau(x)_+\Vert = \Vert c^+(x)\Vert$, and the reduction merit $\upsilon(x) = \tfrac12\Vert c^+(x)\Vert^2$ is $\tfrac12\Vert\tau(x)_+\Vert^2$. $\tau$ is an implementation device, not paper notation. |
-| $c(x) = [c_{\mathcal I,+}(x);\, c_{\mathcal E}(x)]$ | `feasibility_vector` | the stacked feasibility vector of the acceptance tests |
+| $c^+(x)$ | `tau_func`, `reduction_residual` | the violation vector of Step 3. The code stacks it as $\tau(x) = [c_{\mathcal I} ; c_{\mathcal E} ; -c_{\mathcal E}]$ so that a single positive part covers both constraint types: $\Vert\tau(x)_+\Vert = \Vert c^+(x)\Vert$, and the reduction merit $\upsilon(x) = \tfrac12\Vert c^+(x)\Vert^2$ is $\tfrac12\Vert\tau(x)_+\Vert^2$. $\tau$ is an implementation device, not paper notation. |
+| $c(x) = [(c_{\mathcal I}(x))_+ ; c_{\mathcal E}(x)]$ | `feasibility_vector` | the stacked feasibility vector of the acceptance tests |
 
 Note that `tau_func` in `src/reduction.jl` receives the *stacked* vector
 $\tau$, not the inequality block alone. Writing an equality as the pair
@@ -27,7 +27,7 @@ $c_{\mathcal E}, -c_{\mathcal E}$ lets one positive part express both
 constraint types at once, so the three feasibility-reduction solvers all
 minimize the same quantity,
 
-$$\tfrac12\Vert\tau(x)_+\Vert^2 = \tfrac12\bigl(\Vert c_{\mathcal I,+}(x)\Vert^2 + \Vert c_{\mathcal E}(x)\Vert^2\bigr) = \tfrac12\Vert c^+(x)\Vert^2 = \upsilon(x),$$
+$$\tfrac12\Vert\tau(x)_+\Vert^2 = \tfrac12\bigl(\Vert (c_{\mathcal I}(x))_+\Vert^2 + \Vert c_{\mathcal E}(x)\Vert^2\bigr) = \tfrac12\Vert c^+(x)\Vert^2 = \upsilon(x),$$
 
 the squared violation of the paper. Reading `tau_func` as "the inequality
 constraints" would therefore be wrong.

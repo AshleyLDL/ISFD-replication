@@ -23,10 +23,10 @@ carries a genuine FJ certificate, even when no KKT multiplier exists.
 Step 1, raw subproblem duals: (lambda_0, lambda_I, lambda_E) on the
 simplex above.
 
-Step 2, chi-normalization (paper eq. (6)): the reported normalized FJ
+Step 2, kappa-normalization (paper eq. (6)): the reported normalized FJ
 multipliers are
 
-    lambda_bar = lambda / chi,   chi = 1 + ||lambda_E||_1,
+    lambda_bar = lambda / kappa,   kappa = 1 + ||lambda_E||_1,
 
 so (lambda_bar_0, lambda_bar_I, lambda_bar_E) lives in a compact set.
 lambda_bar_0 is the certificate's objective weight; for a KKT-scaled
@@ -40,8 +40,8 @@ multipliers of the paper are
     lambda_hat_I = lambda_I / lambda_0,
     lambda_hat_E = lambda_E / lambda_0.
 
-chi cancels in the ratio, so lambda_hat is invariant to the normalization
-convention; only lambda_bar_0 itself depends on chi. The identity
+kappa cancels in the ratio, so lambda_hat is invariant to the normalization
+convention; only lambda_bar_0 itself depends on kappa. The identity
 
     ||lambda_hat_I||_1 + ||lambda_hat_E||_1 = 1/lambda_bar_0 - 1
 

@@ -70,7 +70,7 @@ Notation (matching the paper):
 
 Multipliers follow the same convention: the Fritz-John triple is
 (lambda0, lambdaI, lambdaE) -- `λ0`, `λI`, `λE` in the code -- normalized by
-chi = 1 + ||lambdaE||_1 (paper eq. (6)) and reported in the history as `lambda0_bar`, `lambdaI_bar`,
+kappa = 1 + ||lambdaE||_1 (paper eq. (6)) and reported in the history as `lambda0_bar`, `lambdaI_bar`,
 `lambdaE_bar`. KKT multipliers are lambdaI/lambda0 and lambdaE/lambda0.
 
 Step 1 solves the model subproblem in cI together with the tangential equality
@@ -583,9 +583,9 @@ end
     normalize_fj_multipliers(λ0, λI, λE)
 
 Normalize raw Step-1 subproblem multipliers after the subproblem solve by
-`χ = 1 + ||λE||₂`. The raw multipliers are never fed back into Step 1; the
+`κ = 1 + ||λE||₁`. The raw multipliers are never fed back into Step 1; the
 normalized multipliers are used for the Fritz-John-type residual and related
-algorithmic tests. If there are no equality constraints, `χ = 1`.
+algorithmic tests. If there are no equality constraints, `κ = 1`.
 """
 function normalize_fj_multipliers(
     λ0::Float64,
@@ -596,19 +596,19 @@ function normalize_fj_multipliers(
         return (
             ok = false,
             reason = "nonfinite_step1_multiplier",
-            chi = NaN,
+            kappa = NaN,
             λ0_bar = NaN,
             λI_bar = similar(λI, 0),
             λE_bar = similar(λE, 0),
         )
     end
 
-    chi = 1.0 + (isempty(λE) ? 0.0 : norm(λE, 1))   # 1-norm, matching eq. (6) of the paper
-    if !isfinite(chi) || chi < 1.0
+    kappa = 1.0 + (isempty(λE) ? 0.0 : norm(λE, 1))   # 1-norm, matching eq. (6) of the paper
+    if !isfinite(kappa) || kappa < 1.0
         return (
             ok = false,
             reason = "invalid_fj_normalization",
-            chi = chi,
+            kappa = kappa,
             λ0_bar = NaN,
             λI_bar = similar(λI, 0),
             λE_bar = similar(λE, 0),
@@ -618,10 +618,10 @@ function normalize_fj_multipliers(
     return (
         ok = true,
         reason = "",
-        chi = chi,
-        λ0_bar = λ0 / chi,
-        λI_bar = λI ./ chi,
-        λE_bar = λE ./ chi,
+        kappa = kappa,
+        λ0_bar = λ0 / kappa,
+        λI_bar = λI ./ kappa,
+        λE_bar = λE ./ kappa,
     )
 end
 
@@ -1267,7 +1267,7 @@ function solve!(solver::ISMFDSolver)
                   "||cI_+||=$(Printf.@sprintf("%.6e", cIplus_trial)), " *
                   "||cE||=$(Printf.@sprintf("%.6e", cE_trial)), " *
                   "r_nFJ=$(Printf.@sprintf("%.6e", r_trial)), " *
-                  "χ=$(Printf.@sprintf("%.6e", nfj_trial.chi)), " *
+                  "κ=$(Printf.@sprintf("%.6e", nfj_trial.kappa)), " *
                   "R1=$(Printf.@sprintf("%.6e", R1_trial)), " *
                   "R2=$(Printf.@sprintf("%.6e", R2_trial)), " *
                   "Θ=$(Printf.@sprintf("%.6e", theta_trial)), " *
@@ -1344,7 +1344,7 @@ function solve!(solver::ISMFDSolver)
                 R1_tilde = R1_trial,
                 R2_trial = R2_trial,
                 R2_tilde = R2_trial,
-                lambda_chi = nfj_trial.chi,
+                lambda_kappa = nfj_trial.kappa,
                 lambda0_raw = λ0,
                 lambdaI_raw = copy(λI),
                 lambdaE_raw = copy(λE),
@@ -1506,7 +1506,7 @@ function solve!(solver::ISMFDSolver)
             R1_tilde = R1_bar_next,
             R2_trial = R2_trial,
             R2_tilde = R2_bar_next,
-            lambda_chi = nfj_trial.chi,
+            lambda_kappa = nfj_trial.kappa,
             lambda0_raw = λ0,
             lambdaI_raw = copy(λI),
             lambdaE_raw = copy(λE),
@@ -1553,7 +1553,7 @@ function solve!(solver::ISMFDSolver)
                   "||cI_+(tilde_next)||=$(Printf.@sprintf("%.6e", cIplus_bar_next)), " *
                   "||h(tilde_next)||=$(Printf.@sprintf("%.6e", cE_bar_next)), " *
                   "r_nFJ_trial=$(Printf.@sprintf("%.6e", r_trial)), " *
-                  "χ=$(Printf.@sprintf("%.6e", nfj_trial.chi)), " *
+                  "κ=$(Printf.@sprintf("%.6e", nfj_trial.kappa)), " *
                   "R1_tilde=$(Printf.@sprintf("%.6e", R1_bar_next)), " *
                   "R2_tilde=$(Printf.@sprintf("%.6e", R2_bar_next)), " *
                   "r_nFJ_tilde=$(Printf.@sprintf("%.6e", r_bar_next)), " *
