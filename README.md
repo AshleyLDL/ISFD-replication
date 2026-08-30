@@ -118,8 +118,8 @@ carry (η = 0.1/0.9, factors 2 and 1/2, no shrink on reduction iterations);
 acceptance tests (5a)–(5c);
 success = KKT residual ≤ 1e-4 and feasibility ≤ 1e-5 (CUTEst) or the shared
 KKT residual ≤ 1e-4 (QCQP). Per-experiment settings: CUTEst and the
-drinking-water problem use `M_lower=0.1, β=1e-3, θ=500`; QCQP uses
-`M_lower=1e-6, θ=1000, ψ₀ = α‖·‖₁, feas_slack=1e-7` (see
+drinking-water problem use `M_lower=0.1, beta=1e-3, theta=500`; QCQP uses
+`M_lower=1e-6, theta=1000, psi0 = alpha*||x||_1, feas_slack=1e-7` (see
 `scripts/qcqp/README.md`). CUTEst runs the
 exact acceptance test (5b) (`feas_slack=0`).
 

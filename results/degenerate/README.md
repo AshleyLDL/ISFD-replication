@@ -98,7 +98,7 @@ the same geometry. Details in `stable_core/README.md`.
 ## Budgets
 
 All runs use tolerance 1e-6 and the registered configuration
-(M_lower = 0.1, β = 1e-3, θ = 500, proximal-gradient reduction, exact
+(M_lower = 0.1, beta = 1e-3, theta = 500, proximal-gradient reduction, exact
 acceptance test (5b), first-order arm):
 
 | run | iteration cap | time cap per instance |
