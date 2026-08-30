@@ -129,7 +129,8 @@ Full entries in `docs/references.bib`.
   from the authors' code rather than the constants printed in the paper (see
   the header of `scripts/waternet/waternet.jl`).
 * **[Boob2024]** D. Boob, Q. Deng, G. Lan, *Level constrained first order
-  methods for function constrained optimization*, Mathematical Programming.
+  methods for function constrained optimization*, Mathematical Programming
+  209 (2025) 1--61.
   Source of the QCQP instances (Section 8.1) and of the LCPG method the QCQP
   experiment compares against; `scripts/qcqp/qcqp_lib.jl` ports their reference
   implementation.
