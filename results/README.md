@@ -25,19 +25,19 @@ platform we ran.
 
 * `raw_{PG,GN,PL}_{fo,sob}/<PROBLEM>.csv` — one row per (problem, variant)
   cell, exactly as written by `scripts/cutest/run_cutest.jl`. 6 × 344 = 2064
-  cells (`PL` is the paper's ProxLin reduction). `fo` = the scalar-regularized formulation, `sob` = the
-  curvature-enhanced variant (second-order subproblem and the matching
-  acceptance tests (5a)/(5c)). `python3 scripts/cutest/aggregate.py` turns
+  cells. File-name tokens: `PL` = the paper's ProxLin reduction, `fo` = the
+  scalar-regularized formulation, `sob` = the curvature-enhanced variant
+  (second-order subproblem and the matching acceptance tests (5a)/(5c)). `python3 scripts/cutest/aggregate.py` turns
   them into the benchmark table:
 
-  | variant | success / 344 |
+  | reduction, formulation | success / 344 |
   |---|---|
-  | PG-fo | 259 |
-  | PG-sob | 265 |
-  | GN-fo | 265 |
-  | GN-sob | 276 |
-  | ProxLin-fo (`PL` in file names) | 282 |
-  | ProxLin-sob (`PL` in file names) | 294 |
+  | PG, scalar-regularized | 259 |
+  | PG, curvature-enhanced | 265 |
+  | GN, scalar-regularized | 265 |
+  | GN, curvature-enhanced | 276 |
+  | ProxLin, scalar-regularized | 282 |
+  | ProxLin, curvature-enhanced | 294 |
 
 * `fo_so_iterations_{PG,GN,PL}.csv` — per-problem iteration counts of the
   scalar versus curvature-enhanced runs (rebuilt from the raw cells by
