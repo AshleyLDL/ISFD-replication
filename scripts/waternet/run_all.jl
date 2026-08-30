@@ -6,7 +6,7 @@
 # Runs ISMFD and IPOPT (with and without bound relaxation).
 #
 # Writes (repo-level):
-#   results/waternet/dual_trajectories.csv   (long: solver, iter, y_norm)
+#   results/waternet/dual_trajectories.csv   (long: solver, iter, lambda_E_norm = ||lambda_hat_E||_inf)
 #   results/waternet/summary.csv             (Table-1 style: iters, max_dual)
 #
 # Run:  julia --project=scripts scripts/waternet/run_all.jl
@@ -43,14 +43,14 @@ function main()
     push!(runs, ("Ipopt w/ perturb", p1_it, p1_y))
 
     open(joinpath(RESULTS, "dual_trajectories.csv"), "w") do io
-        println(io, "solver,iter,y_norm")
+        println(io, "solver,iter,lambda_E_norm")
         for (name, its, ys) in runs, j in eachindex(its)
             @printf(io, "%s,%d,%.16g\n", name, its[j], ys[j])
         end
     end
     open(joinpath(RESULTS, "summary.csv"), "w") do io
         println(io, "solver,iterations,max_dual")
-        println("\nSummary (max dual = ||y||_inf over last 20% of iterations):")
+        println("\nSummary (max dual = ||lambda_hat_E||_inf over last 20% of iterations):")
         for (name, its, ys) in runs
             @printf(io, "%s,%d,%.6g\n", name, length(its), tail_max(ys))
             @printf("  %-18s  iters=%-4d  max_dual=%.6g\n", name, length(its), tail_max(ys))
