@@ -77,8 +77,10 @@ node we tested.
   by `scripts/qcqp/dump_paper_exact_instances.py` (numpy seed 111, re-seeded
   per dimension; the convex and nonconvex generators share the same draws).
 * `cells_companion/cell_{cvx,ncvx}_n<N>_s<SEED>.csv` — cells on instances
-  from the authors' released generator (their code's settings, which differ
-  from the paper text in m and the D ranges).
+  from the authors' released generator, whose settings differ from the paper
+  text in two parameters: m = 9 for the convex variant, and D ~ U(0.001, 100)
+  (convex) / U(1, 1000) (nonconvex). Side-by-side of the two sets and the
+  full generation construction: `results/qcqp/README.md`.
 * `qcqp_summary.csv` — all cells of both campaigns in one table
   (`python3 scripts/qcqp/aggregate.py`).
 * `tables.tex` — the paper's two comparison tables
@@ -96,7 +98,7 @@ fixed-point residual at 1e-4 (`shared_residual` in
 method returns), the same Clarabel subproblem tolerance 1e-10, LCPG's stepsize
 constants `L_i` computed by the authors' own ARPACK call, and a warm-up of both
 solvers before the timed run so no reported time contains Julia's first-call
-compilation. See `scripts/qcqp/README.md` for the feasibility protocol
+compilation. See `scripts/qcqp/README.md` for the feasibility tolerance
 (`feas_slack = 1e-7`) and the evidence that the pass/fail outcomes do not depend
 on it.
 
