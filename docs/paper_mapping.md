@@ -100,7 +100,7 @@ The residual is evaluated with two multiplier normalizations, as in the
 paper:
 
 * `r_fj` — the Fritz–John residual, with the multipliers on the simplex
-  $`\lambda_0 + \sum_{i \in \mathcal I} \lambda_i = 1`$;
+  $`\lambda_0 + \sum_{i \in \mathcal I} \lambda_i = 1`$.
 * `kkt_residual` — the KKT residual, with objective weight $1$ and the
   KKT-scaled multipliers $`\widehat\lambda = \lambda/\lambda_0`$.
 
