@@ -88,7 +88,7 @@ fig.legend(handles=handles, loc="upper center", ncol=3, fontsize=5.6,
            frameon=False, bbox_to_anchor=(0.5, 0.965), handletextpad=0.3,
            columnspacing=1.0)
 fig.subplots_adjust(top=0.90)
-for name in ("results/cutest/figures/scatter_fo_sob_dots_v3.pdf", "results/cutest/figures/scatter_fo_sob_dots_v3.png"):
+for name in ("results/cutest/figures/scatter_scalar_vs_curvature.pdf", "results/cutest/figures/scatter_scalar_vs_curvature.png"):
     fig.savefig(name, dpi=300, bbox_inches="tight")
 plt.close(fig)
 
@@ -132,6 +132,6 @@ for hax in haxes:
     hax.yaxis.set_major_formatter(PercentFormatter(decimals=0))
 haxes[1].set_xlabel("iteration ratio (left of `=': curvature-enhanced needs more)",
                     fontsize=6, labelpad=1.5)
-for name in ("results/cutest/figures/ratio_bars_pct_v2.pdf", "results/cutest/figures/ratio_bars_pct_v2.png"):
+for name in ("results/cutest/figures/iteration_ratio_histograms.pdf", "results/cutest/figures/iteration_ratio_histograms.png"):
     fig.savefig(name, dpi=300, bbox_inches="tight")
 print("saved both split figures")
