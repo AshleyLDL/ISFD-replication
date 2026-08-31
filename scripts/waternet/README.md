@@ -21,6 +21,12 @@ of `waternet.jl`.
 | `certify.jl` | the residual and multiplier cells of the paper's table, checked against the analytic optimum → `results/waternet/certify.log` |
 | `lambda0_sweep.jl` | 56 starting points × {reselection off, on}, showing the conclusions do not depend on x⁰ |
 
+## Stopping tolerances
+
+ISMFD runs with ε_stat = ε_feas = 10⁻⁶. Ipopt runs with `tol = 1e-6`
+(and `acceptable_iter = 99999`, so its looser "acceptable" exit is
+disabled).
+
 ## Initialization (paper: ISMFD at w⁰ = 10⁻²·1₆, Ipopt shifted there by bound_push)
 
 The two solvers reach that starting point differently. ISMFD is passed

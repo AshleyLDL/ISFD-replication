@@ -12,6 +12,10 @@ In pipeline order:
 | `build_iteration_comparison.py` | join scalar and curvature runs per problem → `scalar_vs_curvature_iterations_{PG,GN,PL}.csv` (figure inputs) |
 | `anchors.jl` | re-run two campaign cells (READING6: PG scalar, TRO3X3: ProxLin curvature) to verify your machine reproduces the shipped rows |
 
+**Stopping criterion**: every run stops on the KKT residual at 1e-4; a
+cell counts as solved when additionally the final infeasibility is at
+most 1e-5.
+
 Output layout and column legends: `results/cutest/README.md`.
 
 ## Running

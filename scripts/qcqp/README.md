@@ -1,18 +1,40 @@
 # QCQP comparison: ISMFD vs LCPG
 
-`run_qcqp.jl <setting> <n> <seed> <out.csv>` runs one instance cell — both solvers on
-the same `.mat` instance under `data/qcqp_instances/`, graded by the shared
-fixed-point residual of eq. (10) (`shared_residual` in `qcqp_lib.jl`).
+| script | role |
+|---|---|
+| `run_qcqp.jl` | solve one instance cell: both methods on the same `.mat` instance → one cell CSV |
+| `qcqp_lib.jl` | shared library: instance loading, the shared fixed-point residual (`shared_residual`), and LCPG (a Julia translation of the Python reference implementation of [Boob2025]) |
+| `dump_paper_exact_instances.py` | generate the paper-setting instances bit-exactly (numpy seed 111) |
+| `check_lmax.jl` | verify LCPG's ARPACK stepsize constants against exact spectral norms |
+| `aggregate.py` | all cells → `results/qcqp/qcqp_summary.csv` |
+| `make_tables.py` | paper-setting cells → `results/qcqp/tables.tex` (`--code` builds the code-setting tables) |
+
+**Stopping criterion**: both methods stop when the shared fixed-point KKT
+residual is at most 1e-4, and both solve their Clarabel subproblems at
+tolerance 1e-10.
+
+## Running
+
+```
+python3 scripts/qcqp/dump_paper_exact_instances.py
+julia --project=scripts scripts/qcqp/run_qcqp.jl pcvx 500 1 results/qcqp/cells_paper/cell_pcvx_n500_s1.csv
+python3 scripts/qcqp/aggregate.py
+python3 scripts/qcqp/make_tables.py > results/qcqp/tables.tex
+```
+
+Settings: `pcvx`/`pncvx` (paper setting), `cvx`/`ncvx` (code setting).
+The full campaign runs settings × n in {500, 1000, 2000, 3000, 4000} ×
+seeds 1..5.
 
 ## Instances
 
-`dump_paper_exact_instances.py` generates the paper's instances
+`dump_paper_exact_instances.py` generates the paper-setting instances
 (`data/qcqp_instances/instances_paper_{cvx,ncvx}`): m = 10 quadratic
-components per the text of [Boob2025], Section 8.1, D ~ U[0,100], numpy
+constraints per the text of [Boob2025], Section 8.1, D ~ U[0, 100], numpy
 seed 111 re-seeded per dimension, convex/nonconvex paired draws. The
 `instances_boob*` directories hold the code-setting instances from the
-generator of [Boob2025] (obtained from the authors on request). Results: `results/qcqp/cells_paper`
-(paper tables) and `results/qcqp/cells_code`.
+generator of [Boob2025] (obtained from the authors on request). Results:
+`results/qcqp/cells_paper` (paper tables) and `results/qcqp/cells_code`.
 
 ## Feasibility and the acceptance-test tolerance (paper: "remain feasible")
 
