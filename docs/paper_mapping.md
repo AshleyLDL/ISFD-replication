@@ -126,8 +126,8 @@ implementation and keeps their algorithmic choices:
 * level initialization `η⁰_i = 10⁻³ c_i(x⁰)` and the summable schedule
   `δ_{k,i} = −η⁰_i/((k+1)(k+2))`, i.e. `η^k_i = η⁰_i/(k+1) → 0`.
 
-Protocol shared by both methods: stopping on the same fixed-point KKT
-residual at 1e-4, and Clarabel subproblems at the same 1e-10 tolerance.
+Both methods use the same stopping criterion — the fixed-point KKT residual
+at 1e-4 — and solve their Clarabel subproblems at the same 1e-10 tolerance.
 See `results/README.md`.
 
 ## References for the reproduced test problems
