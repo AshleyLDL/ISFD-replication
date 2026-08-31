@@ -1,0 +1,48 @@
+# Drinking-water network results: how to read these files
+
+## `certify.log` — the paper's table
+
+Every cell of the paper's water-network table, from single uncapped solves:
+ISMFD (3 iterations, stopping criterion met, fixed-point residual
+1.6e-7) and two Ipopt runs. **The Ipopt iteration counts are failure
+points, not convergence**: `Feasible_Point_Found` after 6 iterations
+(`bound_relax_factor = 0`) and `Error_In_Step_Computation` after 27
+(default options) are abort statuses — at the returned points the shared
+fixed-point residual is 2.2e+8 and 3.1e-4, far from the 1e-6 tolerance.
+Regenerate with `julia --project=scripts scripts/waternet/certify.jl`.
+
+## `dual_trajectories.csv` — dual norms along the way
+
+Column `lambda_hat_E_inf` is the equality-multiplier norm at each recorded
+step. The two solver types are recorded differently:
+
+* **ISMFD rows**: the per-iteration history of one run — it stops at
+  iteration 3 with the norm at 0.585.
+* **Ipopt rows**: Ipopt does not expose per-iteration multipliers, so row
+  `iter = k` is a *separate fresh solve capped at* `max_iter = k`, for
+  k = 0..60 (the extraction method of [HaeserHinderYe2021], grid chosen to
+  match their figure). `iter` is therefore the cap, not a termination
+  count. Once k passes the run's natural failure point (6 and 27), every
+  capped solve dies at the same place and returns the same point — the
+  curve is flat from there on.
+
+The wild swings across adjacent caps in the `Ipopt w/o perturb` rows
+(0 → 1.8e4 → 4.8e8 → 3.0e15 → 3.0e14 → 0 → 44.8 → 3.0e14) are the
+finding, not noise: the multiplier set is unbounded, and where a capped
+interior-point run lands on it is uncontrolled. ISMFD's three rows climb
+monotonically to the bounded value 0.585.
+
+## `summary.csv` — roll-up of the trajectory run
+
+Per solver: `iterations` counts the recorded points of the trajectory grid
+above (61 for the Ipopt arms — not their own termination counts, which are
+in `certify.log`), and `max_dual` is the maximum of `lambda_hat_E_inf`
+over the last 20% of recorded points.
+
+## `lambda0_sweep.csv` — 56-start robustness sweep
+
+56 starting points × {reselection off, on}. Column legend:
+`results/README.md`, waternet section.
+
+All four files are written by `scripts/waternet/run_all.jl`,
+`certify.jl`, and `lambda0_sweep.jl`.
