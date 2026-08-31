@@ -16,7 +16,7 @@ The code uses the paper's symbols directly.
 | $\ell \le x \le u$ | `lvar`, `uvar` | variable bounds |
 | $F = f + \psi_0$ | `F_value`, `psi0` | composite objective: smooth $f$ plus the simple convex term $\psi_0$ |
 | $(\lambda_0, \lambda_{\mathcal I}, \lambda_{\mathcal E})$ | `λ0`, `λI`, `λE` | Fritz–John multipliers of the Step-1 subproblem |
-| $(\bar\lambda_0, \bar\lambda_{\mathcal I}, \bar\lambda_{\mathcal E})$ | `lambda0_bar`, `lambdaI_bar`, `lambdaE_bar` | the same, normalized by $\kappa = 1 + \Vert\lambda_{\mathcal E}\Vert_1$ (history fields) |
+| $(\overline{\lambda}_0, \overline{\lambda}_{\mathcal I}, \overline{\lambda}_{\mathcal E})$ | `lambda0_bar`, `lambdaI_bar`, `lambdaE_bar` | the same, normalized by $\kappa = 1 + \Vert\lambda_{\mathcal E}\Vert_1$ (history fields) |
 | $\hat\lambda_{\mathcal I} = \lambda_{\mathcal I}/\lambda_0$, $\hat\lambda_{\mathcal E} = \lambda_{\mathcal E}/\lambda_0$ | `yI`, `yE` | KKT-scaled multipliers, formed wherever a KKT quantity is computed or reported |
 | $c^+(x)$ | `tau_func`, `reduction_residual` | the violation vector of Step 3. The code stacks it as $`\tau(x) = [c_{\mathcal I}\,;\; c_{\mathcal E}\,;\; -c_{\mathcal E}]`$ so that a single positive part covers both constraint types: $`\Vert\tau(x)_+\Vert = \Vert c^+(x)\Vert`$, and the reduction merit $`\upsilon(x) = \tfrac12\Vert c^+(x)\Vert^2`$ is $`\tfrac12\Vert\tau(x)_+\Vert^2`$. $\tau$ is an implementation device, not paper notation. |
 | $`c(x) = [(c_{\mathcal I}(x))_+ \,;\; c_{\mathcal E}(x)]`$ | `feasibility_vector` | the stacked feasibility vector of the acceptance tests |
@@ -54,7 +54,7 @@ constraints" would therefore be wrong.
 | $\varepsilon$ ($\varepsilon_{\mathrm{feas}}, \varepsilon_{\mathrm{stat}}$) | `ε` or `eps_feas`/`eps_stat` | stopping tolerances |
 | — | `termination` | `:fj` normalized Fritz–John residual, `:kkt` KKT residual, `:both` |
 | — | `second_order` | `false` = scalar-regularized formulation, `true` = curvature-enhanced variant (second-order subproblem and the matching acceptance tests (5a)/(5c)) |
-| — | `reselect_multipliers` | opt-in, reporting-only: re-pick the dual certificate as the max-$\bar\lambda_0$ point of the subproblem's dual optimal face (used by the drinking-water $\lambda_0$ sweep; the trajectory is bit-for-bit unchanged) |
+| — | `reselect_multipliers` | opt-in, reporting-only: re-pick the dual certificate as the max-$\overline{\lambda}_0$ point of the subproblem's dual optimal face (used by the drinking-water $\lambda_0$ sweep; the trajectory is bit-for-bit unchanged) |
 
 Every unicode keyword has an ASCII alias: `beta`, `theta`, `tau`,
 `gamma_tau`, `epsilon`. If both spellings are passed, the ASCII name
