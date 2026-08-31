@@ -4,7 +4,7 @@ The degenerate instance of Haeser, Hinder and Ye (Math. Program. 186, 2021;
 `HaeserHinderYe2021` in `docs/references.bib`). MFCQ fails at the optimum, so
 the multiplier set is unbounded and an interior-point method that drives primal
 feasibility faster than its barrier parameter must let ‖y‖∞ diverge. ISMFD
-returns a bounded certificate in three steps.
+returns bounded multipliers in three steps.
 
 We reproduce the instance from the authors' **code** (supply 1, demands
 0.5/0.5), not the constants printed in their eq. (27) — only the code instance
@@ -18,7 +18,7 @@ of `waternet.jl`.
 | `waternet.jl` | the problem, as an `ADNLPModel` (ISMFD) and a JuMP model (Ipopt) |
 | `recorders.jl` | per-iteration dual-trajectory recorder for each solver |
 | `run_all.jl` | runs ISMFD and Ipopt (with and without bound relaxation) → `results/waternet/` |
-| `certify.jl` | the certificate cells of the paper's table, checked against the analytic optimum → `results/waternet/certify.log` |
+| `certify.jl` | the residual and multiplier cells of the paper's table, checked against the analytic optimum → `results/waternet/certify.log` |
 | `lambda0_sweep.jl` | 56 starting points × {reselection off, on}, showing the conclusions do not depend on x⁰ |
 
 ## Initialization (paper: "both methods are initialized at w⁰ = 10⁻²·1")

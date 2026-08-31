@@ -27,11 +27,11 @@ over all 50 campaign cells:
   (worst stacked 2-norm along any trajectory: 2.2e-7);
 * every returned point is feasible to below 1e-10.
 
-The certification outcome does **not** depend on the tolerance: an A/B rerun
+The pass/fail outcome does **not** depend on the tolerance: an A/B rerun
 with `feas_slack = 0` (the exact test (5b)) on the same Linux cluster
-certifies the same 49 of 50 cells, with the same single nonconvex n=500
+passes the same 49 of 50 cells, with the same single nonconvex n=500
 miss. The tolerance is kept because the exact test is numerically fragile
-at the largest sizes — one n=3000 cell then certifies by only 8 parts per
+at the largest sizes — one n=3000 cell then passes by only 8 parts per
 million of the 1e-4 threshold, and on macOS one convex n=4000 cell fails
 outright — whereas under `feas_slack = 1e-7` the campaign results reproduce
 identically on every platform we ran (macOS-ARM medians match the Linux

@@ -1,7 +1,7 @@
 # Degenerate multiplier families — isolated experiment harness
 
 Does ISMFD survive on problems where MFCQ fails at the solution but a
-bounded (Fritz–John) certificate still exists — and how does Ipopt behave
+bounded (Fritz–John) multiplier still exists — and how does Ipopt behave
 on the same instances? This harness is fully isolated: it never modifies
 the ISMFD algorithm or its published parameters (the solver is constructed
 exactly as in `scripts/cutest/run_cutest.jl`, scalar-regularized

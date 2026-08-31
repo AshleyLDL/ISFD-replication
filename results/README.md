@@ -61,7 +61,7 @@ depends on how fast the node was during the 3600 s budget. In addition, the
 matrix-vector products) whose last-bit rounding differs across CPU
 generations: sob cells reproduce bit-for-bit on the same node type, but can
 differ in the last digits across types, and one razor-edge cell flips with
-the node generation — DIXCHLNG (PG-sob) certifies in 450 iterations in the
+the node generation — DIXCHLNG (PG-sob) solves in 450 iterations in the
 shipped tree (Xeon Gold nodes; this is the run counted in PG-sob = 265),
 while the same code on an older Xeon generation instead fails at the
 iteration cap with residual 1.118e-4. The published counts are the outputs
@@ -97,7 +97,7 @@ method returns), the same Clarabel subproblem tolerance 1e-10, LCPG's stepsize
 constants `L_i` computed by the authors' own ARPACK call, and a warm-up of both
 solvers before the timed run so no reported time contains Julia's first-call
 compilation. See `scripts/qcqp/README.md` for the feasibility protocol
-(`feas_slack = 1e-7`) and the evidence that certification does not depend
+(`feas_slack = 1e-7`) and the evidence that the pass/fail outcomes do not depend
 on it.
 
 ISMFD's iteration counts are bit-identical across independent runs on the
@@ -123,6 +123,6 @@ finishes near the iteration cap.
 The full degenerate test suite behind the paper's appendix theorem on the
 maximum-λ̄₀ selection (the paper itself presents only the water network).
 **Start with `degenerate/README.md`** — it organizes the 61 problems into
-the theorem's 2×2 taxonomy (certificate existence × uniform surjectivity)
+the theorem's 2×2 taxonomy (multiplier existence × uniform surjectivity)
 with one worked representative per cell. `theorem_check/` holds the
 per-instance verification of the assumption.

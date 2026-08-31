@@ -1,7 +1,7 @@
 # Degenerate test problems — start here
 
 61 problems (60 stable-core instances + the paper's drinking-water network)
-probing when ISMFD's multiplier certificate stays healthy under constraint
+probing when ISMFD's multiplier estimate stays healthy under constraint
 degeneracy. The paper presents only the drinking-water network; this
 directory holds the full suite behind the appendix theorem on the
 maximum-λ̄₀ selection.
@@ -11,9 +11,9 @@ maximum-λ̄₀ selection.
 The theorem's assumption has two working parts, and every instance lands in
 one cell of the resulting 2×2 table:
 
-* **strict limiting certificate** — at the limit point there is a
-  certificate with λ₀ > 0, strictly positive on the active branches/faces;
-* **uniform surjectivity** — the certifying core (objective gradient,
+* **strict limiting multiplier** — at the limit point there is an FJ
+  multiplier vector with λ₀ > 0, strictly positive on the active branches/faces;
+* **uniform surjectivity** — the core matrix (objective gradient,
   active constraint gradients, active box normals, plus the normalization
   row) spans ℝⁿ⁺¹ with a uniform smallest singular value along the
   trajectory tail.
@@ -23,12 +23,12 @@ budget) for outcomes and the theorem check for hypotheses.
 
 | | surjectivity holds | surjectivity fails |
 |---|---|---|
-| **certificate exists** | **guaranteed bounded** (the theorem): drinking-water network, P6_3, P8_1–3, ctrl_I_2/4 — selected λ̄₀ ∈ [0.14, 0.67] | **no guarantee, both outcomes occur**: bounded (P1, P2, P5, P6_5, P7_1/4, P8_4–6, ctrl_I_1/3, and — after long transients — P4_1–4, P7_2/5 with λ̄₀ = 0.21–0.46) *and* collapsed (traps — certificate condition holds only vacuously) |
-| **certificate fails** | collapse (ctrl_III_3) | **collapse**: Tier III (the KKT multiplier set is *empty*) |
+| **multiplier exists** | **guaranteed bounded** (the theorem): drinking-water network, P6_3, P8_1–3, ctrl_I_2/4 — selected λ̄₀ ∈ [0.14, 0.67] | **no guarantee, both outcomes occur**: bounded (P1, P2, P5, P6_5, P7_1/4, P8_4–6, ctrl_I_1/3, and — after long transients — P4_1–4, P7_2/5 with λ̄₀ = 0.21–0.46) *and* collapsed (traps — the multiplier condition holds only vacuously) |
+| **no such multiplier** | collapse (ctrl_III_3) | **collapse**: Tier III (the KKT multiplier set is *empty*) |
 
 For P4_1–4 and P7_2/5 the 20k-budget theorem check ran mid-transient
 (the active support had not settled), so its hypothesis verdicts are not
-informative for them; at the campaign budget all six certify
+informative for them; at the campaign budget all six end with healthy λ̄₀
 (`stable_core/ADDENDUM_longbudget.md`).
 
 The three lessons the table encodes:
@@ -45,7 +45,7 @@ The three lessons the table encodes:
 
 **Summary.** In the tested degenerate families, every observed collapse of
 the selected λ̄₀ coincided with failure of either the uniform-surjectivity
-condition or the strict limiting-certificate condition. No collapse was
+condition or the strict limiting-multiplier condition. No collapse was
 observed in the instances whose computed tails satisfied all corresponding
 diagnostics. At the same time, several instances outside the scope of the
 theorem still had selected λ̄₀ bounded away from zero, illustrating that
@@ -55,7 +55,7 @@ the conditions are not necessary.
 
 **P6_3** (guaranteed cell; also the clearest returned-vs-selected example):
 min ½h₁ + (1, .5, .25, 2)ᵀv s.t. h₁ = 0, h₁² = 0, v ≥ 0, with
-h₁(x) = u₁(1+φ(x)²). The solver's returned certificate has λ̄₀ ≈ 3·10⁻⁴;
+h₁(x) = u₁(1+φ(x)²). The solver's returned multipliers have λ̄₀ ≈ 3·10⁻⁴;
 the max-λ̄₀ selection over the same dual face gives λ̄₀ = 2/3.
 
 **P1_1** (bounded without guarantee): min 1.5h₁ + 2h₂ + v + w² s.t.
@@ -70,7 +70,7 @@ the objective weight along the trajectory and the selected λ̄₀ collapses.
 
 **ctrl_III_2** (no KKT multiplier exists): min −0.6(x₁−½x₂) + ½‖x‖²
 s.t. (x₁−½x₂)³ = 0. At x* = 0 the constraint gradient vanishes while
-∇f(0) ≠ 0: only the abnormal Fritz–John certificate exists, and λ̄₀
+∇f(0) ≠ 0: only the abnormal Fritz–John multiplier exists, and λ̄₀
 correctly collapses (5·10⁻⁴).
 
 ## ISMFD vs Ipopt on the same 60 problems
@@ -116,11 +116,11 @@ the taxonomy's claims (see the note at the end).
 ## Where everything lives
 
 * `theorem_check/` — per-instance verification of the assumption
-  (support/face stability, σ_min of the certifying matrix, certificate
+  (support/face stability, σ_min of the core matrix, multiplier
   margin LPs, reselection probes) and the findings; regenerate with
   `julia --project=scripts scripts/degenerate/theorem_check.jl`.
 * `stable_core/` — the 60-instance campaign (runs, trajectories, offline
-  dual diagnostics) and the C1–C7 pre-solver certification.
+  dual diagnostics) and the C1–C7 pre-solver checks.
 * `pilot/`, `breadth/`, `sweep/`, `conclusion_test/` — earlier layers of
   the experiment (development history; superseded by the stable-core
   suite for the taxonomy above).
@@ -131,7 +131,7 @@ the taxonomy's claims (see the note at the end).
 Fourteen Tier-II instances end at the 200k cap (P3_1–6, P4_5/6,
 P6_1/2/4/6, P7_3, P7_6; ctrl_III_3 also caps but is classified above).
 They sit outside the theorem's standing assumption — no convergent
-subsequence with M_k‖d^k‖ → 0 to certify — and are excluded from the
+subsequence with M_k‖d^k‖ → 0 to which the theorem applies — and are excluded from the
 table's hypothesis claims, although several still show healthy λ̄₀ at
 the cap. The mechanism (an M-locked primal stall on opposing-pair
 templates) is characterized in `stable_core/ADDENDUM_longbudget.md`.

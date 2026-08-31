@@ -16,7 +16,7 @@ The solver implements the IS-MFD algorithm with the trust-region-ratio warm
 start of the regularization weight M, three feasibility-reduction mechanisms
 (proximal gradient, regularized Gauss–Newton, prox-linear) sharing one reduction
 line search, and the optional curvature-enhanced variant (second-order subproblem with the matching acceptance tests).
-Stationarity is certified by normalized Fritz–John and KKT residuals whose
+Stationarity is measured by normalized Fritz–John and KKT residuals whose
 stationarity term is the fixed-point residual of a unit proximal-gradient
 step (see the paper's setup section).
 
@@ -85,7 +85,7 @@ Two further checks that back up claims in the text rather than a table:
 
 ```
 julia --project=scripts scripts/cutest/anchors.jl      # two campaign rows (see note above)
-julia --project=scripts scripts/waternet/lambda0_sweep.jl   # 56 starts, certified reselection
+julia --project=scripts scripts/waternet/lambda0_sweep.jl   # 56 starts, reselection sweep
 ```
 
 `results/` already contains the raw outputs used in the paper, so every table
