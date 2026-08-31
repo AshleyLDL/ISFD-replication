@@ -5,10 +5,10 @@ Two instance sets:
 | | **paper set** | **companion set** |
 |---|---|---|
 | instances follow | the *text* of Boob, Deng & Lan, Section 8.1 | the authors' *code* (obtained on request) |
-| m (constraints) | 10 for both variants | 9 (convex variant) |
-| D diagonal | U[0, 100] for both variants | U(0.001, 100) convex, U(1, 1000) nonconvex |
+| m (constraints) | 10 convex / 10 nonconvex | 9 convex / 10 nonconvex |
+| D diagonal | U[0, 100] convex / U[0, 100] nonconvex | U(0.001, 100) convex / U(1, 1000) nonconvex |
 | per-instance cells | `cells_paper/` | `cells_companion/` |
-| stepsize audit | `lmax_check_paper.csv` | `lmax_check_companion.csv` |
+| LCPG stepsize check | `lmax_check_paper.csv` | `lmax_check_companion.csv` |
 | role | behind the paper's two QCQP tables | side-by-side comparability with the numbers printed in Boob et al. |
 
 ## How the instances are generated
@@ -41,6 +41,11 @@ Aggregates over the cells:
   `scripts/qcqp/make_tables.py` (`--companion` builds the companion version);
 * `qcqp_summary.csv` — per-(setting, n) means over the five seeds, all four
   settings in one file.
+* `lmax_check_*.csv` — one row per instance matrix: LCPG's stepsize needs
+  the largest eigenvalue `L_i` of each `Q_i`, which the authors' code
+  estimates with ARPACK; these files compare every estimate against the
+  exact spectral norm (`scripts/qcqp/check_lmax.jl`). Worst relative gap
+  across all matrices: about 5e-10, so LCPG's step sizes were sound.
 
 Comparison setup (stopping criterion, feasibility tolerance, LCPG
 translation): `scripts/qcqp/README.md`.

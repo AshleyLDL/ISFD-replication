@@ -79,7 +79,7 @@ node we tested.
 * `cells_companion/cell_{cvx,ncvx}_n<N>_s<SEED>.csv` — cells on instances
   from the authors' generator (not publicly released; obtained from the
   authors on request), whose settings differ from the paper
-  text in two parameters: m = 9 for the convex variant, and D ~ U(0.001, 100)
+  text in two parameters: m = 9 for the convex variant (10 nonconvex), and D ~ U(0.001, 100)
   (convex) / U(1, 1000) (nonconvex). Side-by-side of the two sets and the
   full generation construction: `results/qcqp/README.md`.
 * `qcqp_summary.csv` — all cells of both campaigns in one table
