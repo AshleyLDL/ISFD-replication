@@ -13,3 +13,26 @@ In pipeline order:
 | `anchors.jl` | re-run two campaign cells (READING6: PG scalar, TRO3X3: ProxLin curvature) to verify your machine reproduces the shipped rows |
 
 Output layout and column legends: `results/cutest/README.md`.
+
+## Running
+
+One cell, as a quick sanity check (expected output in the root README):
+
+```
+ARM=fo julia --project=scripts scripts/cutest/run_cutest.jl READING6 PG /tmp/r6.csv
+```
+
+The full campaign on a SLURM cluster — one submission per (reduction,
+formulation) arm, six in total:
+
+```
+sbatch --export=ALL,REST=PG,ARM=fo --array=1-344 scripts/cutest/run_cutest.sbatch
+```
+
+with `REST` in `{PG, GN, PL}` and `ARM` in `{fo, sob}`. After the campaign:
+
+```
+python3 scripts/cutest/aggregate.py                    # benchmark table
+python3 scripts/cutest/build_iteration_comparison.py   # figure input CSVs
+python3 scripts/figures/make_scatter_split.py          # the two figures
+```
