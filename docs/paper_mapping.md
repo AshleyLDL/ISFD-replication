@@ -40,8 +40,6 @@ the two squared positive parts reconstructs $`c_{\mathcal E}^2`$ exactly.
 Concretely, `tau_func` is the closure `x -> reduction_residual(nlp, x)`
 that the solver passes to `solve_reduction`, and `tau_jac` returns the
 stacked Jacobian $`[J_{\mathcal I}; J_{\mathcal E}; -J_{\mathcal E}]`$.
-The three reduction schemes receive only $\tau$ and therefore contain no
-inequality-versus-equality logic.
 
 ## Solver constructor (`ISMFDSolver`, `src/solver.jl`)
 
