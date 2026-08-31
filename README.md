@@ -12,7 +12,7 @@ accompanying the paper
 > Georgia Institute of Technology, Atlanta, Georgia 30332
 > (dli620@gatech.edu, Johannes.Milz@isye.gatech.edu)
 
-The solver implements the IS-MFD algorithm with the trust-region-ratio warm
+The solver implements the ISMFD algorithm with the trust-region-ratio warm
 start of the regularization weight M, three feasibility-reduction mechanisms
 (proximal gradient, regularized Gauss–Newton, prox-linear) sharing one reduction
 line search, and the optional curvature-enhanced variant (second-order subproblem with the matching acceptance tests).
