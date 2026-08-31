@@ -1,10 +1,13 @@
-# Anchor test: the cleaned solver must reproduce the campaign rows --
+# Anchor test: the shipped solver must reproduce the campaign rows --
 # iteration counts and verdicts exactly on any platform; residual digits
 # exactly on the campaign's Linux x86-64 nodes (last digits are
-# platform-dependent).
+# platform-dependent). Exits with an error on mismatch; run by the CI job
+# "anchor cells reproduce".
 # READING6 (PG, scalar):  campaign record = 808 iterations, kkt 9.943276e-05.
 # TRO3X3  (PL, curvature): campaign record = 608 iterations, kkt 9.868784e-05.
 using CUTEst, NLPModels, ISMFD, Printf
+
+const EXPECTED = Dict("READING6" => (true, 808), "TRO3X3" => (true, 608))
 function run_anchor(name, rest, arm; maxit=50000, tlim=3600.0)
     nlp = CUTEstModel{Float64}(name; decode=false)
     try
@@ -21,6 +24,10 @@ function run_anchor(name, rest, arm; maxit=50000, tlim=3600.0)
         @printf("%s %s-%s: success=%s iters=%d kkt=%.6e infeas=%.3e f=%.10e\n",
             name, rest, arm, r.success, r.iterations, last.kkt_residual,
             last.infeas_trial, r.f_val)
+        exp_ok, exp_iters = EXPECTED[name]
+        (r.success == exp_ok && r.iterations == exp_iters) || error(
+            "anchor mismatch for $name: got success=$(r.success), " *
+            "iters=$(r.iterations); campaign record: success=$exp_ok, iters=$exp_iters")
     finally
         finalize(nlp)
     end

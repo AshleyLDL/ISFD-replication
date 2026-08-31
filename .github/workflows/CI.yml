@@ -79,6 +79,26 @@ jobs:
           echo "drivers import: $PKGS"
           julia --project=scripts -e "using Pkg; Pkg.instantiate(); using $PKGS; println(\"scripts environment OK\")"
 
+  # Two campaign cells re-run end to end: proves the environment can decode
+  # CUTEst problems and the solver reproduces the shipped rows (iterations
+  # and verdict; residual digits are platform-dependent).
+  anchors:
+    name: anchor cells reproduce
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12'
+      - uses: julia-actions/cache@v2
+      - name: Instantiate the scripts environment
+        run: julia --project=scripts -e 'using Pkg; Pkg.instantiate()'
+      - name: Decode the anchor problems
+        run: julia --project=scripts -e 'using CUTEst; finalize(CUTEstModel{Float64}("READING6")); finalize(CUTEstModel{Float64}("TRO3X3"))'
+      - name: Re-run the anchor cells against the campaign records
+        run: julia --project=scripts scripts/cutest/anchors.jl
+
   # Static checks: every script must parse.
   syntax:
     name: scripts parse

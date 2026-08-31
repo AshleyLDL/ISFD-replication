@@ -83,7 +83,7 @@ per-variant success counts of the benchmark table.
 Two further checks that back up claims in the text rather than a table:
 
 ```
-julia --project=scripts scripts/cutest/anchors.jl      # two campaign rows (see note above)
+julia --project=scripts scripts/cutest/anchors.jl      # two campaign rows (see note above; also run by CI on every push)
 julia --project=scripts scripts/waternet/lambda0_sweep.jl   # 56 starts, reselection sweep
 ```
 
