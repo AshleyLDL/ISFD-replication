@@ -1,7 +1,7 @@
 # Degenerate test problems — start here
 
 61 problems (60 stable-core instances + the paper's drinking-water network)
-probing when ISMFD's multiplier estimate stays healthy under constraint
+probing when ISMFD's multiplier estimate remains bounded under constraint
 degeneracy. The paper presents only the drinking-water network. This
 directory holds the full suite behind the appendix theorem on the
 maximum-λ̄₀ selection.
@@ -12,7 +12,7 @@ The theorem's assumption has two working parts, and every instance lands in
 one cell of the resulting 2×2 table:
 
 * **strict limiting multiplier** — at the limit point there is an FJ
-  multiplier vector with λ₀ > 0, strictly positive on the active branches/faces,
+  multiplier vector with λ₀ > 0, strictly positive on the active branches/faces.
 * **uniform surjectivity** — the core matrix (objective gradient,
   active constraint gradients, active box normals, plus the normalization
   row) spans ℝⁿ⁺¹ with a uniform smallest singular value along the
@@ -28,7 +28,7 @@ budget) for outcomes and the theorem check for hypotheses.
 
 For P4_1–4 and P7_2/5 the 20k-budget theorem check ran mid-transient
 (the active support had not settled), so its hypothesis verdicts are not
-informative for them. At the campaign budget all six end with healthy λ̄₀
+informative for them. At the campaign budget all six end with λ̄₀ bounded away from zero
 (`stable_core/ADDENDUM_longbudget.md`).
 
 The three lessons the table encodes:
@@ -54,13 +54,15 @@ the conditions are not necessary.
 ## Four problems to look at first (one per outcome)
 
 **P6_3** (guaranteed cell, also the clearest returned-vs-selected example):
-min ½h₁ + (1, .5, .25, 2)ᵀv s.t. h₁ = 0, h₁² = 0, v ≥ 0, with
-h₁(x) = u₁(1+φ(x)²). The solver's returned multipliers have λ̄₀ ≈ 3·10⁻⁴.
+min ½h₁ + (1, 0.5, 0.25, 2)ᵀv s.t. h₁ = 0, h₁² = 0, v ≥ 0, with
+h₁(x) = u₁(1+φ(x)²), φ a smooth function of the remaining variables
+(see `scripts/degenerate/stable_core_families.jl`). The solver's returned multipliers have λ̄₀ ≈ 3·10⁻⁴.
 The max-λ̄₀ selection over the same dual face gives λ̄₀ = 2/3.
 
 **P1_1** (bounded without guarantee): min 1.5h₁ + 2h₂ + v + w² s.t.
 h₁ = h₂ = 0, (h₁ + ½h₂)² = 0, v ≥ 0. The squared row is redundant with a
-vanishing gradient — its multiplier is free, Λ(x*) is unbounded — yet
+vanishing gradient — its multiplier is free, and the KKT multiplier set
+Λ(x*) is unbounded — yet
 λ̄₀ = 0.22 in the campaign.
 
 **ctrl_trap_1** (collapse despite bounded multipliers existing):
@@ -97,7 +99,7 @@ the same geometry. Details in `stable_core/README.md`.
 
 ## Budgets
 
-All runs use tolerance 1e-6 and the registered configuration
+All runs use tolerance 1e-6 and the campaign configuration
 (M_lower = 0.1, beta = 1e-3, theta = 500, proximal-gradient reduction, exact
 acceptance test (5b), scalar-regularized formulation):
 
@@ -132,6 +134,6 @@ Fourteen Tier-II instances end at the 200k cap (P3_1–6, P4_5/6,
 P6_1/2/4/6, P7_3, P7_6 — ctrl_III_3 also caps but is classified above).
 They sit outside the theorem's standing assumption — no convergent
 subsequence with M_k‖d^k‖ → 0 to which the theorem applies — and are excluded from the
-table's hypothesis claims, although several still show healthy λ̄₀ at
+table's hypothesis claims, although several still show λ̄₀ bounded away from zero at
 the cap. The mechanism (an M-locked primal stall on opposing-pair
 templates) is characterized in `stable_core/ADDENDUM_longbudget.md`.
