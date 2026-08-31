@@ -14,3 +14,4 @@ results/qcqp/anchor_*.csv
 # internal working documents, not part of the public package
 docs/section5_audit.md
 docs/qcqp_section_B_main.tex
+results/**/anchor_*.csv
