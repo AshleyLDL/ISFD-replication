@@ -112,6 +112,12 @@ finishes near the iteration cap.
 ## `waternet/`
 
 * `dual_trajectories.csv`, `summary.csv` — `scripts/waternet/run_all.jl`.
+  The trajectory column `lambda_hat_E_inf` is $`\Vert\widehat\lambda_{\mathcal E}\Vert_\infty`$
+  per recorded iteration. In `summary.csv`, `max_dual` is the maximum of
+  that quantity over the last 20% of recorded iterations, and `iterations`
+  counts the recorder's capped re-solves (the trajectory grid) — the
+  paper's iteration cells are the solvers' own termination counts, from
+  `certify.log`.
 * `certify.log` — `scripts/waternet/certify.jl`: every cell of the paper's
   water-network table (status, iterations, multiplier norms, |h1-h1*|,
   stationarity, complementarity, the shared fixed-point residual) at the
@@ -119,7 +125,20 @@ finishes near the iteration cap.
   `||mult_g||_inf`. The max including bound multipliers is logged as a
   diagnostic.
 * `lambda0_sweep.csv` — `scripts/waternet/lambda0_sweep.jl`, 56 starting
-  points × {reselection off, on}.
+  points × {reselection off, on}. Columns, in the paper's notation:
+
+  | column | meaning |
+  |---|---|
+  | `flag` | reselection `off` or `on` |
+  | `start_label` | starting point (50 random draws + 6 structured) |
+  | `iterations`, `status` | ISMFD termination |
+  | `lambda0_final` | $`\overline{\lambda}_0`$ at the final iterate |
+  | `lambda0_min` | minimum $`\overline{\lambda}_0`$ along the run |
+  | `lambda_hat_E_inf` | $`\Vert\widehat\lambda_{\mathcal E}\Vert_\infty`$ at the final iterate |
+  | `lambda_hat_E_2` | $`\Vert\widehat\lambda_{\mathcal E}\Vert_2`$ at the final iterate |
+  | `h1_err` | $`\lvert h_1 - h_1^\ast\rvert`$, distance to the analytic optimum |
+  | `infeas_final` | final infeasibility |
+  | `fallbacks` | reselection fallbacks to the original duals (`-1` if the counter is unavailable) |
 
 ## `degenerate/`
 
