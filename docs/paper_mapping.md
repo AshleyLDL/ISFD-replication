@@ -17,7 +17,7 @@ The code uses the paper's symbols directly.
 | $F = f + \psi_0$ | `F_value`, `psi0` | composite objective: smooth $f$ plus the simple convex term $\psi_0$ |
 | $(\lambda_0, \lambda_{\mathcal I}, \lambda_{\mathcal E})$ | `λ0`, `λI`, `λE` | Fritz–John multipliers of the Step-1 subproblem |
 | $(\bar\lambda_0, \bar\lambda_{\mathcal I}, \bar\lambda_{\mathcal E})$ | `lambda0_bar`, `lambdaI_bar`, `lambdaE_bar` | the same, normalized by $\kappa = 1 + \Vert\lambda_{\mathcal E}\Vert_1$ (history fields) |
-| $\widehat\lambda_{\mathcal I} = \lambda_{\mathcal I}/\lambda_0$, $\widehat\lambda_{\mathcal E} = \lambda_{\mathcal E}/\lambda_0$ | `yI`, `yE` | KKT-scaled multipliers, formed wherever a KKT quantity is computed or reported |
+| $\hat\lambda_{\mathcal I} = \lambda_{\mathcal I}/\lambda_0$, $\hat\lambda_{\mathcal E} = \lambda_{\mathcal E}/\lambda_0$ | `yI`, `yE` | KKT-scaled multipliers, formed wherever a KKT quantity is computed or reported |
 | $c^+(x)$ | `tau_func`, `reduction_residual` | the violation vector of Step 3. The code stacks it as $`\tau(x) = [c_{\mathcal I}\,;\; c_{\mathcal E}\,;\; -c_{\mathcal E}]`$ so that a single positive part covers both constraint types: $`\Vert\tau(x)_+\Vert = \Vert c^+(x)\Vert`$, and the reduction merit $`\upsilon(x) = \tfrac12\Vert c^+(x)\Vert^2`$ is $`\tfrac12\Vert\tau(x)_+\Vert^2`$. $\tau$ is an implementation device, not paper notation. |
 | $`c(x) = [(c_{\mathcal I}(x))_+ \,;\; c_{\mathcal E}(x)]`$ | `feasibility_vector` | the stacked feasibility vector of the acceptance tests |
 
