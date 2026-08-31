@@ -127,8 +127,7 @@ implementation and keeps their algorithmic choices:
   `δ_{k,i} = −η⁰_i/((k+1)(k+2))`, i.e. `η^k_i = η⁰_i/(k+1) → 0`.
 
 Protocol shared by both methods: stopping on the same fixed-point KKT
-residual at 1e-4 (instead of LCPG's native relative-change test), Clarabel
-subproblems at the same 1e-10 tolerance, and a warm-up before the timed run.
+residual at 1e-4, and Clarabel subproblems at the same 1e-10 tolerance.
 See `results/README.md`.
 
 ## References for the reproduced test problems
