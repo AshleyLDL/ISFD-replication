@@ -38,12 +38,21 @@ instances_boob/        companion, convex:  from the authors' released generator
 instances_boob_ncvx/   companion, nonconvex
 ```
 
-The `instances_paper_*` sets are generated per the *text* of Boob, Deng and
-Lan Section 8.1 (m = 10 both variants, D ~ U[0,100]) by
-`scripts/qcqp/dump_paper_exact_instances.py` with numpy seed 111 re-seeded
-per dimension (bit-exact regenerable); the `instances_boob*` sets come from
-the authors' released code (which differs from their paper text in m and
-the D ranges). Each file holds `m` (number of constraints), `Q0..Qm`
+Common construction (Boob, Deng and Lan Section 8.1): each of the m
+quadratic components is `Q_i = A' * diag(D) * A` with `A` sparse of density
+0.01 and nonzeros U[0,1]; linear terms `b_i = randn + 10`; right-hand sides
+`c_i = -10`; plus the ball constraint `||x|| <= sqrt(20)`. The nonconvex
+variant builds `P_i` the same way and sets `Q_i = P_i - 10 I` on the
+objective and the general constraints (ball unshifted).
+
+The two sets differ only in two parameters. The `instances_paper_*` sets
+follow the paper *text*: m = 10 for both variants, D ~ U[0,100]; generated
+by `scripts/qcqp/dump_paper_exact_instances.py` with numpy seed 111
+re-seeded per dimension (bit-exact regenerable). The `instances_boob*` sets
+come from the authors' released code, which instead uses m = 9 for the
+convex variant, D ~ U(0.001, 100) (convex) and D ~ U(1, 1000) (nonconvex).
+
+Each file holds `m` (number of constraints), `Q0..Qm`
 (quadratic terms), `b` ((m+1)×n matrix of linear terms, row i+1 =
 constraint i), and `c` (constraint right-hand sides). Seed `SEED` in
 `scripts/qcqp/run_qcqp.jl` maps to file suffix `k{SEED-1}`. Total size
