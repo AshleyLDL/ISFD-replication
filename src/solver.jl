@@ -3,9 +3,9 @@ using LinearAlgebra
 
 const LAMBDA0_KKT_TOL = 1e-12
 const STAT_FLOOR = 1e-300
-# Thresholds for the warm-start M carry (Section "Implementation
-# and experimental setup" of the paper). Hard-coded, not solver kwargs: the
-# rule is part of the algorithm, not a tuning surface.
+# Thresholds for the warm-start M carry (the paper's setup section).
+# Hard-coded, not solver kwargs: the rule is part of the algorithm, not a
+# tuning surface.
 const TR_ETA_LOW = 0.1      # ρ below this -> model overshoot -> tighten M
 const TR_ETA_HIGH = 0.9     # ρ above this -> good model -> loosen M
 const TR_GROW = 2.0         # M̂_{k+1} = TR_GROW * M_k when tightening
@@ -153,8 +153,8 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionS
         # feas_slack: (5b) tolerance, accept cI_new <= cI_plus + feas_slack.
         # Absorbs subproblem solve error on large unscaled constraints.
         # CUTEst campaign: 0 (exact test). QCQP campaign: 1e-7 for
-        # cross-platform robustness at n >= 3000; certification does not
-        # depend on it (scripts/qcqp/README.md). 0 = exact theoretical check.
+        # cross-platform robustness at n >= 3000; the pass/fail outcomes do
+        # not depend on it (scripts/qcqp/README.md).
         feas_slack::Float64=1e-7,
         # feas_slack_quad: quadratic (5b) tolerance, accept
         # cI_new <= cI_plus + feas_slack + feas_slack_quad*||d||^2.
@@ -223,7 +223,7 @@ end
 
 
 
-# SODIAG: per-outer-iteration second-order curvature diagnostics.
+# SODIAG: per-outer-iteration curvature diagnostics (curvature-enhanced variant).
 # Each row = (iter, λ0_prev, λmin(B), λmax(B), ||B||_2, M_before, M_after_PD_lift).
 const SODIAG = Dict{Symbol,Any}(:on => false, :iter => 0, :rows => Any[])
 function reset_sodiag!(on::Bool=true)
@@ -548,9 +548,6 @@ function raw_residual(
     R1, R2, r, _, _ = residual_components(solver, x, λ0, λI, λE)
     return r
 end
-
-# Backward-compatible name for callers that used the old raw multiplier residual.
-compute_r = raw_residual
 
 function residual_components(
     solver::ISMFDSolver,
