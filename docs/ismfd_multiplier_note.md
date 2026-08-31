@@ -28,8 +28,6 @@ Combining Steps 2 and 3 (divide numerator and denominator of $\overline{\lambda}
 
 $$\overline{\lambda}_0 = \frac{1}{1 + \Vert\widehat\lambda_{\mathcal I}\Vert_1 + \Vert\widehat\lambda_{\mathcal E}\Vert_1}, \qquad \text{equivalently} \qquad \Vert\widehat\lambda_{\mathcal I}\Vert_1 + \Vert\widehat\lambda_{\mathcal E}\Vert_1 = (1/\overline{\lambda}_0) - 1.$$
 
-Through this identity, every $\overline{\lambda}_0$ reported in Sections 5 and 6 doubles as a bound on the KKT multiplier norm.
-
 ## 3. Why there are no bound multipliers
 
 The box $X$ is handled geometrically: the subproblem and the certificate residual project onto $X$, so the bound constraints never carry explicit multipliers. The paper's certificate is the fixed-point residual
