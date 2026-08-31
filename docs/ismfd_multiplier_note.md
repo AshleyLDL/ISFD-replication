@@ -26,9 +26,9 @@ $\kappa$ cancels in the ratio, so $\hat\lambda$ is invariant to the normalizatio
 
 Combining Steps 2 and 3 (divide numerator and denominator of $\overline{\lambda}_0 = \lambda_0/\kappa$ by $\lambda_0$, using the simplex identity): for a KKT-scaled vector,
 
-$$\overline{\lambda}_0 = \frac{1}{1 + \Vert\hat\lambda_{\mathcal I}\Vert_1 + \Vert\hat\lambda_{\mathcal E}\Vert_1}, \qquad \text{equivalently} \qquad \Vert\hat\lambda_{\mathcal I}\Vert_1 + \Vert\hat\lambda_{\mathcal E}\Vert_1 = 1/\overline{\lambda}_0 - 1,$$
+$$\overline{\lambda}_0 = \frac{1}{1 + \Vert\hat\lambda_{\mathcal I}\Vert_1 + \Vert\hat\lambda_{\mathcal E}\Vert_1}, \qquad \text{equivalently} \qquad \Vert\hat\lambda_{\mathcal I}\Vert_1 + \Vert\hat\lambda_{\mathcal E}\Vert_1 = (1/\overline{\lambda}_0) - 1.$$
 
-which converts every $\overline{\lambda}_0$ value below into a multiplier-norm bound.
+This converts every $\overline{\lambda}_0$ value below into a multiplier-norm bound.
 
 ## 3. Why there are no bound multipliers
 
