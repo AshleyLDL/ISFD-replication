@@ -32,7 +32,7 @@ docs/       paper-to-code mapping, multiplier note, references
 
 ## Requirements
 
-* Julia 1.12.x (the campaigns ran 1.12.5; the committed Manifests pin
+* Julia 1.12.x (the campaigns ran 1.12.5, and the committed Manifests pin
   1.12 stdlib versions, so older releases will not instantiate). There are two
   environments, both pinned by a committed `Manifest.toml`:
 
@@ -42,14 +42,14 @@ docs/       paper-to-code mapping, multiplier note, references
   ```
 
   The solver itself needs neither CUTEst nor Ipopt, so `--project=.` stays
-  light; the experiment drivers run with `--project=scripts`.
+  light. The experiment drivers run with `--project=scripts`.
 * The CUTEst experiments additionally require a working CUTEst installation
   (the `CUTEst.jl` artifact handles this automatically on Linux) and the
   decoded SIF problems for the 344 instances in `data/tasks_cutest_344.txt`.
   Decode a problem once before using the drivers (they pass `decode=false`),
   e.g. `julia --project=scripts -e 'using CUTEst; finalize(CUTEstModel{Float64}("READING6"))'`.
 * Python ≥ 3.10 with `matplotlib` (figures) and `numpy` + `scipy` (QCQP
-  instance regeneration); the aggregation scripts use only the standard
+  instance regeneration). The aggregation scripts use only the standard
   library.
 * The Ipopt comparison rows (drinking-water experiment) use `NLPModelsIpopt`.
 
@@ -57,8 +57,8 @@ docs/       paper-to-code mapping, multiplier note, references
 
 | Paper item | Command |
 |---|---|
-| Table: degenerate drinking-water problem (Haeser–Hinder–Ye) | `julia --project=scripts scripts/waternet/run_all.jl`; certificate cells: `scripts/waternet/certify.jl` (→ `results/waternet/certify.log`); λ₀ sweep: `scripts/waternet/lambda0_sweep.jl` |
-| Table: CUTEst benchmark (6 variants × 344 problems) | submit `scripts/cutest/run_cutest.sbatch` for each `(REST, ARM)` in `{PG,GN,PL}×{fo,sob}` (`PL` = the paper's ProxLin) (see the header of that file); aggregate the per-problem CSVs under `results/cutest/raw_*` |
+| Table: degenerate drinking-water problem (Haeser–Hinder–Ye) | `julia --project=scripts scripts/waternet/run_all.jl`. Table cells: `scripts/waternet/certify.jl` (→ `results/waternet/certify.log`). λ₀ sweep: `scripts/waternet/lambda0_sweep.jl` |
+| Table: CUTEst benchmark (6 variants × 344 problems) | submit `scripts/cutest/run_cutest.sbatch` for each `(REST, ARM)` in `{PG,GN,PL}×{fo,sob}` (`PL` = the paper's ProxLin, see the header of that file). Then aggregate the per-problem CSVs under `results/cutest/raw_*` |
 | Figures: iterations scatter and ratio histograms (scalar vs curvature-enhanced) | `python3 scripts/figures/make_scatter_split.py` (reads `results/cutest/scalar_vs_curvature_iterations_*.csv`) |
 | Tables: convex / nonconvex QCQP vs LCPG | `julia --project=scripts scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{pcvx,pncvx} × {500,1000,2000,3000,4000} × {1..5}`, then `python3 scripts/qcqp/make_tables.py` (companion instances: settings `{cvx,ncvx}` and `--companion`) |
 
@@ -69,7 +69,7 @@ To reproduce everything that fits on a workstation in one command
 bash scripts/reproduce_small.sh
 ```
 
-Single-problem sanity anchor (fast; reproduces one campaign row — iteration
+Single-problem sanity anchor (fast, reproduces one campaign row — iteration
 count and verdict exactly on any platform, residual digits exactly on the
 campaign's Linux x86-64 nodes):
 
@@ -108,17 +108,21 @@ where one problem has a KKT point and the other does not.
 
 The Python check regenerates every derived artifact in `results/` from the raw
 per-cell outputs and compares, so a data update that forgets to rebuild a table
-fails loudly. Both run on every push via `.github/workflows/CI.yml`.
+fails the check. Both run on every push via `.github/workflows/CI.yml`.
 
 ## Configuration used throughout the paper
 
 All experiments use the same algorithm configuration (hard-coded or set in the
-drivers): warm start `M_{k,0} = max(M_lower, M̂_k)` with the trust-region-ratio
-carry (η = 0.1/0.9, factors 2 and 1/2, no shrink on reduction iterations);
-acceptance tests (5a)–(5c);
-success = KKT residual ≤ 1e-4 and feasibility ≤ 1e-5 (CUTEst) or the shared
-KKT residual ≤ 1e-4 (QCQP). Per-experiment settings: CUTEst and the
-drinking-water problem use `M_lower=0.1, beta=1e-3, theta=500`; QCQP uses
+drivers):
+
+* warm start `M_{k,0} = max(M_lower, M̂_k)` with the trust-region-ratio carry
+  (η = 0.1/0.9, factors 2 and 1/2, no shrink on reduction iterations),
+* acceptance tests (5a)–(5c),
+* success = KKT residual ≤ 1e-4 and feasibility ≤ 1e-5 (CUTEst) or the shared
+  KKT residual ≤ 1e-4 (QCQP).
+
+Per-experiment settings: CUTEst and the
+drinking-water problem use `M_lower=0.1, beta=1e-3, theta=500`. QCQP uses
 `M_lower=1e-6, theta=1000, psi0 = alpha*||x||_1, feas_slack=1e-7` (see
 `scripts/qcqp/README.md`). CUTEst runs the
 exact acceptance test (5b) (`feas_slack=0`).
@@ -131,7 +135,7 @@ compilation. See `results/README.md`.
 
 Problems are passed to the solver exactly as given — no objective or
 constraint rescaling. (`ISMFD_GMAX` in `scripts/cutest/run_cutest.jl` opts
-back into Ipopt-style gradient rescaling for experimentation only; the
+back into Ipopt-style gradient rescaling for experimentation only, and the
 campaign does not use it.)
 
 Each driver hard-codes its configuration, so the tables reproduce without

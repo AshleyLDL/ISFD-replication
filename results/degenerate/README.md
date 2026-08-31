@@ -2,7 +2,7 @@
 
 61 problems (60 stable-core instances + the paper's drinking-water network)
 probing when ISMFD's multiplier estimate stays healthy under constraint
-degeneracy. The paper presents only the drinking-water network; this
+degeneracy. The paper presents only the drinking-water network. This
 directory holds the full suite behind the appendix theorem on the
 maximum-λ̄₀ selection.
 
@@ -12,7 +12,7 @@ The theorem's assumption has two working parts, and every instance lands in
 one cell of the resulting 2×2 table:
 
 * **strict limiting multiplier** — at the limit point there is an FJ
-  multiplier vector with λ₀ > 0, strictly positive on the active branches/faces;
+  multiplier vector with λ₀ > 0, strictly positive on the active branches/faces,
 * **uniform surjectivity** — the core matrix (objective gradient,
   active constraint gradients, active box normals, plus the normalization
   row) spans ℝⁿ⁺¹ with a uniform smallest singular value along the
@@ -28,7 +28,7 @@ budget) for outcomes and the theorem check for hypotheses.
 
 For P4_1–4 and P7_2/5 the 20k-budget theorem check ran mid-transient
 (the active support had not settled), so its hypothesis verdicts are not
-informative for them; at the campaign budget all six end with healthy λ̄₀
+informative for them. At the campaign budget all six end with healthy λ̄₀
 (`stable_core/ADDENDUM_longbudget.md`).
 
 The three lessons the table encodes:
@@ -53,10 +53,10 @@ the conditions are not necessary.
 
 ## Four problems to look at first (one per outcome)
 
-**P6_3** (guaranteed cell; also the clearest returned-vs-selected example):
+**P6_3** (guaranteed cell, also the clearest returned-vs-selected example):
 min ½h₁ + (1, .5, .25, 2)ᵀv s.t. h₁ = 0, h₁² = 0, v ≥ 0, with
-h₁(x) = u₁(1+φ(x)²). The solver's returned multipliers have λ̄₀ ≈ 3·10⁻⁴;
-the max-λ̄₀ selection over the same dual face gives λ̄₀ = 2/3.
+h₁(x) = u₁(1+φ(x)²). The solver's returned multipliers have λ̄₀ ≈ 3·10⁻⁴.
+The max-λ̄₀ selection over the same dual face gives λ̄₀ = 2/3.
 
 **P1_1** (bounded without guarantee): min 1.5h₁ + 2h₂ + v + w² s.t.
 h₁ = h₂ = 0, (h₁ + ½h₂)² = 0, v ≥ 0. The squared row is redundant with a
@@ -76,9 +76,9 @@ correctly collapses (5·10⁻⁴).
 ## ISMFD vs Ipopt on the same 60 problems
 
 Same frozen instances and starts, tolerance 1e-6
-(`stable_core/full60/ipopt_runs.csv`; runner
+(`stable_core/full60/ipopt_runs.csv`, runner
 `scripts/degenerate/stable_core_ipopt.jl`). Ipopt's 300-iteration cap was
-never active (every run self-terminated); the ISMFD column is the full60
+never active (every run self-terminated). The ISMFD column is the full60
 campaign under its 200k cap. "Bounded" means returned dual norm ≤ 10² — a
 looser bar than the ≲ 20 the ISMFD column clears:
 
@@ -92,7 +92,7 @@ On half of the Tier-II positives — where a bounded KKT branch provably
 exists — Ipopt returns duals from ~3·10² up to 10⁵⁰ while reporting
 first-order success (its convergence test scales by the multiplier
 magnitude). On the traps and the KKT-empty Tier III it reports success
-with duals up to 5.6·10⁸; ISMFD's λ̄₀ collapse there correctly reflects
+with duals up to 5.6·10⁸. ISMFD's λ̄₀ collapse there correctly reflects
 the same geometry. Details in `stable_core/README.md`.
 
 ## Budgets
@@ -109,7 +109,7 @@ acceptance test (5b), scalar-regularized formulation):
 
 The theorem check uses the lighter budget deliberately: it verifies the
 assumption's hypotheses on the trajectory tail, not final convergence. The
-definitive long-budget outcomes are the full60 campaign's; instances that
+definitive long-budget outcomes are the full60 campaign's. Instances that
 terminate at the cap with M_k‖d^k‖ not tending to zero are excluded from
 the taxonomy's claims (see the note at the end).
 
@@ -117,19 +117,19 @@ the taxonomy's claims (see the note at the end).
 
 * `theorem_check/` — per-instance verification of the assumption
   (support/face stability, σ_min of the core matrix, multiplier
-  margin LPs, reselection probes) and the findings; regenerate with
+  margin LPs, reselection probes) and the findings. Regenerate with
   `julia --project=scripts scripts/degenerate/theorem_check.jl`.
 * `stable_core/` — the 60-instance campaign (runs, trajectories, offline
   dual diagnostics) and the C1–C7 pre-solver checks.
 * `pilot/`, `breadth/`, `sweep/`, `conclusion_test/` — earlier layers of
-  the experiment (development history; superseded by the stable-core
+  the experiment (development history, superseded by the stable-core
   suite for the taxonomy above).
 * Problem definitions: `scripts/degenerate/stable_core_families.jl`
-  (templates P1–P8 and the control classes; each instance is runnable in
+  (templates P1–P8 and the control classes, each instance runnable in
   isolation).
 
 Fourteen Tier-II instances end at the 200k cap (P3_1–6, P4_5/6,
-P6_1/2/4/6, P7_3, P7_6; ctrl_III_3 also caps but is classified above).
+P6_1/2/4/6, P7_3, P7_6 — ctrl_III_3 also caps but is classified above).
 They sit outside the theorem's standing assumption — no convergent
 subsequence with M_k‖d^k‖ → 0 to which the theorem applies — and are excluded from the
 table's hypothesis claims, although several still show healthy λ̄₀ at

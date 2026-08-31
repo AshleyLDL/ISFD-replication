@@ -1,6 +1,6 @@
 # Drinking-water network: multiplier behaviour under CQ failure
 
-The degenerate instance of Haeser, Hinder and Ye (Math. Program. 186, 2021;
+The degenerate instance of Haeser, Hinder and Ye (Math. Program. 186, 2021 —
 `HaeserHinderYe2021` in `docs/references.bib`). MFCQ fails at the optimum, so
 the multiplier set is unbounded and an interior-point method that drives primal
 feasibility faster than its barrier parameter must let ‖y‖∞ diverge. ISMFD
@@ -30,7 +30,7 @@ given **no** starting point: JuMP hands it the zero vector, and Ipopt's own
 10⁻²·**1** before the first iteration — exactly 10⁻²·**1** in the
 `bound_relax_factor=0` run, and ≈ 10⁻² − 10⁻⁸ in the default run because the
 bounds are first relaxed by ~10⁻⁸. So the effective starting point is the
-same for both methods; there is deliberately no `set_start_value` call in
+same for both methods. By design there is no `set_start_value` call in
 `waternet.jl`.
 
 ## Running

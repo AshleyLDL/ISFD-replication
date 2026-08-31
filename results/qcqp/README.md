@@ -15,8 +15,8 @@ Two instance sets:
 
 Common construction (both sets, per Boob, Deng & Lan Section 8.1): for each
 of the m quadratic components, `Q_i = A' * diag(D) * A` with `A` sparse of
-density 0.01 and nonzeros U[0,1]; linear terms `b_i = randn + 10`; right-hand
-sides `c_i = -10`; plus the ball constraint `||x|| <= sqrt(20)`. The
+density 0.01 and nonzeros U[0,1], linear terms `b_i = randn + 10`, right-hand
+sides `c_i = -10`, and the ball constraint `||x|| <= sqrt(20)`. The
 nonconvex variant builds `P_i` the same way and sets `Q_i = P_i - 10 I` on
 the objective and the general constraints (ball unshifted). Grid: n in
 {500, 1000, 2000, 3000, 4000}, 5 seeds each.
@@ -25,7 +25,7 @@ The two sets differ only in the parameters shown in the table: the authors'
 code uses m = 9 for the convex variant and different D ranges than the
 printed text. The paper set is regenerated bit-exactly by
 `scripts/qcqp/dump_paper_exact_instances.py` (numpy seed 111 re-seeded per
-dimension); the companion instances come from the authors'
+dimension). The companion instances come from the authors'
 generator, which is not publicly released (obtained on request). See `data/README.md` for the `.mat` layout.
 
 ## Files
@@ -38,12 +38,12 @@ criterion.
 Aggregates over the cells:
 
 * `tables.tex` — the paper's two QCQP tables, built from `cells_paper/` by
-  `scripts/qcqp/make_tables.py` (`--companion` builds the companion version);
+  `scripts/qcqp/make_tables.py` (`--companion` builds the companion version).
 * `qcqp_summary.csv` — per-(setting, n) means over the five seeds, all four
   settings in one file.
 * `lmax_check_*.csv` — one row per instance matrix: LCPG's stepsize needs
   the largest eigenvalue `L_i` of each `Q_i`, which the authors' code
-  estimates with ARPACK; these files compare every estimate against the
+  estimates with ARPACK. These files compare every estimate against the
   exact spectral norm (`scripts/qcqp/check_lmax.jl`). Worst relative gap
   across all matrices: about 5e-10, so LCPG's step sizes were sound.
 

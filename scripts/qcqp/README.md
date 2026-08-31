@@ -25,7 +25,7 @@ finite-precision error on these unscaled quadratic constraints. Measured
 over all 50 campaign cells:
 
 * per-constraint violations never exceed the 1e-7 tolerance
-  (worst stacked 2-norm along any trajectory: 2.2e-7);
+  (worst stacked 2-norm along any trajectory: 2.2e-7).
 * every returned point is feasible to below 1e-10.
 
 The pass/fail outcome does **not** depend on the tolerance: an A/B rerun
@@ -42,6 +42,6 @@ cluster cell for cell).
 
 `_lmax` in `qcqp_lib.jl` reproduces the reference implementation's ARPACK
 largest-magnitude-eigenvalue call (nev=1, LM, tol=1e-3). `check_lmax.jl`
-verifies the estimates against dense spectral norms
-(`results/qcqp/lmax_check*.csv`; worst relative gap 4.9e-10 on the
-paper-text instances).
+verifies the estimates against dense spectral norms, written to
+`results/qcqp/lmax_check*.csv`. Worst relative gap: 4.9e-10 on the
+paper-text instances.

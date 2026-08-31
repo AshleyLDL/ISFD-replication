@@ -39,8 +39,8 @@ $`c_{\mathcal E}, -c_{\mathcal E}`$ is currently violated, and the sum of
 the two squared positive parts reconstructs $`c_{\mathcal E}^2`$ exactly.
 Concretely, `tau_func` is the closure `x -> reduction_residual(nlp, x)`
 that the solver passes to `solve_reduction`, and `tau_jac` returns the
-stacked Jacobian $`[J_{\mathcal I}; J_{\mathcal E}; -J_{\mathcal E}]`$;
-the three reduction schemes receive only $\tau$ and therefore contain no
+stacked Jacobian $`[J_{\mathcal I}; J_{\mathcal E}; -J_{\mathcal E}]`$.
+The three reduction schemes receive only $\tau$ and therefore contain no
 inequality-versus-equality logic. Reading `tau_func` as "the inequality
 constraints" would therefore be wrong.
 
@@ -49,12 +49,12 @@ constraints" would therefore be wrong.
 | Paper symbol | Constructor keyword | Paper role |
 |---|---|---|
 | $\underline{M}$ | `M_lower` | lower bound of the regularization weight |
-| $\beta$ | `β` | feasibility-reduction trigger factor (reduction is invoked when infeasibility $\le \beta r$ would fail; see the acceptance tests) |
+| $\beta$ | `β` | feasibility-reduction trigger factor (reduction is invoked when infeasibility $\le \beta r$ would fail, see the acceptance tests) |
 | $\theta$ | `θ` | reduction step-size cap factor |
 | $\varepsilon$ ($\varepsilon_{\mathrm{feas}}, \varepsilon_{\mathrm{stat}}$) | `ε` or `eps_feas`/`eps_stat` | stopping tolerances |
 | — | `termination` | `:fj` normalized Fritz–John residual, `:kkt` KKT residual, `:both` |
 | — | `second_order` | `false` = scalar-regularized formulation, `true` = curvature-enhanced variant (second-order subproblem and the matching acceptance tests (5a)/(5c)) |
-| — | `reselect_multipliers` | opt-in, reporting-only: re-pick the reported dual vector as the point of the subproblem's dual optimal face maximizing $\overline{\lambda}_0$ (used by the drinking-water $\lambda_0$ sweep; the trajectory is bit-for-bit unchanged) |
+| — | `reselect_multipliers` | opt-in, reporting-only: re-pick the reported dual vector as the point of the subproblem's dual optimal face maximizing $\overline{\lambda}_0$ (used by the drinking-water $\lambda_0$ sweep — the trajectory is bit-for-bit unchanged) |
 
 Every unicode keyword has an ASCII alias: `beta`, `theta`, `tau`,
 `gamma_tau`, `epsilon`. If both spellings are passed, the ASCII name
@@ -83,7 +83,7 @@ the CUTEst driver hands the solver the raw `CUTEstModel`, and the reported
 KKT residual, feasibility and objective values all refer to that problem.
 
 (`src/scaled_nlp.jl` keeps an opt-in Ipopt-style rescaling wrapper, driver
-env `ISMFD_GMAX`, for experimentation only; no reported run uses it, and the
+env `ISMFD_GMAX`, for experimentation only. No reported run uses it, and the
 guard in `compute_kkt_residual` converts any opted-in run's residual back to
 the problem as given.)
 
@@ -95,9 +95,9 @@ $$r_{\mathrm{fp}}(x, \lambda_0, \lambda) = \max\lbrace \Vert x - \mathrm{prox}_{
 
 where $g(x, \lambda_0, \lambda) = \lambda_0 \nabla f(x) + \sum_i \lambda_i \nabla c_i(x)$
 and $\delta_X$ is the indicator of the box, with the multipliers normalized as
-in the paper (Fritz–John: on the simplex; KKT: objective weight $1$).
+in the paper (Fritz–John on the simplex, KKT with objective weight $1$).
 `history` rows expose `kkt_residual`, `r_fj`, `lambda0_bar`, `lambdaI_bar`,
-and `infeas_trial`; residuals are evaluated at the trial point of the
+and `infeas_trial`. Residuals are evaluated at the trial point of the
 accepted step.
 
 ## Feasibility-reduction mechanisms (`reduction_solver`)
@@ -106,7 +106,7 @@ accepted step.
 |---|---|
 | proximal gradient (PG) | `ProximalGradientSolver` |
 | regularized Gauss–Newton (GN) | `GaussNewtonSolver` |
-| prox-linear (ProxLin; `PL` in file and directory names) | `ProxLinearSolver` |
+| prox-linear (ProxLin, `PL` in file and directory names) | `ProxLinearSolver` |
 
 ## Experiments
 
@@ -122,7 +122,7 @@ accepted step.
 authors' Python reference implementation and keeps their algorithmic choices:
 
 * stepsize constants `L_i` from their own routine (ARPACK, `tol = 1e-3`, no
-  inflation), for the objective as well as every constraint;
+  inflation), for the objective as well as every constraint,
 * level initialization `η⁰_i = 10⁻³ c_i(x⁰)` and the summable schedule
   `δ_{k,i} = −η⁰_i/((k+1)(k+2))`, i.e. `η^k_i = η⁰_i/(k+1) → 0`.
 
@@ -144,11 +144,11 @@ Full entries in `docs/references.bib`.
   methods for function constrained optimization*, Mathematical Programming
   209 (2025) 1--61.
   Source of the QCQP instances (Section 8.1) and of the LCPG method the QCQP
-  experiment compares against; `scripts/qcqp/qcqp_lib.jl` is a Julia
+  experiment compares against. `scripts/qcqp/qcqp_lib.jl` is a Julia
   translation of their Python reference implementation.
 * **[GouldOrbanToint2015]** N. I. M. Gould, D. Orban, Ph. L. Toint, *CUTEst:
   a constrained and unconstrained testing environment with safe threads for
   mathematical optimization*, Computational Optimization and Applications 60
-  (2015) 545–557. The benchmark collection; the 344 selected problems are
+  (2015) 545–557. The benchmark collection. The 344 selected problems are
   listed in `data/tasks_cutest_344.txt` with their dimensions in
   `data/cutest_problems.csv`.

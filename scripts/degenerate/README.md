@@ -5,18 +5,18 @@ bounded (Fritz–John) multiplier still exists — and how does Ipopt behave
 on the same instances? This harness is fully isolated: it never modifies
 the ISMFD algorithm or its published parameters (the solver is constructed
 exactly as in `scripts/cutest/run_cutest.jl`, scalar-regularized
-formulation; only the
+formulation — only the
 requested tolerance, iteration cap and time limit are experiment inputs).
 
 ## Families (`families.jl`)
 
 | family | degeneracy at the known solution |
 |---|---|
-| `product_redundant(q, a)` | equality gradients dependent (q=1) or vanishing (q≥2); unbounded multiplier set |
-| `opposing_inequalities(d)` | feasible set {0}; every active pair (e_i, −e_i) opposes; unbounded polyhedral multiplier set |
-| `tangent_circles(r, γ)` | single-point feasible set; opposing circle normals; multiplier ray {(t,t)} |
-| `water_network(a, p)` | active bound x3 = 0 with vanishing head-loss gradient; unbounded lineality direction |
-| `redundant_equalities(m, pattern)` | m parallel equality rows, rank 1; multiplier affine subspace |
+| `product_redundant(q, a)` | equality gradients dependent (q=1) or vanishing (q≥2) — unbounded multiplier set |
+| `opposing_inequalities(d)` | feasible set {0}, every active pair (e_i, −e_i) opposes — unbounded polyhedral multiplier set |
+| `tangent_circles(r, γ)` | single-point feasible set, opposing circle normals — multiplier ray {(t,t)} |
+| `water_network(a, p)` | active bound x3 = 0 with vanishing head-loss gradient — unbounded lineality direction |
+| `redundant_equalities(m, pattern)` | m parallel equality rows, rank 1 — multiplier affine subspace |
 
 Head-loss terms are written `sign(t)|t|^p` so that both solvers see the same
 smooth-for-t>0 function and Ipopt's default bound relaxation cannot produce
@@ -28,7 +28,7 @@ constraints, bounds, starting point, tolerance).
 * **ISMFD** — published CUTEst configuration, scalar-regularized formulation.
   Per-iteration data comes from the solver's existing history
   (`x_trial`, raw and κ-normalized Fritz–John multipliers, λ̄₀).
-* **IPOPT / IPOPT_brf0** — via NLPModelsIpopt; `_brf0` sets
+* **IPOPT / IPOPT_brf0** — via NLPModelsIpopt. `_brf0` sets
   `bound_relax_factor = 0`. Water instances with p < 2 use
   `hessian_approximation = limited-memory`. Trajectories use the
   capped-`max_iter` re-solve extraction (as in `scripts/waternet/recorders.jl`):
@@ -39,14 +39,18 @@ Multiplier sign conventions are *calibrated at runtime* on
 
 ## Logged per iteration (`traj/*.csv`)
 
-objective; feasibility norm ‖[max(g,0); h]‖₂; independently recomputed
-stationarity residual ‖x − Π_box(x − (∇f + Jᵀy))‖∞ (projected-gradient form:
-bound multipliers are absorbed exactly); complementarity max|yᵢgᵢ|;
-constraint / bound multiplier norms; ISMFD λ̄₀ (κ-normalized objective
-multiplier) and KKT-rescaled norm ‖λ/λ₀‖∞; rank, nullity and positive
-singular values of the active constraint Jacobian (activity tol 1e-6,
-rank tol 1e-8·σmax); empirical feasibility-PL ratio
-ρ(x) = ‖Jᵀτ₊‖²/‖τ₊‖² (bounded below ⇔ error-bound holds; → 0 detects failure).
+* objective
+* feasibility norm ‖[max(g,0); h]‖₂
+* independently recomputed stationarity residual
+  ‖x − Π_box(x − (∇f + Jᵀy))‖∞ (projected-gradient form:
+  bound multipliers are absorbed exactly)
+* complementarity max|yᵢgᵢ|
+* constraint / bound multiplier norms
+* ISMFD λ̄₀ (κ-normalized objective multiplier) and KKT-rescaled norm ‖λ/λ₀‖∞
+* rank, nullity and positive singular values of the active constraint
+  Jacobian (activity tol 1e-6, rank tol 1e-8·σmax)
+* empirical feasibility-PL ratio ρ(x) = ‖Jᵀτ₊‖²/‖τ₊‖²
+  (bounded below ⇔ error-bound holds, → 0 detects failure)
 
 ## Outputs
 

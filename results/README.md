@@ -7,9 +7,9 @@ over from development runs.
 
 All wall-clock times reported in the paper's tables were measured
 single-threaded on Intel Xeon nodes of the Georgia Tech PACE Phoenix
-cluster (x86_64-linux-gnu; see the platform stamp in
+cluster (x86_64-linux-gnu, see the platform stamp in
 `waternet/certify.log`). Timing comparisons are meaningful within a
-table; absolute values vary with node hardware.
+table. Absolute values vary with node hardware.
 
 Platform note for the water-network table: the IPOPT rows are
 x86_64-linux values and regenerate exactly on that platform via
@@ -25,11 +25,11 @@ platform we ran.
 
 * `raw_{PG,GN,PL}_{scalar,curvature}/<PROBLEM>.csv` — one row per (problem, variant)
   cell, exactly as written by `scripts/cutest/run_cutest.jl`. 6 × 344 = 2064
-  cells. `PL` = the paper's ProxLin reduction; `curvature` = the
+  cells. `PL` = the paper's ProxLin reduction. `curvature` = the
   curvature-enhanced variant (second-order subproblem and the matching
   acceptance tests (5a)/(5c)). The `variant` column inside the frozen
   cells keeps the campaign's original run tokens (`PG-fo` = scalar,
-  `PG-sob` = curvature); the files themselves are unmodified campaign
+  `PG-sob` = curvature). The files themselves are unmodified campaign
   outputs. `python3 scripts/cutest/aggregate.py` turns
   them into the benchmark table:
 
@@ -62,7 +62,7 @@ matrix-vector products) whose last-bit rounding differs across CPU
 generations: sob cells reproduce bit-for-bit on the same node type, but can
 differ in the last digits across types, and one razor-edge cell flips with
 the node generation — DIXCHLNG (PG-sob) solves in 450 iterations in the
-shipped tree (Xeon Gold nodes; this is the run counted in PG-sob = 265),
+shipped tree (Xeon Gold nodes — this is the run counted in PG-sob = 265),
 while the same code on an older Xeon generation instead fails at the
 iteration cap with residual 1.118e-4. The published counts are the outputs
 of the shipped raw trees. All `fo` cells reproduced bit-for-bit on every
@@ -75,9 +75,9 @@ node we tested.
   *text* of Boob et al., Section 8.1 (as printed, in contrast to the
   authors' code) (m = 10 for both variants, D ~ U[0,100]),
   by `scripts/qcqp/dump_paper_exact_instances.py` (numpy seed 111, re-seeded
-  per dimension; the convex and nonconvex generators share the same draws).
+  per dimension — the convex and nonconvex generators share the same draws).
 * `cells_companion/cell_{cvx,ncvx}_n<N>_s<SEED>.csv` — cells on instances
-  from the authors' generator (not publicly released; obtained from the
+  from the authors' generator (not publicly released, obtained from the
   authors on request), whose settings differ from the paper
   text in two parameters: m = 9 for the convex variant (10 nonconvex), and D ~ U(0.001, 100)
   (convex) / U(1, 1000) (nonconvex). Side-by-side of the two sets and the
@@ -85,12 +85,12 @@ node we tested.
 * `qcqp_summary.csv` — all cells of both campaigns in one table
   (`python3 scripts/qcqp/aggregate.py`).
 * `tables.tex` — the paper's two comparison tables
-  (`python3 scripts/qcqp/make_tables.py > results/qcqp/tables.tex`); add `--companion` for the
-  companion tables. Objective values are means over the five instances;
-  iterations, times and residuals are medians.
+  (`python3 scripts/qcqp/make_tables.py > results/qcqp/tables.tex`). Add `--companion` for the
+  companion tables. Objective values are means over the five instances.
+  Iterations, times and residuals are medians.
 * `lmax_check_paper.csv`, `lmax_check_companion.csv` — a-posteriori comparison of
   the ARPACK `L_i` estimates with dense spectral norms
-  (`scripts/qcqp/check_lmax.jl`); worst relative gap 4.9e-10 on the
+  (`scripts/qcqp/check_lmax.jl`). Worst relative gap: 4.9e-10 on the
   paper-text instances.
 
 The two methods are compared under identical conditions: the same shared
@@ -116,7 +116,7 @@ finishes near the iteration cap.
   water-network table (status, iterations, multiplier norms, |h1-h1*|,
   stationarity, complementarity, the shared fixed-point residual) at the
   returned points. The IPOPT dual-norm cell is the equality-multiplier norm
-  `||mult_g||_inf`; the max including bound multipliers is logged as a
+  `||mult_g||_inf`. The max including bound multipliers is logged as a
   diagnostic.
 * `lambda0_sweep.csv` — `scripts/waternet/lambda0_sweep.jl`, 56 starting
   points × {reselection off, on}.
