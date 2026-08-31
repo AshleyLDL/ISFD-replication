@@ -135,8 +135,6 @@ function solve_subproblem(
         λ .+= gamma .* d_dir
     end
     
-    @info "gap = $(gap)"
-    # Final primal solution
     x_opt = -(M_mat * λ) / M
     
     return x .+ x_opt, x_opt, λ[1], λ[2:end], zeros(eltype(grad_f), 0)

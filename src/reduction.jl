@@ -229,7 +229,6 @@ function solve_reduction(
     θ::Float64,
     nlp,
 )
-    # Box bounds
     lvar = nlp.meta.lvar
     uvar = nlp.meta.uvar
 
@@ -246,7 +245,6 @@ function solve_reduction(
     α = solver.α0
 
     for it in 1:solver.max_iter
-        # Standard projected gradient / proximal-gradient step
         x_new = clamp.(x .- (1.0 / α) .* grad_nu, lvar, uvar)
         s = x_new - x
         H = α .* (x .- x_new)   # H_α(x)
@@ -257,7 +255,6 @@ function solve_reduction(
             continue
         end
 
-        # Evaluate new merit
         tau_new = tau_func(x_new)
         tau_new_plus = max.(tau_new, 0.0)
         phi_new = 0.5 * sum(abs2, tau_new_plus)
@@ -333,7 +330,6 @@ function solve_reduction(
 
         obj = norm(pos_part, 2) + (α / 2.0) * square(norm(d, 2))
 
-        # Build constraints: lvar <= x + d <= uvar (element-wise)
         constr = Constraint[]
         for i in 1:n
             if isfinite(lvar[i])
@@ -359,14 +355,9 @@ function solve_reduction(
             continue
         end
 
-        # Decrease check
         tau_new = tau_func(x_new_val)
         tau_new_plus = max.(tau_new, 0.0)
         new_val = sqrt(sum(tau_new_plus .^ 2))
-
-        # predicted by linearization
-        pred = norm(max.(tau_x .+ J * d_val, 0.0))
-        cur  = norm(tau_x_plus)
 
         H = α * d_val
 

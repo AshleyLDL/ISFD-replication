@@ -1269,7 +1269,6 @@ function solve!(solver::ISMFDSolver)
             nfj_trial.λE_bar,
         )
 
-        # Optional logging
         if solver.verbose
             @info "Iter $k trial: infeas=$(Printf.@sprintf("%.6e", infeas_trial)), " *
                   "||cI_+||=$(Printf.@sprintf("%.6e", cIplus_trial)), " *
@@ -1439,7 +1438,6 @@ function solve!(solver::ISMFDSolver)
             reduction_steps = reduction_info.steps
             reduction_success = reduction_info.success
 
-            # safeguard for variable bounds
             lvar = nlp.meta.lvar
             uvar = nlp.meta.uvar
             if any(xbar_next .< lvar) || any(xbar_next .> uvar)
