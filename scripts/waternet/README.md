@@ -21,7 +21,7 @@ of `waternet.jl`.
 | `certify.jl` | the residual and multiplier cells of the paper's table, checked against the analytic optimum → `results/waternet/certify.log` |
 | `lambda0_sweep.jl` | 56 starting points × {reselection off, on}, showing the conclusions do not depend on x⁰ |
 
-## Initialization (paper: "both methods are initialized at w⁰ = 10⁻²·1")
+## Initialization (paper: ISMFD at w⁰ = 10⁻²·1₆, Ipopt shifted there by bound_push)
 
 The two solvers reach that starting point differently. ISMFD is passed
 `x0 = fill(1e-2, 6)` explicitly (`waternet.jl`, `waternet_nlp()`). Ipopt is
