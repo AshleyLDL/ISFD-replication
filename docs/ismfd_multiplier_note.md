@@ -10,15 +10,15 @@ where $X$ is a box and $\psi_0$ is a simple convex term ($0$ or $\alpha\Vert x\V
 
 ## 2. The normalization chain
 
-Step 1, raw subproblem duals: $`(\lambda_0, \lambda_{\mathcal I}, \lambda_{\mathcal E})`$ with $`\lambda_0 + \sum_{i \in \mathcal I} \lambda_i = 1`$, $\lambda_0, \lambda_{\mathcal I} \ge 0$ and $\lambda_{\mathcal E}$ free.
+Step 1. raw subproblem duals: $`(\lambda_0, \lambda_{\mathcal I}, \lambda_{\mathcal E})`$ with $`\lambda_0 + \sum_{i \in \mathcal I} \lambda_i = 1`$, $\lambda_0, \lambda_{\mathcal I} \ge 0$ and $\lambda_{\mathcal E}$ free.
 
-Step 2, $\kappa$-normalization: the reported normalized FJ multipliers are
+Step 2. $\kappa$-normalization: the reported normalized FJ multipliers are
 
 $$\overline{\lambda} = \lambda / \kappa, \qquad \kappa = 1 + \Vert\lambda_{\mathcal E}\Vert_1.$$
 
 The normalized triple $`(\overline{\lambda}_0, \overline{\lambda}_{\mathcal I}, \overline{\lambda}_{\mathcal E})`$ lives in a compact set, and $\overline{\lambda}_0$ is the certificate's objective weight.
 
-Step 3, KKT scaling: whenever $\overline{\lambda}_0 > 10^{-12}$ the KKT-scaled multipliers of the paper are
+Step 3. KKT scaling: whenever $\overline{\lambda}_0 > 10^{-12}$ the KKT-scaled multipliers of the paper are
 
 $$\hat\lambda_{\mathcal I} = \lambda_{\mathcal I}/\lambda_0, \qquad \hat\lambda_{\mathcal E} = \lambda_{\mathcal E}/\lambda_0.$$
 
