@@ -4,7 +4,7 @@
 
 Problem class:
 
-$$\min_{x \in X} \; f(x) + \psi_0(x) \quad \text{s.t.} \quad c_{\mathcal I}(x) \le 0, \;\; c_{\mathcal E}(x) = 0,$$
+$$\min_{x \in X} f(x) + \psi_0(x) \quad \text{s.t.} \quad c_{\mathcal I}(x) \le 0, \quad c_{\mathcal E}(x) = 0,$$
 
 where $X$ is a box and $\psi_0$ is a simple convex term ($0$ or $\alpha\Vert x\Vert_1$ in the paper's experiments). ISMFD solves at each iterate a convex quadratic subproblem (linearized constraints, proximal term $(M/2)\Vert d\Vert^2$) whose dual solution is a Fritz–John (FJ) multiplier vector: an objective weight $\lambda_0$ together with constraint multipliers $(\lambda_{\mathcal I}, \lambda_{\mathcal E})$, normalized on the simplex $\lambda_0 + \sum_i \lambda_{{\mathcal I},i} = 1$ with $\lambda_0, \lambda_{\mathcal I} \ge 0$ and $\lambda_{\mathcal E}$ free. The solver therefore always carries a genuine FJ certificate, even when no KKT multiplier exists.
 
@@ -34,7 +34,7 @@ converts every $\bar\lambda_0$ value below into a multiplier-norm bound.
 
 The box $X$ is handled geometrically: the subproblem and the certificate residual project onto $X$, so the bound constraints never carry explicit multipliers. The paper's certificate is the fixed-point residual
 
-$$r_{\mathrm{fp}}(w, 1, \widehat\lambda) = \max\left\{ \left\Vert w - \mathrm{prox}\bigl(w - \nabla_x L(w, \widehat\lambda)\bigr)\right\Vert, \;\; \sum_i \widehat\lambda_i \, \lvert c_i(w)\rvert \right\},$$
+$$r_{\mathrm{fp}}(w, 1, \widehat\lambda) = \max\left\lbrace \left\Vert w - \mathrm{prox}\bigl(w - \nabla_x L(w, \widehat\lambda)\bigr)\right\Vert, \quad \sum_i \widehat\lambda_i \lvert c_i(w)\rvert \right\rbrace,$$
 
 whose prox/projection absorbs the normal cone of $X$ exactly. (An explicit bound-dual reconstruction $z = (\nabla f + J^\top \widehat\lambda)_+$ appears only as a diagnostic cross-check inside `scripts/waternet/certify.jl`; it is not part of the paper's reported quantities.)
 
