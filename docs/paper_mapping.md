@@ -66,8 +66,8 @@ Implemented in `src/solver.jl`:
 
 * Per-iteration initialization: `M = max(M_lower, M_prev)`.
 * After an accepted step, the ratio
-  $\rho_k = \bigl(F(\tilde x^k) - F(x^{k+1})\bigr)/\mathrm{pred}_k$ with
-  $\mathrm{pred}_k = -\bigl(\nabla f(\tilde x^k)^\top d + \psi_0(x^{k+1}) - \psi_0(\tilde x^k)\bigr)$
+  $`\rho_k = \bigl(F(\tilde x^k) - F(x^{k+1})\bigr)/\mathrm{pred}_k`$ with
+  $`\mathrm{pred}_k = -\bigl(\nabla f(\tilde x^k)^\top d + \psi_0(x^{k+1}) - \psi_0(\tilde x^k)\bigr)`$
   (guarded by $\mathrm{pred}_k > 10^{-14}$) sets the carry:
   * $\rho_k < 0.1$: `M_prev = 2*M_k` (grow),
   * $\rho_k \ge 0.9$ and no reduction this iteration: `M_prev = max(M_lower, M_k/2)` (shrink),

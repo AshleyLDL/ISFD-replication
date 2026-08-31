@@ -24,7 +24,7 @@ $$\widehat\lambda_{\mathcal I} = \lambda_{\mathcal I}/\lambda_0, \qquad \widehat
 
 $\kappa$ cancels in the ratio, so $\widehat\lambda$ is invariant to the normalization convention.
 
-Combining Steps 2 and 3 (divide numerator and denominator of $\overline{\lambda}_0 = \lambda_0/\kappa$ by $\lambda_0$, using the simplex identity): for a KKT-scaled vector,
+Combining Steps 2 and 3 (divide numerator and denominator of $`\overline{\lambda}_0 = \lambda_0/\kappa`$ by $\lambda_0$, using the simplex identity): for a KKT-scaled vector,
 
 $$\overline{\lambda}_0 = \frac{1}{1 + \Vert\widehat\lambda_{\mathcal I}\Vert_1 + \Vert\widehat\lambda_{\mathcal E}\Vert_1}, \qquad \text{equivalently} \qquad \Vert\widehat\lambda_{\mathcal I}\Vert_1 + \Vert\widehat\lambda_{\mathcal E}\Vert_1 = (1/\overline{\lambda}_0) - 1.$$
 
