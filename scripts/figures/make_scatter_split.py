@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Split version of the fo-vs-sob figure: scatter panels and ratio histograms
-as two standalone print-size figures. Data: final campaign fo cells + the
-curvature-enhanced (d'Qd acceptance) sob cells. Terminology per paper:
-'scalar-regularized formulation' vs 'curvature-enhanced variant'."""
+"""Build the paper's two CUTEst comparison figures: per-problem iteration
+scatter panels (scalar-regularized formulation vs curvature-enhanced
+variant, one panel per reduction scheme) and iteration-ratio histograms.
+
+Reads  results/cutest/scalar_vs_curvature_iterations_{PG,GN,PL}.csv
+Writes results/cutest/figures/ (PDF and PNG).
+"""
 import csv, math
 import matplotlib
 matplotlib.use("Agg")
