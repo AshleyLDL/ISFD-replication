@@ -28,13 +28,13 @@ Combining Steps 2 and 3 (divide numerator and denominator of $\overline{\lambda}
 
 $$\overline{\lambda}_0 = \frac{1}{1 + \Vert\widehat\lambda_{\mathcal I}\Vert_1 + \Vert\widehat\lambda_{\mathcal E}\Vert_1}, \qquad \text{equivalently} \qquad \Vert\widehat\lambda_{\mathcal I}\Vert_1 + \Vert\widehat\lambda_{\mathcal E}\Vert_1 = (1/\overline{\lambda}_0) - 1.$$
 
-## 3. Why there are no bound multipliers
+## 3. The certificate residual
 
-The box $X$ is handled geometrically: the subproblem and the certificate residual project onto $X$, so the bound constraints never carry explicit multipliers. The paper's certificate is the fixed-point residual
+The certificate is the paper's fixed-point residual
 
-$$r_{\mathrm{fp}}(w, 1, \widehat\lambda) = \max\left\lbrace \left\Vert w - \mathrm{prox}\bigl(w - \nabla_x L(w, \widehat\lambda)\bigr)\right\Vert, \quad \sum_i \widehat\lambda_i \lvert c_i(w)\rvert \right\rbrace,$$
+$$r_{\mathrm{fp}}(x, \lambda_0, \lambda) = \max\left\lbrace \left\Vert x - \mathrm{prox}_{\lambda_0\psi_0 + \delta_X}\bigl(x - g(x, \lambda_0, \lambda)\bigr)\right\Vert_2, \quad \sum_{i \in \mathcal I} \lambda_i \lvert c_i(x)\rvert \right\rbrace,$$
 
-whose prox/projection absorbs the normal cone of $X$ exactly. (An explicit bound-dual reconstruction $z = (\nabla f + J^\top \widehat\lambda)_+$ appears only as a diagnostic cross-check inside `scripts/waternet/certify.jl`; it is not part of the paper's reported quantities.)
+where $g(x, \lambda_0, \lambda) = \lambda_0 \nabla f(x) + \sum_i \lambda_i \nabla c_i(x)$ and $\delta_X$ is the indicator of the box. The reported certificate evaluates it with objective weight $1$ and the KKT-scaled multipliers: $`r_{\mathrm{fp}}(w, 1, \widehat\lambda)`$.
 
 ## 4. The $\overline{\lambda}_0$ disclosure principle
 
