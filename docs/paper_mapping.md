@@ -95,13 +95,16 @@ never report a rescaled residual — see the guard in `compute_kkt_residual`.
 
 ## Stationarity certificates
 
-The stationarity term of both residuals is the fixed-point residual of a
-unit-step proximal-gradient step,
-`R(x, λ) = ‖x − prox_{ψ₀+δ_X}(x − ∇_x L(x, λ))‖`,
-normalized as described in the paper (Fritz–John: multipliers on the simplex;
-KKT: objective multiplier 1). `history` rows expose `kkt_residual`, `r_fj`,
-`lambda0_bar`, `lambdaI_bar`, and `infeas_trial`; certificates are evaluated
-at the trial point of the accepted step.
+Both residuals are the paper's fixed-point residual
+
+$$r_{\mathrm{fp}}(x, \lambda_0, \lambda) = \max\left\lbrace \left\Vert x - \mathrm{prox}_{\lambda_0\psi_0 + \delta_X}\bigl(x - g(x, \lambda_0, \lambda)\bigr)\right\Vert_2, \quad \sum_{i \in \mathcal I} \lambda_i \lvert c_i(x)\rvert \right\rbrace,$$
+
+where $g(x, \lambda_0, \lambda) = \lambda_0 \nabla f(x) + \sum_i \lambda_i \nabla c_i(x)$
+and $\delta_X$ is the indicator of the box, with the multipliers normalized as
+in the paper (Fritz–John: on the simplex; KKT: objective weight $1$).
+`history` rows expose `kkt_residual`, `r_fj`, `lambda0_bar`, `lambdaI_bar`,
+and `infeas_trial`; certificates are evaluated at the trial point of the
+accepted step.
 
 ## Feasibility-reduction mechanisms (`reduction_solver`)
 
