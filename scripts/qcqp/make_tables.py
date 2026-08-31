@@ -4,7 +4,7 @@
 Default: the paper's Section-5.4 tables from results/qcqp/cells_paper
 (settings pcvx/pncvx -- instances generated per the TEXT of Boob et al.,
 Section 8.1, by scripts/qcqp/dump_paper_exact_instances.py).
-`--companion`: the companion tables from results/qcqp/cells_companion (settings
+`--code`: the code-setting tables from results/qcqp/cells_code (settings
 cvx/ncvx -- instances from the authors' generator).
 
 Reporting convention, per dimension (five instances):
@@ -12,14 +12,14 @@ Reporting convention, per dimension (five instances):
   * iterations, time, residual -> MEDIAN (robust to the occasional outlier)
   * "(k/5)"          -> how many instances met the shared residual 1e-4
 
-Usage: python3 scripts/qcqp/make_tables.py [results/qcqp] [--companion] > tables.tex
+Usage: python3 scripts/qcqp/make_tables.py [results/qcqp] [--code] > tables.tex
 """
 import csv, glob, os, statistics, sys
 
-args = [a for a in sys.argv[1:] if a != "--companion"]
-companion = "--companion" in sys.argv[1:]
+args = [a for a in sys.argv[1:] if a != "--code"]
+companion = "--code" in sys.argv[1:]
 base = args[0] if args else "results/qcqp"
-sub = "cells_companion" if companion else "cells_paper"
+sub = "cells_code" if companion else "cells_paper"
 settings = ("cvx", "ncvx") if companion else ("pcvx", "pncvx")
 CAP = 1000
 
@@ -93,7 +93,7 @@ if companion:
                 "generator of \\cite[Section~8.1]{Boob2025}, five instances "
                 "per dimension. An asterisk denotes the residual at the "
                 "iteration cap.")
-    labels = ("tab:qcqp-cvx-companion", "tab:qcqp-ncvx-companion")
+    labels = ("tab:qcqp-cvx-code", "tab:qcqp-ncvx-code")
 else:
     cvx_cap = ("Convex QCQP comparison using five instances per dimension. "
                "An asterisk denotes the residual at the iteration cap.")

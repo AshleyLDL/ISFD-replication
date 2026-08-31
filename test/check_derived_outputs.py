@@ -67,8 +67,8 @@ check("QCQP paper: ISMFD certifies 49 of 50 instances", p_ismfd_cert == 49,
       f"got {p_ismfd_cert}")
 
 # Companion campaign (released-generator instances, settings cvx/ncvx)
-cells = glob.glob("results/qcqp/cells_companion/*.csv")
-check("QCQP companion: 50 instance cells", len(cells) == 50, f"found {len(cells)}")
+cells = glob.glob("results/qcqp/cells_code/*.csv")
+check("QCQP code setting: 50 instance cells", len(cells) == 50, f"found {len(cells)}")
 
 methods, dims = set(), set()
 for f in cells:
@@ -82,7 +82,7 @@ check("QCQP: 2 settings x 5 dimensions", len(dims) == 10, f"found {len(dims)}")
 ismfd_certified = sum(
     1 for f in cells for r in csv.DictReader(open(f))
     if r["method"] == "ISMFD" and float(r["kkt"]) <= 1e-4)
-check("QCQP companion: ISMFD certifies all 50 instances", ismfd_certified == 50,
+check("QCQP code setting: ISMFD passes all 50 instances", ismfd_certified == 50,
       f"got {ismfd_certified}")
 
 out = subprocess.run([sys.executable, "scripts/qcqp/make_tables.py",

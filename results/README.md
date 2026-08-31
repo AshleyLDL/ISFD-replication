@@ -76,7 +76,7 @@ node we tested.
   authors' code) (m = 10 for both variants, D ~ U[0,100]),
   by `scripts/qcqp/dump_paper_exact_instances.py` (numpy seed 111, re-seeded
   per dimension — the convex and nonconvex generators share the same draws).
-* `cells_companion/cell_{cvx,ncvx}_n<N>_s<SEED>.csv` — cells on instances
+* `cells_code/cell_{cvx,ncvx}_n<N>_s<SEED>.csv` — code-setting cells on instances
   from the authors' generator (not publicly released, obtained from the
   authors on request), whose settings differ from the paper
   text in two parameters: m = 9 for the convex variant (10 nonconvex), and D ~ U(0.001, 100)
@@ -85,10 +85,10 @@ node we tested.
 * `qcqp_summary.csv` — all cells of both campaigns in one table
   (`python3 scripts/qcqp/aggregate.py`).
 * `tables.tex` — the paper's two comparison tables
-  (`python3 scripts/qcqp/make_tables.py > results/qcqp/tables.tex`). Add `--companion` for the
-  companion tables. Objective values are means over the five instances.
+  (`python3 scripts/qcqp/make_tables.py > results/qcqp/tables.tex`). Add `--code` for the
+  code-setting tables. Objective values are means over the five instances.
   Iterations, times and residuals are medians.
-* `lmax_check_paper.csv`, `lmax_check_companion.csv` — a-posteriori comparison of
+* `lmax_check_paper.csv`, `lmax_check_code.csv` — a-posteriori comparison of
   the ARPACK `L_i` estimates with dense spectral norms
   (`scripts/qcqp/check_lmax.jl`). Worst relative gap: 4.9e-10 on the
   paper-text instances.

@@ -39,8 +39,8 @@ The QCQP instances of the comparison tables, stored as MATLAB `.mat` files:
 ```
 instances_paper_cvx/   paper tables, convex:    inst_n{500,1000,2000,3000,4000}_k{0..4}.mat
 instances_paper_ncvx/  paper tables, nonconvex: same grid
-instances_boob/        companion, convex:  from the authors' generator
-instances_boob_ncvx/   companion, nonconvex
+instances_boob/        code setting, convex:  from the authors' generator
+instances_boob_ncvx/   code setting, nonconvex
 ```
 
 Common construction (Boob, Deng and Lan Section 8.1): each of the m
@@ -71,4 +71,4 @@ The instances total ≈ 19 GB, so they are not in the git tree
 * paper sets: `python3 scripts/qcqp/dump_paper_exact_instances.py`
   (requires numpy and scipy, writes `instances_paper_{cvx,ncvx}`,
   bit-exact under numpy seed 111),
-* companion sets: contact the authors of Boob, Deng and Lan.
+* code-setting sets: contact the authors of Boob, Deng and Lan.
