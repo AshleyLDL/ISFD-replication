@@ -9,6 +9,14 @@
 | `aggregate.py` | all cells → `results/qcqp/qcqp_summary.csv` |
 | `make_tables.py` | paper-setting cells → `results/qcqp/tables.tex` (`--code` builds the code-setting tables) |
 
+ISMFD itself is not implemented in this folder: `run_qcqp.jl` constructs an
+`ISMFDSolver` from the `src/` package — the same solver the CUTEst and
+drinking-water experiments use — and calls `solve!`. LCPG *is* implemented
+here, as `lcpg_clarabel` in `qcqp_lib.jl`. The driver runs the two methods
+back to back on the same loaded instance and grades both terminal points
+with the same `shared_residual`, so nothing about the setup can differ
+between them.
+
 **Stopping criterion**: both methods stop when the shared fixed-point KKT
 residual is at most 1e-4, and both solve their Clarabel subproblems at
 tolerance 1e-10.
