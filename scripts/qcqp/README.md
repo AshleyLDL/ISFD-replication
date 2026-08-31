@@ -21,6 +21,9 @@ between them.
 residual is at most 1e-4, and both solve their Clarabel subproblems at
 tolerance 1e-10.
 
+**Budget per cell**: 1000 iterations for both methods (the optional MAXIT
+argument; the campaign uses the default).
+
 ## Running
 
 ```

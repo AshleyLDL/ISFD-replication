@@ -21,11 +21,13 @@ of `waternet.jl`.
 | `certify.jl` | the residual and multiplier cells of the paper's table, checked against the analytic optimum → `results/waternet/certify.log` |
 | `lambda0_sweep.jl` | 56 starting points × {reselection off, on}, showing the conclusions do not depend on x⁰ |
 
-## Stopping tolerances
+## Stopping tolerances and budgets
 
-ISMFD runs with ε_stat = ε_feas = 10⁻⁶. Ipopt runs with `tol = 1e-6`
-(and `acceptable_iter = 99999`, so its looser "acceptable" exit is
-disabled).
+ISMFD runs with ε_stat = ε_feas = 10⁻⁶ and an iteration cap of 5000
+(it stops at 3). Ipopt runs with `tol = 1e-6`, `max_iter = 300`, and
+`acceptable_iter = 99999`, so its looser "acceptable" exit is disabled.
+The dual-trajectory recorder additionally re-solves Ipopt with caps
+k = 0, ..., 60.
 
 ## Initialization (paper: ISMFD at w⁰ = 10⁻²·1₆, Ipopt shifted there by bound_push)
 

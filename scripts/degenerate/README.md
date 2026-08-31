@@ -8,6 +8,12 @@ exactly as in `scripts/cutest/run_cutest.jl`, scalar-regularized
 formulation — only the
 requested tolerance, iteration cap and time limit are experiment inputs).
 
+## Budgets
+
+Per instance: 200,000 iterations and 900 s for the stable-core campaign,
+100,000 and 420 s for the breadth test, 20,000 and 90 s for the theorem
+check (details and rationale: `results/degenerate/README.md`).
+
 ## Families (`families.jl`)
 
 | family | degeneracy at the known solution |

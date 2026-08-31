@@ -16,6 +16,10 @@ In pipeline order:
 cell counts as solved when additionally the final infeasibility is at
 most 1e-5.
 
+**Budget per cell**: 50,000 outer iterations and 3600 s of wall time
+(the campaign values, also the driver defaults). The inner
+feasibility-reduction solvers are capped at 100 steps per invocation.
+
 Output layout and column legends: `results/cutest/README.md`.
 
 ## Running
