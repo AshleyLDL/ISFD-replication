@@ -10,8 +10,8 @@ Section 8.1) EXACTLY, rather than the authors' implementation
      the objective and the 9 general constraints; ball unshifted)
   * b_i = randn + 10, c_i = -10, ball (I, 0, -10) => ||x|| <= sqrt(20)
 
-The authors' implementation instead uses m=9 (convex), D ~ U(0.001,100)
-(convex) and D ~ U(1,1000) (nonconvex); those instances live in
+The authors' implementation instead uses m=9 (convex), D ~ U[0.001, 100]
+(convex) and D ~ U[1, 1000] (nonconvex); those instances live in
 instances_boob / instances_boob_ncvx. This dump exists to test whether the
 ISMFD-vs-LCPG conclusions are robust to the paper-text settings.
 

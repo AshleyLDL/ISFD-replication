@@ -7,7 +7,7 @@ Two instance settings:
 | instances follow | the *text* of [Boob2025], Section 8.1 | the *code* of [Boob2025] (obtained on request) |
 | `setting` value in the CSVs | `pcvx`, `pncvx` (p = paper) | `cvx`, `ncvx` |
 | m (constraints) | 10 convex / 10 nonconvex | 9 convex / 10 nonconvex |
-| D diagonal | U[0, 100] convex / U[0, 100] nonconvex | U(0.001, 100) convex / U(1, 1000) nonconvex |
+| D diagonal | U[0, 100] convex / U[0, 100] nonconvex | U[0.001, 100] convex / U[1, 1000] nonconvex |
 | per-instance cells | `cells_paper/` | `cells_code/` |
 | LCPG stepsize check | `lmax_check_paper.csv` | `lmax_check_code.csv` |
 | role | behind the paper's two QCQP tables | side-by-side comparability with the numbers printed in [Boob2025] |

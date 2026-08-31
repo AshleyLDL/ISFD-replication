@@ -58,7 +58,7 @@ The two sets differ only in m and the distribution of D:
   regenerable).
 * `instances_boob*` come from the code of [Boob2025] (not publicly
   released, obtained from the authors on request): m = 9 convex / 10 nonconvex,
-  D ~ U(0.001, 100) convex / U(1, 1000) nonconvex.
+  D ~ U[0.001, 100] convex / U[1, 1000] nonconvex.
 
 Each `.mat` file holds `m` (the number of general constraints), the
 quadratic terms `Q0..Qm`, the linear terms `b` (an (m+1)×n matrix whose row i+1

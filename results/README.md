@@ -79,8 +79,8 @@ node we tested.
 * `cells_code/cell_{cvx,ncvx}_n<N>_s<SEED>.csv` — code-setting cells on instances
   from the generator of [Boob2025] (not publicly released, obtained from
   the authors on request), whose settings differ from the paper
-  text in two parameters: m = 9 for the convex variant (10 nonconvex), and D ~ U(0.001, 100)
-  (convex) / U(1, 1000) (nonconvex). Side-by-side of the two sets and the
+  text in two parameters: m = 9 for the convex variant (10 nonconvex), and D ~ U[0.001, 100]
+  (convex) / U[1, 1000] (nonconvex). Side-by-side of the two sets and the
   full generation construction: `results/qcqp/README.md`.
 * `qcqp_summary.csv` — all cells of both campaigns in one table
   (`python3 scripts/qcqp/aggregate.py`).
