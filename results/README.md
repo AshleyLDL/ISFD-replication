@@ -85,7 +85,7 @@ node we tested.
   (`python3 scripts/qcqp/make_tables.py > results/qcqp/tables.tex`); add `--companion` for the
   companion tables. Objective values are means over the five instances;
   iterations, times and residuals are medians.
-* `lmax_check.csv`, `lmax_check_papertext.csv` — a-posteriori comparison of
+* `lmax_check_paper.csv`, `lmax_check_companion.csv` — a-posteriori comparison of
   the ARPACK `L_i` estimates with dense spectral norms
   (`scripts/qcqp/check_lmax.jl`); worst relative gap 4.9e-10 on the
   paper-text instances.
