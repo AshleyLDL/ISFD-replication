@@ -6,7 +6,7 @@ Problem class:
 
 $$\min_{x \in X} f(x) + \psi_0(x) \quad \text{s.t.} \quad c_{\mathcal I}(x) \le 0, \quad c_{\mathcal E}(x) = 0,$$
 
-where $X$ is a box and $\psi_0$ is a simple convex term ($0$ or $\alpha\Vert x\Vert_1$ in the paper's experiments). ISMFD solves at each iterate a convex quadratic subproblem (linearized constraints, proximal term $(M/2)\Vert d\Vert^2$) whose dual solution is a Fritz–John (FJ) multiplier vector: an objective weight $\lambda_0$ together with constraint multipliers $(\lambda_{\mathcal I}, \lambda_{\mathcal E})$, normalized on the simplex $\lambda_0 + \sum_i \lambda_{{\mathcal I},i} = 1$ with $\lambda_0, \lambda_{\mathcal I} \ge 0$ and $\lambda_{\mathcal E}$ free. The solver therefore always carries a genuine FJ certificate, even when no KKT multiplier exists.
+where $X$ is a box and $\psi_0$ is a simple convex term ($0$ or $\alpha\Vert x\Vert_1$ in the paper's experiments). ISMFD solves at each iterate a convex quadratic subproblem (linearized constraints, proximal term $(M/2)\Vert d\Vert^2$) whose dual solution is a Fritz–John (FJ) multiplier vector: an objective weight $\lambda_0$ together with constraint multipliers $(\lambda_{\mathcal I}, \lambda_{\mathcal E})$, normalized on the simplex $\lambda_0 + \sum_{i \in \mathcal I} \lambda_i = 1$ with $\lambda_0, \lambda_{\mathcal I} \ge 0$ and $\lambda_{\mathcal E}$ free. The solver therefore always carries a genuine FJ certificate, even when no KKT multiplier exists.
 
 ## 2. The normalization chain
 
