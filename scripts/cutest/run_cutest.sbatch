@@ -1,6 +1,8 @@
 #!/bin/bash
-# SLURM array template for the CUTEst benchmark. Submit once per
-# (REST, ARM) pair, e.g.:
+# SLURM array template for the CUTEst benchmark. ARM tokens are the
+# campaign's frozen run tokens (fo = scalar-regularized formulation,
+# sob = curvature-enhanced variant); they are kept so rerun cells match
+# the shipped raw data bit-for-bit. Submit once per (REST, ARM) pair, e.g.:
 #   REST=PG ARM=fo sbatch --export=ALL,REST=PG,ARM=fo --array=1-344 scripts/cutest/run_cutest.sbatch
 # On clusters with a submission cap, split --array into chunks (e.g. 1-40,
 # 41-80, ...). Completed cells are skipped, so resubmission is free.
