@@ -59,16 +59,17 @@ installation).
 
 Cells that report `TIME_LIMIT` vary between runs: their iteration count
 depends on how fast the node was during the 3600 s budget. In addition, the
-`sob` arms' curvature path calls LAPACK/BLAS kernels (`eigmin`, dense
+curvature-enhanced arms call LAPACK/BLAS kernels (`eigmin`, dense
 matrix-vector products) whose last-bit rounding differs across CPU
-generations: sob cells reproduce bit-for-bit on the same node type, but can
-differ in the last digits across types, and one razor-edge cell flips with
-the node generation — DIXCHLNG (PG-sob) solves in 450 iterations in the
-shipped tree (Xeon Gold nodes — this is the run counted in PG-sob = 265),
-while the same code on an older Xeon generation instead fails at the
-iteration cap with residual 1.118e-4. The published counts are the outputs
-of the shipped raw trees. All `fo` cells reproduced bit-for-bit on every
-node we tested.
+generations: curvature cells reproduce bit-for-bit on the same node type,
+but can differ in the last digits across types, and one razor-edge cell
+flips with the node generation — DIXCHLNG (PG, curvature-enhanced) solves
+in 450 iterations in the shipped tree (Xeon Gold nodes — the run counted
+in the PG curvature-enhanced total of 265), while the same code on an
+older Xeon generation instead fails at the iteration cap with residual
+1.118e-4. The published counts are the outputs of the shipped raw trees.
+All scalar-formulation cells reproduced bit-for-bit on every node we
+tested.
 
 ## `qcqp/`
 
