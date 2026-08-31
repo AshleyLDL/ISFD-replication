@@ -16,9 +16,9 @@ and the log verifies the returned point against the hand-derived
 optimality system (the equations in the parenthesis) to about 1e-11.
 In these lines `y` is the vector of constraint multipliers (the paper's
 KKT-scaled equality multipliers; Ipopt's `mult_g`) and `z` is the vector
-of bound multipliers for the constraints $x \ge 0$, reconstructed as
-$`z = (\nabla f + s J^\top y)_+`$ under the better of the two sign
-conventions $s \in \lbrace +1, -1 \rbrace$.
+of bound multipliers for the constraints $x \ge 0$, reconstructed
+componentwise as $`z = \max\lbrace \nabla f + s J^\top y, 0\rbrace`$ under
+the better of the two sign conventions $s \in \lbrace +1, -1 \rbrace$.
 Regenerate with `julia --project=scripts scripts/waternet/certify.jl`.
 
 ## Ipopt run labels
