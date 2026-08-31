@@ -4,8 +4,8 @@
 #   186 (2021) 257-288  [HaeserHinderYe2021 in docs/references.bib].
 # 3-node, 3-pipe toy where MFCQ fails at the (physically meaningful) optimum, so
 # the Lagrange-multiplier set is unbounded and IPMs that reduce primal feasibility
-# too fast let ||y||_inf blow up. Used to compare the dual trajectories of ISMFD,
-# and IPOPT.
+# too fast let ||y||_inf blow up. Used to compare the dual trajectories of
+# ISMFD and IPOPT.
 #
 # IMPORTANT -- we reproduce the AUTHORS' CODE instance (build_drink() in
 # github.com/ohinder/lagrange-multipliers-behavior, results/results.jl), NOT the
@@ -24,7 +24,7 @@
 #        x3^1.8 - h2 + h3 = 0
 #
 # Optimum: x* = (0.5, 0.5, 0), h* = (0.5^1.8, 0, 0) = (0.287.., 0, 0).
-# Degeneracy killing MFCQ: at x3 = 0 the friction term d/dx (x3^1.8) = 1.8*x3^0.8
+# Degeneracy (why MFCQ fails): at x3 = 0 the friction term d/dx (x3^1.8) = 1.8*x3^0.8
 # -> 0, so the Jacobian row for the third loss constraint loses its x3 direction,
 # the active-constraint gradients become dependent, and the multiplier set is
 # unbounded.
@@ -37,7 +37,7 @@ const THETA = 1.8
 
 # Sign-preserving pressure loss: equals x^1.8 for x >= 0 (all flows here) but is
 # real and AD-safe for x < 0, with the vanishing derivative at 0 that creates the
-# degeneracy. Matches the code's `x^theta` on the feasible region.
+# degeneracy. Matches `x^theta` from the authors' code on the feasible region.
 ploss(x) = sign(x) * abs(x)^THETA
 
 "Analytic optimum, for validation. Order [x1,x2,x3,h1,h2,h3]."

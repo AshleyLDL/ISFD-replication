@@ -6,8 +6,8 @@
 # Runs ISMFD and IPOPT (with and without bound relaxation).
 #
 # Writes (repo-level):
-#   results/waternet/dual_trajectories.csv   (long: solver, iter, lambda_hat_E_inf = ||lambda_hat_E||_inf)
-#   results/waternet/summary.csv             (Table-1 style: iters, max_dual)
+#   results/waternet/dual_trajectories.csv   (one row per solver and iteration; lambda_hat_E_inf = ||lambda_hat_E||_inf)
+#   results/waternet/summary.csv             (per-solver roll-up: recorded iterations, tail-max dual)
 #
 # Run:  julia --project=scripts scripts/waternet/run_all.jl
 include(joinpath(@__DIR__, "recorders.jl"))
@@ -16,7 +16,7 @@ using Printf
 const RESULTS = joinpath(@__DIR__, "..", "..", "results", "waternet")
 mkpath(RESULTS)
 
-# max dual over the LAST 20% of iterations (paper's "max dual" definition)
+# max dual over the last 20% of recorded iterations
 tail_max(ynorm) = isempty(ynorm) ? NaN :
     maximum(v -> isfinite(v) ? v : NaN,
             @view ynorm[max(1, ceil(Int, 0.8 * length(ynorm))):end])

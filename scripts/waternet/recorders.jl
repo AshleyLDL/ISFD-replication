@@ -1,6 +1,7 @@
-# Per-iteration max-dual-variable recorders for the three solvers. Each returns
-# (iters::Vector{Int}, ynorm::Vector{Float64}, extra) so run_all.jl can plot them
-# on one Fig.-2-style axis.
+# Per-iteration dual-norm recorders for the three runs (ISMFD, and IPOPT with
+# and without bound relaxation). Each returns (iters, ynorm, extra) so
+# run_all.jl can put all three on one axis, in the figure style of
+# [HaeserHinderYe2021].
 
 using LinearAlgebra
 include(joinpath(@__DIR__, "waternet.jl"))

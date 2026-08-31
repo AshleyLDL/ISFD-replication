@@ -1,7 +1,7 @@
-# Regenerate the certificate cells of the paper's drinking-water table from a
+# Regenerate every cell of the paper's drinking-water table from a
 # fresh ISMFD run (paper config, see recorders.jl): iterations, max dual,
 # |h1 - h1*|, the shared fixed-point residual r_fp(w, 1, lambda_hat_E) of
-# eq. (10), plus ISMFD certificate diagnostics (recovered bound multipliers,
+# eq. (10), plus ISMFD diagnostics (recovered bound multipliers,
 # analytic optimality-system residuals, complementarity, strict
 # complementarity). Also regenerates the two IPOPT rows of the table
 # (default and bound_relax_factor=0) from single uncapped solves, so every
@@ -32,11 +32,11 @@ end
 
 # ipopt_cells (below): one uncapped IPOPT solve (authors' options; see
 # recorders.jl) and the paper cells evaluated at IPOPT's terminal point with
-# IPOPT's OWN multipliers: R_stat = ||grad f + s*J'y - zL + zU||_inf,
+# IPOPT's OWN multipliers: stationarity ||grad f + s*J'y - zL + zU||_inf,
 # s in {+1,-1} chosen to favor IPOPT. Variable/constraint order of the raw
 # inner problem matches waternet_jump().
 
-"Shared certificate residual for the table: r_fp(x, 1, y) of eq. (10),
+"Shared residual for the table: r_fp(x, 1, y) of eq. (10),
 evaluated with the SOLVER'S OWN residual machinery (prox-based stationarity,
 so the nonnegativity bounds are handled by the projection --- no bound
 multipliers are reconstructed). y = equality multipliers as returned
