@@ -10,13 +10,13 @@ where $X$ is a box and $\psi_0$ is a simple convex term ($0$ or $\alpha\Vert x\V
 
 ## 2. The normalization chain
 
-Step 1, raw subproblem duals: $(\lambda_0, \lambda_{\mathcal I}, \lambda_{\mathcal E})$ on the simplex above.
+Step 1, raw subproblem duals: $`(\lambda_0, \lambda_{\mathcal I}, \lambda_{\mathcal E})`$ with $`\lambda_0 + \sum_{i \in \mathcal I} \lambda_i = 1`$, $\lambda_0, \lambda_{\mathcal I} \ge 0$ and $\lambda_{\mathcal E}$ free.
 
 Step 2, $\kappa$-normalization: the reported normalized FJ multipliers are
 
-$$\overline{\lambda} = \lambda / \kappa, \qquad \kappa = 1 + \Vert\lambda_{\mathcal E}\Vert_1,$$
+$$\overline{\lambda} = \lambda / \kappa, \qquad \kappa = 1 + \Vert\lambda_{\mathcal E}\Vert_1.$$
 
-so $(\overline{\lambda}_0, \overline{\lambda}_{\mathcal I}, \overline{\lambda}_{\mathcal E})$ lives in a compact set. $\overline{\lambda}_0$ is the certificate's objective weight; for a KKT-scaled vector it satisfies
+so $`(\overline{\lambda}_0, \overline{\lambda}_{\mathcal I}, \overline{\lambda}_{\mathcal E})`$ lives in a compact set. $\overline{\lambda}_0$ is the certificate's objective weight; for a KKT-scaled vector it satisfies
 
 $$\overline{\lambda}_0 = \frac{1}{1 + \Vert\hat\lambda_{\mathcal I}\Vert_1 + \Vert\hat\lambda_{\mathcal E}\Vert_1}.$$
 
