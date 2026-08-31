@@ -71,8 +71,9 @@ cluster cell for cell).
 
 LCPG's step sizes use the gradient Lipschitz constant of each quadratic
 component, `L_i = ||Q_i||_2` (the spectral norm). `_lmax` in `qcqp_lib.jl`
-reproduces the reference implementation's ARPACK
-largest-magnitude-eigenvalue call (nev=1, LM, tol=1e-3). `check_lmax.jl`
+reproduces the reference implementation's ARPACK call: request one
+eigenvalue (`nev = 1`), the one of largest magnitude (`LM`), at ARPACK
+convergence tolerance `1e-3`. `check_lmax.jl`
 verifies the estimates against dense spectral norms, written to
 `results/qcqp/lmax_check*.csv`. Worst relative gap: 4.9e-10 on the
 paper-text instances.
