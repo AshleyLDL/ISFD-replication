@@ -174,13 +174,13 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionS
         curvature_normalize::Symbol=:fritzjohn,  # B_k multipliers: :fritzjohn (λ0,λI,λE as returned, λ0+ΣλI=1) or :kkt (divide by λ0)
         require_SO_better::Bool=false,           # also require F(x+d_SO) <= F(x+d_L) before accepting the SO step
         # reselect_multipliers: opt-in, reporting-only (ClarabelSolver).
-        # Re-selects the dual certificate as the max-lambda0_bar point of
-        # the subproblem's dual optimal face (stage 1: max lambda0;
-        # stage 2: min ||lambdaE||). Changes only kkt_residual and the
-        # reported lambda0_bar/lambdaI_bar/lambdaE_bar (and thereby the
-        # :kkt/:both certified stop); the trajectory, FJ residual,
-        # acceptance and M updates are bit-for-bit those of the original
-        # duals. Falls back to the original duals if reselection fails.
+        # Re-picks the reported dual vector on the subproblem's dual
+        # optimal face (stage 1: max lambda0; stage 2: min ||lambdaE||).
+        # Changes only kkt_residual and the reported lambda0_bar/
+        # lambdaI_bar/lambdaE_bar (and thereby the :kkt/:both stop); the
+        # trajectory, FJ residual, acceptance and M updates are
+        # bit-for-bit those of the original duals. Falls back to the
+        # original duals if reselection fails.
         reselect_multipliers::Bool=false
     ) where {T, S<:AbstractSubproblemSolver, R<:AbstractReductionSolver}
         @assert τ > 0.0
