@@ -1,22 +1,24 @@
 """
-Dump QCQP instances following the TEXT of Boob-Deng-Lan (arXiv 2205.08011,
-Section 8.1) EXACTLY, rather than the authors' implementation
-(obtained from the authors on request):
+Generate the paper-setting QCQP instances, following the text of [Boob2025]
+(Section 8.1, see docs/references.bib) exactly rather than the authors'
+implementation (obtained from the authors on request):
 
-  * m = 10 for BOTH variants (objective + 9 general quadratic + ball)
+  * m = 10 constraints for BOTH variants: 9 general quadratic + the ball
+    (each instance also carries the quadratic objective, so 11 matrices)
   * D diagonal entries uniform on [0, 100] for BOTH variants
     (convex:  Q_i = A^T D A, A sparse density 0.01, nonzeros U[0,1];
      nonconvex: P_i by the same construction, then Q_i = P_i - 10 I for
      the objective and the 9 general constraints; ball unshifted)
   * b_i = randn + 10, c_i = -10, ball (I, 0, -10) => ||x|| <= sqrt(20)
 
-The authors' implementation instead uses m=9 (convex), D ~ U[0.001, 100]
-(convex) and D ~ U[1, 1000] (nonconvex); those instances live in
-instances_boob / instances_boob_ncvx. This dump exists to test whether the
-ISMFD-vs-LCPG conclusions are robust to the paper-text settings.
+These instances back the paper's QCQP tables (results/qcqp/cells_paper).
+The authors' implementation instead uses m = 9 (convex; 10 nonconvex),
+D ~ U[0.001, 100] (convex) and D ~ U[1, 1000] (nonconvex); those instances
+live in instances_boob / instances_boob_ncvx and back the code-setting
+cells.
 
-Same reproducibility convention as the other dumps: numpy seed 111 per
-(variant, dimension), 5 instances drawn sequentially.
+Reproducibility: numpy seed 111, re-seeded per (variant, dimension), the
+5 instances drawn sequentially -- reruns are bit-exact.
 """
 import os
 import numpy as np
