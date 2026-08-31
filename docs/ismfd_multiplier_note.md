@@ -6,7 +6,7 @@ Problem class:
 
 $$\min_{x \in X} f(x) + \psi_0(x) \quad \text{s.t.} \quad c_{\mathcal I}(x) \le 0, \quad c_{\mathcal E}(x) = 0,$$
 
-where $X$ is a box and $\psi_0$ is a simple convex term ($0$ or $\alpha\Vert x\Vert_1$ in the paper's experiments). ISMFD solves at each iterate a convex quadratic subproblem (linearized constraints, proximal term $(M/2)\Vert d\Vert^2$) whose dual solution is a Fritz–John (FJ) multiplier vector: an objective weight $\lambda_0$ together with constraint multipliers $(\lambda_{\mathcal I}, \lambda_{\mathcal E})$, normalized on the simplex $\lambda_0 + \sum_{i \in \mathcal I} \lambda_i = 1$ with $\lambda_0, \lambda_{\mathcal I} \ge 0$ and $\lambda_{\mathcal E}$ free. The solver therefore always carries a genuine FJ certificate, even when no KKT multiplier exists.
+where $X$ is a box and $\psi_0$ is a simple convex term ($0$ or $\alpha\Vert x\Vert_1$ in the paper's experiments). ISMFD solves at each iterate a convex quadratic subproblem (linearized constraints, proximal term $(M/2)\Vert d\Vert^2$) whose dual solution is a Fritz–John (FJ) multiplier vector: an objective weight $\lambda_0$ together with constraint multipliers $(\lambda_{\mathcal I}, \lambda_{\mathcal E})$, normalized on the simplex $\lambda_0 + \sum_{i \in \mathcal I} \lambda_i = 1$ with $\lambda_0, \lambda_{\mathcal I} \ge 0$ and $\lambda_{\mathcal E}$ free. The solver therefore always carries a genuine FJ multiplier vector, even when no KKT multiplier exists.
 
 ## 2. The normalization chain
 
@@ -16,7 +16,7 @@ Step 2. $\kappa$-normalization: the reported normalized FJ multipliers are
 
 $$\overline{\lambda} = \lambda / \kappa, \qquad \kappa = 1 + \Vert\lambda_{\mathcal E}\Vert_1.$$
 
-The normalized triple $`(\overline{\lambda}_0, \overline{\lambda}_{\mathcal I}, \overline{\lambda}_{\mathcal E})`$ lives in a compact set, and $\overline{\lambda}_0$ is the certificate's objective weight.
+The normalized triple $`(\overline{\lambda}_0, \overline{\lambda}_{\mathcal I}, \overline{\lambda}_{\mathcal E})`$ lives in a compact set, and $\overline{\lambda}_0$ is the reported objective weight.
 
 Step 3. KKT scaling: whenever $\overline{\lambda}_0 > 10^{-12}$ the KKT-scaled multipliers of the paper are
 
@@ -28,19 +28,19 @@ Combining Steps 2 and 3 (divide numerator and denominator of $\overline{\lambda}
 
 $$\overline{\lambda}_0 = \frac{1}{1 + \Vert\widehat\lambda_{\mathcal I}\Vert_1 + \Vert\widehat\lambda_{\mathcal E}\Vert_1}, \qquad \text{equivalently} \qquad \Vert\widehat\lambda_{\mathcal I}\Vert_1 + \Vert\widehat\lambda_{\mathcal E}\Vert_1 = (1/\overline{\lambda}_0) - 1.$$
 
-## 3. The certificate residual
+## 3. The fixed-point residual
 
-The certificate is the paper's fixed-point residual
+The stopping criterion is the paper's fixed-point residual
 
 $$r_{\mathrm{fp}}(x, \lambda_0, \lambda) = \max\left\lbrace \left\Vert x - \mathrm{prox}_{\lambda_0\psi_0 + \delta_X}\bigl(x - g(x, \lambda_0, \lambda)\bigr)\right\Vert_2, \quad \sum_{i \in \mathcal I} \lambda_i \lvert c_i(x)\rvert \right\rbrace,$$
 
-where $g(x, \lambda_0, \lambda) = \lambda_0 \nabla f(x) + \sum_i \lambda_i \nabla c_i(x)$ and $\delta_X$ is the indicator of the box. The reported certificate evaluates it with objective weight $1$ and the KKT-scaled multipliers: $`r_{\mathrm{fp}}(w, 1, \widehat\lambda)`$.
+where $g(x, \lambda_0, \lambda) = \lambda_0 \nabla f(x) + \sum_i \lambda_i \nabla c_i(x)$ and $\delta_X$ is the indicator of the box. The reported value evaluates it with objective weight $1$ and the KKT-scaled multipliers: $`r_{\mathrm{fp}}(w, 1, \widehat\lambda)`$.
 
 ## 4. The $\overline{\lambda}_0$ disclosure principle
 
-If the FJ residual and the infeasibility tend to zero along a subsequence while $\overline{\lambda}_0 \ge \varepsilon > 0$, the limit is a KKT point and $\Vert\widehat\lambda\Vert_1 \le 1/\varepsilon - 1$. Conversely, if the KKT multiplier set at the limit is empty, $\overline{\lambda}_0 \to 0$ is forced. So $\overline{\lambda}_0$ is a built-in disclosure device: a healthy value certifies bounded KKT multipliers, and a collapsing value signals that only abnormal (FJ) certificates exist.
+If the FJ residual and the infeasibility tend to zero along a subsequence while $\overline{\lambda}_0 \ge \varepsilon > 0$, the limit is a KKT point and $\Vert\widehat\lambda\Vert_1 \le 1/\varepsilon - 1$. Conversely, if the KKT multiplier set at the limit is empty, $\overline{\lambda}_0 \to 0$ is forced. So $\overline{\lambda}_0$ is a built-in disclosure device: a healthy value guarantees bounded KKT multipliers, and a collapsing value signals that only abnormal (FJ) multipliers exist.
 
-ISMFD does not minimize any norm of the multipliers; the subproblem's dual face at the terminal iterate determines which FJ vector is returned. The paper's appendix theorem gives sufficient conditions (a strict limiting certificate plus uniform surjectivity of the certifying core) under which the maximum-$\overline{\lambda}_0$ selection over that face is provably bounded away from zero; see `results/degenerate/README.md` for the instance-by-instance verification.
+ISMFD does not minimize any norm of the multipliers; the subproblem's dual face at the terminal iterate determines which FJ vector is returned. The paper's appendix theorem gives sufficient conditions (a strict limiting multiplier condition plus a uniform surjectivity condition) under which the maximum-$\overline{\lambda}_0$ selection over that face is provably bounded away from zero; see `results/degenerate/README.md` for the instance-by-instance verification.
 
 ## 5. Worked example: the drinking-water network
 
@@ -50,13 +50,13 @@ MFCQ fails at the optimum and the KKT multiplier set is an unbounded ray. Values
 * Ipopt, `bound_relax_factor = 0`: `Feasible_Point_Found` after 6 iterations, $\Vert\lambda_{\mathcal E}\Vert_\infty = 3.0\times 10^{14}$, shared $r_{\mathrm{fp}} = 2.2\times 10^{8}$.
 * Ipopt, default: `Error_In_Step_Computation` after 27 iterations, $\Vert\lambda_{\mathcal E}\Vert_\infty = 1.2\times 10^{4}$, shared $r_{\mathrm{fp}} = 3.1\times 10^{-4}$.
 
-The ray is unbounded, so where an interior-point method stops along it is uncontrolled (and platform-sensitive). ISMFD's normalized dual face lands at the bounded branch reproducibly, and $\overline{\lambda}_0$ simultaneously certifies the multiplier size.
+The ray is unbounded, so where an interior-point method stops along it is uncontrolled (and platform-sensitive). ISMFD's normalized dual face lands at the bounded branch reproducibly, and $\overline{\lambda}_0$ reports the multiplier size directly.
 
 ## 6. Evidence beyond one example
 
 On the 60-instance degenerate suite (`results/degenerate/`):
 
-* 51 of 60 instances return a bounded certificate outright ($\overline{\lambda}_0 \ge 0.05$, i.e. $\Vert\widehat\lambda\Vert_1 \le 19$), versus 27 of 60 for Ipopt under a looser bound and identical conditions;
-* the returned dual is a point of the dual face over which the paper's selection rule maximizes, so returned values lower-bound the selected certificate; the selection changes the verdict on exactly one instance (`P6_3`: returned $3\times 10^{-4}$, selected $2/3$);
+* 51 of 60 instances return a bounded multiplier vector outright ($\overline{\lambda}_0 \ge 0.05$, i.e. $\Vert\widehat\lambda\Vert_1 \le 19$), versus 27 of 60 for Ipopt under a looser bound and identical conditions;
+* the returned dual is a point of the dual face over which the paper's selection rule maximizes, so returned values lower-bound the selected one; the selection changes the verdict on exactly one instance (`P6_3`: returned $3\times 10^{-4}$, selected $2/3$);
 * where no KKT multiplier exists (Tier III), $\overline{\lambda}_0$ collapses on every instance, while Ipopt returns success statuses with duals up to $5.6\times 10^{8}$;
-* the trap families show the collapse can also occur when bounded multipliers exist but the certifying core degenerates along the trajectory; these fail the appendix theorem's surjectivity condition, exactly as the theorem requires.
+* the trap families show the collapse can also occur when bounded multipliers exist but the core of active gradients degenerates along the trajectory; these fail the appendix theorem's surjectivity condition, exactly as the theorem requires.

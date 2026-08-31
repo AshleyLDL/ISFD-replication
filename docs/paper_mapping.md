@@ -54,7 +54,7 @@ constraints" would therefore be wrong.
 | $\varepsilon$ ($\varepsilon_{\mathrm{feas}}, \varepsilon_{\mathrm{stat}}$) | `ε` or `eps_feas`/`eps_stat` | stopping tolerances |
 | — | `termination` | `:fj` normalized Fritz–John residual, `:kkt` KKT residual, `:both` |
 | — | `second_order` | `false` = scalar-regularized formulation, `true` = curvature-enhanced variant (second-order subproblem and the matching acceptance tests (5a)/(5c)) |
-| — | `reselect_multipliers` | opt-in, reporting-only: re-pick the dual certificate as the max-$\overline{\lambda}_0$ point of the subproblem's dual optimal face (used by the drinking-water $\lambda_0$ sweep; the trajectory is bit-for-bit unchanged) |
+| — | `reselect_multipliers` | opt-in, reporting-only: re-pick the reported dual vector as the max-$\overline{\lambda}_0$ point of the subproblem's dual optimal face (used by the drinking-water $\lambda_0$ sweep; the trajectory is bit-for-bit unchanged) |
 
 Every unicode keyword has an ASCII alias: `beta`, `theta`, `tau`,
 `gamma_tau`, `epsilon`. If both spellings are passed, the ASCII name
@@ -85,15 +85,15 @@ KKT residual, feasibility and objective values all refer to that problem.
 Earlier iterations of the benchmark rescaled the objective by
 s = min(1, 1/||grad f(x0)||_inf) (the shape of Ipopt's gradient-based rule).
 That was abandoned: a systematic two-protocol comparison showed the unscaled
-protocol certifies more problems on both reduction arms tested, and the
+protocol solves more problems on both reduction arms tested, and the
 rescaling manufactured artificial hardness on problems with large initial
 gradients (EQC, ||grad f(x0)|| ~ 7e11, solves in 15 iterations as given but
 stalls for 50000 iterations when rescaled). `src/scaled_nlp.jl` retains the
-opt-in `ScaledNLPModel` wrapper (driver env `ISMFD_GMAX`); its certificate is
+opt-in `ScaledNLPModel` wrapper (driver env `ISMFD_GMAX`); its residual is
 converted back to the problem as given (`obj_scale`), so even opted-in runs
 never report a rescaled residual — see the guard in `compute_kkt_residual`.
 
-## Stationarity certificates
+## Stopping criteria
 
 Both residuals are the paper's fixed-point residual
 
@@ -103,7 +103,7 @@ where $g(x, \lambda_0, \lambda) = \lambda_0 \nabla f(x) + \sum_i \lambda_i \nabl
 and $\delta_X$ is the indicator of the box, with the multipliers normalized as
 in the paper (Fritz–John: on the simplex; KKT: objective weight $1$).
 `history` rows expose `kkt_residual`, `r_fj`, `lambda0_bar`, `lambdaI_bar`,
-and `infeas_trial`; certificates are evaluated at the trial point of the
+and `infeas_trial`; residuals are evaluated at the trial point of the
 accepted step.
 
 ## Feasibility-reduction mechanisms (`reduction_solver`)
