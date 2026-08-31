@@ -42,9 +42,9 @@ Aggregates over the cells:
   `scripts/qcqp/make_tables.py` (`--code` builds the code-setting version).
 * `qcqp_summary.csv` — per-(setting, n) means over the five seeds, all four
   settings in one file.
-* `lmax_check_*.csv` — one row per instance matrix: LCPG's stepsize needs
-  the largest eigenvalue `L_i` of each `Q_i`, which the code of [Boob2025]
-  estimates with ARPACK. These files compare every estimate against the
+* `lmax_check_*.csv` — one row per instance matrix: LCPG's step sizes need
+  the gradient Lipschitz constant `L_i = ||Q_i||_2` of each component,
+  which the code of [Boob2025] estimates with ARPACK. These files compare every estimate against the
   exact spectral norm (`scripts/qcqp/check_lmax.jl`). Worst relative gap
   across all matrices: about 5e-10, so LCPG's step sizes were sound.
 

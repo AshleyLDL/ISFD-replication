@@ -5,7 +5,7 @@
 | `run_qcqp.jl` | solve one instance cell: both methods on the same `.mat` instance → one cell CSV |
 | `qcqp_lib.jl` | shared library: instance loading, the shared fixed-point residual (`shared_residual`), and LCPG (a Julia translation of the Python reference implementation of [Boob2025]) |
 | `dump_paper_exact_instances.py` | generate the paper-setting instances bit-exactly (numpy seed 111) |
-| `check_lmax.jl` | verify LCPG's ARPACK stepsize constants against exact spectral norms |
+| `check_lmax.jl` | verify LCPG's ARPACK-estimated gradient Lipschitz constants `L_i` against exact spectral norms |
 | `aggregate.py` | all cells → `results/qcqp/qcqp_summary.csv` |
 | `make_tables.py` | paper-setting cells → `results/qcqp/tables.tex` (`--code` builds the code-setting tables) |
 
@@ -59,9 +59,11 @@ outright — whereas under `feas_slack = 1e-7` the campaign results reproduce
 identically on every platform we ran (macOS-ARM medians match the Linux
 cluster cell for cell).
 
-## L_i for LCPG
+## Gradient Lipschitz constants for LCPG
 
-`_lmax` in `qcqp_lib.jl` reproduces the reference implementation's ARPACK
+LCPG's step sizes use the gradient Lipschitz constant of each quadratic
+component, `L_i = ||Q_i||_2` (the spectral norm). `_lmax` in `qcqp_lib.jl`
+reproduces the reference implementation's ARPACK
 largest-magnitude-eigenvalue call (nev=1, LM, tol=1e-3). `check_lmax.jl`
 verifies the estimates against dense spectral norms, written to
 `results/qcqp/lmax_check*.csv`. Worst relative gap: 4.9e-10 on the

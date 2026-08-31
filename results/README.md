@@ -98,8 +98,8 @@ tested.
 The two methods are compared under identical conditions: the same shared
 fixed-point residual at 1e-4 (`shared_residual` in
 `scripts/qcqp/qcqp_lib.jl`, applied to whatever point and multipliers each
-method returns), the same Clarabel subproblem tolerance 1e-10, LCPG's stepsize
-constants `L_i` computed by the ARPACK routine of [Boob2025], and a warm-up of both
+method returns), the same Clarabel subproblem tolerance 1e-10, LCPG's gradient
+Lipschitz constants `L_i` computed by the ARPACK routine of [Boob2025], and a warm-up of both
 solvers before the timed run so no reported time contains Julia's first-call
 compilation. See `scripts/qcqp/README.md` for the feasibility tolerance
 (`feas_slack = 1e-7`) and the evidence that the pass/fail outcomes do not depend
