@@ -1,6 +1,6 @@
-# QCQP results: which set is which
+# QCQP results: which setting is which
 
-Two instance sets:
+Two instance settings:
 
 | | **paper setting** | **code setting** |
 |---|---|---|
@@ -14,7 +14,7 @@ Two instance sets:
 
 ## How the instances are generated
 
-Common construction (both sets, per Boob, Deng & Lan Section 8.1): for each
+Common construction (both settings, per Boob, Deng & Lan Section 8.1): for each
 of the m quadratic components, `Q_i = A' * diag(D) * A` with `A` sparse of
 density 0.01 and nonzeros U[0,1], linear terms `b_i = randn + 10`, right-hand
 sides `c_i = -10`, and the ball constraint `||x|| <= sqrt(20)`. The
@@ -22,9 +22,9 @@ nonconvex variant builds `P_i` the same way and sets `Q_i = P_i - 10 I` on
 the objective and the general constraints (ball unshifted). Grid: n in
 {500, 1000, 2000, 3000, 4000}, 5 seeds each.
 
-The two sets differ only in the parameters shown in the table: the authors'
+The two settings differ only in the parameters shown in the table: the authors'
 code uses m = 9 for the convex variant and different D ranges than the
-printed text. The paper set is regenerated bit-exactly by
+printed text. The paper-setting instances are regenerated bit-exactly by
 `scripts/qcqp/dump_paper_exact_instances.py` (numpy seed 111 re-seeded per
 dimension). The code-setting instances come from the authors'
 generator, which is not publicly released (obtained on request). See `data/README.md` for the `.mat` layout.
