@@ -11,8 +11,8 @@ The code uses the paper's symbols directly.
 |---|---|---|
 | $c_{\mathcal I}(x) \le 0$ | `cI_vals` | inequality constraints |
 | $c_{\mathcal E}(x) = 0$ | `cE_vals` | equality constraints |
-| $\nabla c_{\mathcal I}(x)$ | `JI` | Jacobian of $c_{\mathcal I}$, stored row-wise: row $i$ of `JI` is $`\nabla c_i(x)^\top`$ (a column-stacked $\nabla c_{\mathcal I}$ corresponds to `JI'`) |
-| $\nabla c_{\mathcal E}(x)$ | `JE` | Jacobian of $c_{\mathcal E}$, same row-wise convention |
+| $\nabla c_{\mathcal I}(x)$ | `JI'` | the paper stacks gradients as columns, the code stores the m×n Jacobian `JI` (row $i$ = $`\nabla c_i(x)^\top`$) — so the paper's $`\nabla c_{\mathcal I}(x)^\top d`$ is `JI * d` in code |
+| $\nabla c_{\mathcal E}(x)$ | `JE'` | same convention: $`\nabla c_{\mathcal E}(x)^\top d`$ is `JE * d` |
 | $\ell \le x \le u$ | `lvar`, `uvar` | variable bounds |
 | $F = f + \psi_0$ | `F_value`, `psi0` | composite objective: smooth $f$ plus the simple convex term $\psi_0$ |
 | $(\lambda_0, \lambda_{\mathcal I}, \lambda_{\mathcal E})$ | `λ0`, `λI`, `λE` | Fritz–John multipliers of the Step-1 subproblem |
