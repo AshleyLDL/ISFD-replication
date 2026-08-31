@@ -127,7 +127,7 @@ accepted step.
 ### LCPG as implemented here
 
 `lcpg_clarabel` in `scripts/qcqp/qcqp_lib.jl` is a Julia translation of
-Boob, Deng and Lan's Python reference implementation and keeps their
+the Python reference implementation of [Boob2025] and keeps its
 algorithmic choices:
 
 * stepsize constants `L_i` from their own routine (ARPACK, `tol = 1e-3`, no

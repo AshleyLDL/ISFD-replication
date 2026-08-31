@@ -1,4 +1,4 @@
-# Shared library for the ISMFD-vs-LCPG QCQP comparison (Boob et al. 2025, problem 8.1).
+# Shared library for the ISMFD-vs-LCPG QCQP comparison ([Boob2025], problem 8.1).
 using ISMFD, NLPModels
 using LinearAlgebra
 using Arpack, SparseArrays, Random, Printf
@@ -88,7 +88,7 @@ function shared_residual(Q, b, c, α, x, λ)
 end
 
 # --------------------------------------------------------------- LCPG (Clarabel)
-# L_i for the LCPG stepsize rule. Faithful port of Boob et al.'s reference
+# L_i for the LCPG stepsize rule. Faithful port of the [Boob2025] reference
 # implementation (qp_utils.eig_lead): the leading eigenvalue in MAGNITUDE via
 # ARPACK with tol = 1e-3, absolute value taken. scipy.sparse.linalg.eigs and
 # Arpack.jl call the same ARPACK library with the same parameters, so this is

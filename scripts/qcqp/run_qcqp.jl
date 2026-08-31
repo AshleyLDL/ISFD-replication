@@ -2,7 +2,7 @@
 # "Nonconvex QCQP comparison"). Runs one instance cell: both ISMFD and LCPG
 # on the same Boob-style instance with the shared KKT residual, and writes a
 # per-cell CSV. Instances are the .mat files under data/qcqp_instances/
-# (generated following Boob, Deng and Lan, Section 8.1; see data/README.md).
+# (generated following [Boob2025], Section 8.1; see data/README.md).
 #
 # Usage: julia --project=scripts scripts/qcqp/run_qcqp.jl SETTING N SEED OUTFILE [MAXIT]
 #        SETTING in {cvx, ncvx, pcvx, pncvx}; N in {500,...,4000}; SEED in 1..5
@@ -18,10 +18,10 @@ function main()
     seed    = parse(Int, ARGS[3])
     outfile = ARGS[4]
     maxit   = length(ARGS) >= 5 ? parse(Int, ARGS[5]) : 1000
-    # pcvx/pncvx = the PAPER tables: instances generated per the TEXT of
-    # Boob et al. Sec. 8.1 (m=10 both variants, D ~ U[0,100]) by
+    # pcvx/pncvx = the PAPER tables: instances generated per the text of
+    # [Boob2025], Section 8.1 (m=10 both variants, D ~ U[0,100]) by
     # scripts/qcqp/dump_paper_exact_instances.py in this repo.
-    # cvx/ncvx = code-setting instances from Boob et al.'s generator.
+    # cvx/ncvx = code-setting instances from the generator of [Boob2025].
     dirs = Dict("cvx"   => "instances_boob",
                 "ncvx"  => "instances_boob_ncvx",
                 "pcvx"  => "instances_paper_cvx",

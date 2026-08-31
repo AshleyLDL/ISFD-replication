@@ -8,10 +8,10 @@ fixed-point residual of eq. (10) (`shared_residual` in `qcqp_lib.jl`).
 
 `dump_paper_exact_instances.py` generates the paper's instances
 (`data/qcqp_instances/instances_paper_{cvx,ncvx}`): m = 10 quadratic
-components per the TEXT of Boob et al. Section 8.1, D ~ U[0,100], numpy
+components per the text of [Boob2025], Section 8.1, D ~ U[0,100], numpy
 seed 111 re-seeded per dimension, convex/nonconvex paired draws. The
-`instances_boob*` directories hold the code-setting instances from Boob,
-Deng and Lan's generator (obtained from them on request). Results: `results/qcqp/cells_paper`
+`instances_boob*` directories hold the code-setting instances from the
+generator of [Boob2025] (obtained from the authors on request). Results: `results/qcqp/cells_paper`
 (paper tables) and `results/qcqp/cells_code`.
 
 ## Feasibility and the acceptance-test tolerance (paper: "remain feasible")
