@@ -11,13 +11,14 @@ points, not convergence**: `Feasible_Point_Found` after 6 iterations
 fixed-point residual is 2.2e+8 and 3.1e-4, far from the 1e-6 tolerance.
 
 The extra ISMFD lines are an independent check against the analytic
-optimum: the problem is small enough to solve by hand (h1* = 0.5^1.8),
+optimum: the problem is small enough to solve by hand ($`h_1^\ast = 0.5^{1.8}`$),
 and the log verifies the returned point against the hand-derived
 optimality system (the equations in the parenthesis) to about 1e-11.
 In these lines `y` is the vector of constraint multipliers (the paper's
 KKT-scaled equality multipliers; Ipopt's `mult_g`) and `z` is the vector
-of bound multipliers for the constraints x >= 0, reconstructed as
-z = (grad f + s J'y)_+ under the better of the two sign conventions s.
+of bound multipliers for the constraints $x \ge 0$, reconstructed as
+$`z = (\nabla f + s J^\top y)_+`$ under the better of the two sign
+conventions $s \in \lbrace +1, -1 \rbrace$.
 Regenerate with `julia --project=scripts scripts/waternet/certify.jl`.
 
 ## Ipopt run labels
