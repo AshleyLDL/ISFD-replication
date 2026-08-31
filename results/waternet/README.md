@@ -41,7 +41,7 @@ step. The two solver types are recorded differently:
   iteration 3 with the norm at 0.585.
 * **Ipopt rows**: Ipopt does not expose per-iteration multipliers, so row
   `iter = k` is a *separate fresh solve capped at* `max_iter = k`, for
-  k = 0..60 (the extraction method of [HaeserHinderYe2021], grid chosen to
+  k = 0, ..., 60 (the extraction method of [HaeserHinderYe2021], grid chosen to
   match their figure). `iter` is therefore the cap, not a termination
   count. Once k passes the run's natural failure point (6 and 27), every
   capped solve dies at the same place and returns the same point — the
