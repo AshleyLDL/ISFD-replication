@@ -139,11 +139,21 @@ further tuning.
 
 ## Sources of the test problems
 
-The drinking-water network is the degenerate instance of Haeser, Hinder and Ye
-(Math. Program. 186, 2021); the QCQP instances follow
-Section 8.1 of the LCPG paper of Boob, Deng and Lan; the benchmark set is
-CUTEst. Full entries are in `docs/references.bib`, with per-problem provenance
-notes in `docs/paper_mapping.md`.
+* **[HaeserHinderYe2021]** G. Haeser, O. Hinder, Y. Ye, *On the behavior of
+  Lagrange multipliers in convex and nonconvex infeasible interior point
+  methods*, Mathematical Programming 186 (2021) 257–288 — the drinking-water
+  network of `scripts/waternet/`.
+* **[Boob2025]** D. Boob, Q. Deng, G. Lan, *Level constrained first order
+  methods for function constrained optimization*, Mathematical Programming
+  209 (2025) 1–61 — the QCQP instances (Section 8.1) and the LCPG method
+  compared against.
+* **[GouldOrbanToint2015]** N. I. M. Gould, D. Orban, Ph. L. Toint, *CUTEst:
+  a constrained and unconstrained testing environment with safe threads for
+  mathematical optimization*, Computational Optimization and Applications 60
+  (2015) 545–557 — the benchmark collection.
+
+Full entries are in `docs/references.bib`, with per-problem provenance notes
+in `docs/paper_mapping.md`.
 
 ## License
 
