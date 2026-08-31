@@ -10,7 +10,7 @@ where $X$ is a box and $\psi_0$ is a simple convex term ($0$ or $\alpha\Vert x\V
 
 ## 2. The normalization chain
 
-Step 1. raw subproblem duals: $`(\lambda_0, \lambda_{\mathcal I}, \lambda_{\mathcal E})`$ with $`\lambda_0 + \sum_{i \in \mathcal I} \lambda_i = 1`$, $\lambda_0, \lambda_{\mathcal I} \ge 0$ and $\lambda_{\mathcal E}$ free.
+Step 1. Raw subproblem duals: $`(\lambda_0, \lambda_{\mathcal I}, \lambda_{\mathcal E})`$ with $`\lambda_0 + \sum_{i \in \mathcal I} \lambda_i = 1`$, $\lambda_0, \lambda_{\mathcal I} \ge 0$ and $\lambda_{\mathcal E}$ free.
 
 Step 2. $\kappa$-normalization: the reported normalized FJ multipliers are
 
@@ -20,13 +20,13 @@ The normalized triple $`(\overline{\lambda}_0, \overline{\lambda}_{\mathcal I}, 
 
 Step 3. KKT scaling: whenever $\overline{\lambda}_0 > 10^{-12}$ the KKT-scaled multipliers of the paper are
 
-$$\hat\lambda_{\mathcal I} = \lambda_{\mathcal I}/\lambda_0, \qquad \hat\lambda_{\mathcal E} = \lambda_{\mathcal E}/\lambda_0.$$
+$$\widehat\lambda_{\mathcal I} = \lambda_{\mathcal I}/\lambda_0, \qquad \widehat\lambda_{\mathcal E} = \lambda_{\mathcal E}/\lambda_0.$$
 
-$\kappa$ cancels in the ratio, so $\hat\lambda$ is invariant to the normalization convention; only $\overline{\lambda}_0$ itself depends on $\kappa$.
+$\kappa$ cancels in the ratio, so $\widehat\lambda$ is invariant to the normalization convention; only $\overline{\lambda}_0$ itself depends on $\kappa$.
 
 Combining Steps 2 and 3 (divide numerator and denominator of $\overline{\lambda}_0 = \lambda_0/\kappa$ by $\lambda_0$, using the simplex identity): for a KKT-scaled vector,
 
-$$\overline{\lambda}_0 = \frac{1}{1 + \Vert\hat\lambda_{\mathcal I}\Vert_1 + \Vert\hat\lambda_{\mathcal E}\Vert_1}, \qquad \text{equivalently} \qquad \Vert\hat\lambda_{\mathcal I}\Vert_1 + \Vert\hat\lambda_{\mathcal E}\Vert_1 = (1/\overline{\lambda}_0) - 1.$$
+$$\overline{\lambda}_0 = \frac{1}{1 + \Vert\widehat\lambda_{\mathcal I}\Vert_1 + \Vert\widehat\lambda_{\mathcal E}\Vert_1}, \qquad \text{equivalently} \qquad \Vert\widehat\lambda_{\mathcal I}\Vert_1 + \Vert\widehat\lambda_{\mathcal E}\Vert_1 = (1/\overline{\lambda}_0) - 1.$$
 
 This converts every $\overline{\lambda}_0$ value below into a multiplier-norm bound.
 
