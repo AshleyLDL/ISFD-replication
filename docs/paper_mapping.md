@@ -82,16 +82,10 @@ Every problem, in every experiment, is passed to the solver exactly as given:
 the CUTEst driver hands the solver the raw `CUTEstModel`, and the reported
 KKT residual, feasibility and objective values all refer to that problem.
 
-Earlier iterations of the benchmark rescaled the objective by
-s = min(1, 1/||grad f(x0)||_inf) (the shape of Ipopt's gradient-based rule).
-That was abandoned: a systematic two-protocol comparison showed the unscaled
-protocol solves more problems on both reduction arms tested, and the
-rescaling manufactured artificial hardness on problems with large initial
-gradients (EQC, ||grad f(x0)|| ~ 7e11, solves in 15 iterations as given but
-stalls for 50000 iterations when rescaled). `src/scaled_nlp.jl` retains the
-opt-in `ScaledNLPModel` wrapper (driver env `ISMFD_GMAX`); its residual is
-converted back to the problem as given (`obj_scale`), so even opted-in runs
-never report a rescaled residual — see the guard in `compute_kkt_residual`.
+(`src/scaled_nlp.jl` keeps an opt-in Ipopt-style rescaling wrapper, driver
+env `ISMFD_GMAX`, for experimentation only; no reported run uses it, and the
+guard in `compute_kkt_residual` converts any opted-in run's residual back to
+the problem as given.)
 
 ## Stopping criteria
 
