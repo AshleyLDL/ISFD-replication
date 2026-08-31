@@ -10,9 +10,8 @@ fixed-point residual of eq. (10) (`shared_residual` in `qcqp_lib.jl`).
 (`data/qcqp_instances/instances_paper_{cvx,ncvx}`): m = 10 quadratic
 components per the TEXT of Boob et al. Section 8.1, D ~ U[0,100], numpy
 seed 111 re-seeded per dimension, convex/nonconvex paired draws. The
-`instances_boob*` directories hold the code-setting instances from the
-authors' generator (obtained from
-the authors on request). Results: `results/qcqp/cells_paper`
+`instances_boob*` directories hold the code-setting instances from Boob,
+Deng and Lan's generator (obtained from them on request). Results: `results/qcqp/cells_paper`
 (paper tables) and `results/qcqp/cells_code`.
 
 ## Feasibility and the acceptance-test tolerance (paper: "remain feasible")

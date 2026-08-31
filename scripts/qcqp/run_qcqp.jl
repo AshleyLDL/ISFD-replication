@@ -21,7 +21,7 @@ function main()
     # pcvx/pncvx = the PAPER tables: instances generated per the TEXT of
     # Boob et al. Sec. 8.1 (m=10 both variants, D ~ U[0,100]) by
     # scripts/qcqp/dump_paper_exact_instances.py in this repo.
-    # cvx/ncvx = code-setting instances from the authors' generator.
+    # cvx/ncvx = code-setting instances from Boob et al.'s generator.
     dirs = Dict("cvx"   => "instances_boob",
                 "ncvx"  => "instances_boob_ncvx",
                 "pcvx"  => "instances_paper_cvx",

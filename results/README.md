@@ -72,13 +72,13 @@ node we tested.
 
 * `cells_paper/cell_{pcvx,pncvx}_n<N>_s<SEED>.csv` — the 50 instance
   cells behind the paper's two QCQP tables. Instances are generated per the
-  *text* of Boob et al., Section 8.1 (as printed, in contrast to the
-  authors' code) (m = 10 for both variants, D ~ U[0,100]),
+  *text* of Boob et al., Section 8.1 (as printed, in contrast to their
+  own code) (m = 10 for both variants, D ~ U[0,100]),
   by `scripts/qcqp/dump_paper_exact_instances.py` (numpy seed 111, re-seeded
   per dimension — the convex and nonconvex generators share the same draws).
 * `cells_code/cell_{cvx,ncvx}_n<N>_s<SEED>.csv` — code-setting cells on instances
-  from the authors' generator (not publicly released, obtained from the
-  authors on request), whose settings differ from the paper
+  from Boob et al.'s generator (not publicly released, obtained from them
+  on request), whose settings differ from the paper
   text in two parameters: m = 9 for the convex variant (10 nonconvex), and D ~ U(0.001, 100)
   (convex) / U(1, 1000) (nonconvex). Side-by-side of the two sets and the
   full generation construction: `results/qcqp/README.md`.
@@ -97,7 +97,7 @@ The two methods are compared under identical conditions: the same shared
 fixed-point residual at 1e-4 (`shared_residual` in
 `scripts/qcqp/qcqp_lib.jl`, applied to whatever point and multipliers each
 method returns), the same Clarabel subproblem tolerance 1e-10, LCPG's stepsize
-constants `L_i` computed by the authors' own ARPACK call, and a warm-up of both
+constants `L_i` computed by Boob et al.'s own ARPACK call, and a warm-up of both
 solvers before the timed run so no reported time contains Julia's first-call
 compilation. See `scripts/qcqp/README.md` for the feasibility tolerance
 (`feas_slack = 1e-7`) and the evidence that the pass/fail outcomes do not depend
