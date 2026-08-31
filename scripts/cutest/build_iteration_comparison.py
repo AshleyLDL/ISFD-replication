@@ -2,7 +2,7 @@
 """Rebuild results/cutest/scalar_vs_curvature_iterations_{PG,GN,PL}.csv.
 
 Pairs each problem's scalar-regularized and curvature-enhanced cells and writes the per-problem
-iteration comparison consumed by scripts/figures/make_scatter_split.py.
+iteration comparison consumed by scripts/cutest/make_scatter_split.py.
 
 Usage: python3 scripts/cutest/build_iteration_comparison.py [results/cutest]
 """

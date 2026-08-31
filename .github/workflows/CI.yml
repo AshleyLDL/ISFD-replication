@@ -51,7 +51,7 @@ jobs:
       - name: QCQP summary reproduces from the cells
         run: python3 scripts/qcqp/aggregate.py results/qcqp
       - name: Paper figures regenerate
-        run: python3 scripts/figures/make_scatter_split.py
+        run: python3 scripts/cutest/make_scatter_split.py
       - name: No derived file drifted from its source
         run: |
           git diff --stat --exit-code -- results/cutest/scalar_vs_curvature_iterations_*.csv \

@@ -43,7 +43,7 @@ rebuilt from the raw cells by
 ## `figures/` — the paper's two figures
 
 Scatter panels and iteration-ratio histograms, regenerated from the CSVs
-above by `python3 scripts/figures/make_scatter_split.py`.
+above by `python3 scripts/cutest/make_scatter_split.py`.
 
 Platform and reproducibility caveats (TIME_LIMIT cells, last-digit
 differences of the curvature arms across CPU generations, the one
