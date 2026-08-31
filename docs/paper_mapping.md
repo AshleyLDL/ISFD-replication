@@ -118,20 +118,18 @@ accepted step.
 
 ### LCPG as implemented here
 
-`lcpg_clarabel` in `scripts/qcqp/qcqp_lib.jl` is a port of the authors'
-reference implementation, and the choices that affect its progress are theirs,
-not ours:
+`lcpg_clarabel` in `scripts/qcqp/qcqp_lib.jl` ports the authors' reference
+implementation and keeps their algorithmic choices:
 
 * stepsize constants `L_i` from their own routine (ARPACK, `tol = 1e-3`, no
   inflation), for the objective as well as every constraint;
 * level initialization `η⁰_i = 10⁻³ c_i(x⁰)` and the summable schedule
   `δ_{k,i} = −η⁰_i/((k+1)(k+2))`, i.e. `η^k_i = η⁰_i/(k+1) → 0`.
 
-What we changed, so that the comparison is like for like: both methods stop on
-the same fixed-point KKT residual at 1e-4 rather than on LCPG's native
-relative-change test, both solve their subproblems with Clarabel at the same
-1e-10 tolerance, and both are warmed up before the timed run. See
-`results/README.md`.
+Protocol shared by both methods: stopping on the same fixed-point KKT
+residual at 1e-4 (instead of LCPG's native relative-change test), Clarabel
+subproblems at the same 1e-10 tolerance, and a warm-up before the timed run.
+See `results/README.md`.
 
 ## References for the reproduced test problems
 
