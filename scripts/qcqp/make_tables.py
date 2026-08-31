@@ -17,10 +17,10 @@ Usage: python3 scripts/qcqp/make_tables.py [results/qcqp] [--code] > tables.tex
 import csv, glob, os, statistics, sys
 
 args = [a for a in sys.argv[1:] if a != "--code"]
-companion = "--code" in sys.argv[1:]
+code_setting = "--code" in sys.argv[1:]
 base = args[0] if args else "results/qcqp"
-sub = "cells_code" if companion else "cells_paper"
-settings = ("cvx", "ncvx") if companion else ("pcvx", "pncvx")
+sub = "cells_code" if code_setting else "cells_paper"
+settings = ("cvx", "ncvx") if code_setting else ("pcvx", "pncvx")
 CAP = 1000
 
 cells = {}
@@ -84,7 +84,7 @@ print("% Objective values are means over the five instances; iterations, times")
 print("% and residuals are medians. ISMFD and LCPG are run with identical")
 print("% Clarabel subproblem tolerances and graded by the same shared")
 print("% fixed-point residual at 1e-4.\n")
-if companion:
+if code_setting:
     cvx_cap = ("Convex QCQP comparison on instances from the authors' "
                "generator of \\cite[Section~8.1]{Boob2025}, five instances "
                "per dimension. An asterisk denotes the residual at the "
