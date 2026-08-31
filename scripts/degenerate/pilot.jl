@@ -4,8 +4,8 @@
 #
 # Produces results/degenerate/pilot/{runs.csv, traj/*.csv,
 # validation_report.md}. Plots come from scripts/degenerate/plots.py.
-# This is the pilot ONLY - the full parameter sweep is a separate,
-# deliberately unimplemented step.
+# Pilot only; the full sweep is scripts/degenerate/grand_sweep.jl and the
+# stable_core_* scripts.
 
 using Printf
 

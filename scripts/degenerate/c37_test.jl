@@ -3,7 +3,7 @@
 # Feasible = {(0,0)}; grad h1 = (1,0) and grad h2 = (1,-2x2)|_(0,0) = (1,0)
 # are nonzero and parallel; grad f = (0,1) lies outside their span, so
 # Lambda(x*) = emptyset WITHOUT any vanishing gradient.
-# Conclusion predicts branch (B): honest lambda0 -> 0.
+# Conclusion predicts branch (B): lambda0 -> 0 (no KKT multiplier exists).
 
 include(joinpath(@__DIR__, "families.jl"))
 include(joinpath(@__DIR__, "harness.jl"))

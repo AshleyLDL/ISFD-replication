@@ -12,9 +12,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The solver itself, on problems small enough to build in the test file:
-  # analytic solutions, the algorithmic rules of the paper, and the headline
-  # behaviour of the two degenerate examples.
+  # Solver unit tests: analytic problems, the paper's algorithmic rules,
+  # the two degenerate examples.
   julia-tests:
     name: Julia ${{ matrix.julia-version }}
     runs-on: ubuntu-latest
@@ -33,8 +32,7 @@ jobs:
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
 
-  # The tables and figures shipped in results/ must still follow from the raw
-  # per-cell outputs shipped alongside them.
+  # Derived tables/figures in results/ must match the shipped raw outputs.
   derived-outputs:
     name: results/ consistency
     runs-on: ubuntu-latest
@@ -60,9 +58,8 @@ jobs:
                                           results/qcqp/tables.tex \
                                           results/qcqp/qcqp_summary.csv
 
-  # The heavy experiment environment (CUTEst, Ipopt, JuMP, MAT, Arpack) is
-  # separate from the package, so this job is the only slow one and it does not
-  # gate the solver tests.
+  # Experiment env (CUTEst, Ipopt, JuMP, MAT, Arpack) is separate from the
+  # package; slow, does not gate the solver tests.
   scripts-environment:
     name: scripts environment resolves
     runs-on: ubuntu-latest
@@ -75,16 +72,14 @@ jobs:
       - uses: julia-actions/cache@v2
       - name: Instantiate scripts/ and load every package the drivers import
         run: |
-          # scan the drivers for their imports instead of hard-coding a list:
-          # a driver that imports something the environment lacks fails here,
-          # not three hours into a campaign.
+          # scan the drivers for their imports instead of hard-coding a list
           PKGS=$(grep -rhoE '^ *(using|import) [A-Za-z][A-Za-z0-9_, ]*' scripts --include='*.jl' \
                  | sed -E 's/^ *(using|import) //' | tr ',' '\n' | tr -d ' ' \
                  | sort -u | grep -v '^$' | paste -sd, -)
           echo "drivers import: $PKGS"
           julia --project=scripts -e "using Pkg; Pkg.instantiate(); using $PKGS; println(\"scripts environment OK\")"
 
-  # Cheap static checks: every script must at least parse.
+  # Static checks: every script must parse.
   syntax:
     name: scripts parse
     runs-on: ubuntu-latest

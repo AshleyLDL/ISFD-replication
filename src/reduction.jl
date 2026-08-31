@@ -29,9 +29,9 @@ so that the reduction merit is
 
 Writing everything in terms of τ, each scheme enforces its decrease of Φ by
 backtracking, subject to the step-size cap ||s|| <= θ ||τ(x)_+||.
-Everything below therefore speaks of τ only: the inequality/equality split has
-already been folded in by the caller, and an equality shows up as the two rows
-cE and -cE, exactly one of which is violated when cE != 0.
+Everything below is written in terms of τ only: the inequality/equality split
+is folded in by the caller, and an equality shows up as the two rows cE and
+-cE, exactly one of which is violated when cE != 0.
 """
 function solve_reduction end
 
@@ -238,20 +238,10 @@ function solve_reduction(
     tau_x_plus = max.(tau_x, 0.0)
     phi_x = 0.5 * sum(abs2, tau_x_plus)
 
-    # Already sufficiently feasible
-    #if phi_x <= solver.tol
-    #    return x
-    #end
-
     # Compute gradient of ν(x)=0.5||τ(x)_+||²:
     # ∇ν(x) = J(x)' * τ(x)_+
     J = tau_jac(x)
     grad_nu = J' * tau_x_plus
-
-    # If the PG residual is tiny, return x
-    #if norm(grad_nu) <= solver.tol
-    #    return x
-    #end
 
     α = solver.α0
 
@@ -261,13 +251,7 @@ function solve_reduction(
         s = x_new - x
         H = α .* (x .- x_new)   # H_α(x)
 
-        # If step is numerically zero, return x
-        #if norm(s) <= solver.tol
-        #    return x
-        #end
-
-        # Optional safeguard: keep the step controlled
-        # You can delete this block if you do not want the θ-condition in the code.
+        # θ-condition safeguard on the step size
         if norm(s) > θ * max(norm(tau_x_plus), 1e-16)
             α *= solver.β
             continue
@@ -283,9 +267,6 @@ function solve_reduction(
         rhs = phi_x - (solver.σ / (2.0 * α)) * norm(H)^2
 
         if phi_new <= rhs
-            if solver.verbose
-                #@info "RestDbg: α=$α   ||H||=$(norm(H))"
-            end
             record_reduction_info!(steps=it, success=true)
             return x_new
         end
@@ -365,7 +346,6 @@ function solve_reduction(
 
         problem = minimize(obj, constr)
 
-        #Convex.solve!(problem, Clarabel.Optimizer)
         Convex.solve!(problem, Clarabel.Optimizer; silent = !solver.verbose)
 
         x_new_val = copy(x)
@@ -379,7 +359,7 @@ function solve_reduction(
             continue
         end
 
-        # Decrease check (kept as you wrote it)
+        # Decrease check
         tau_new = tau_func(x_new_val)
         tau_new_plus = max.(tau_new, 0.0)
         new_val = sqrt(sum(tau_new_plus .^ 2))
@@ -392,9 +372,7 @@ function solve_reduction(
 
         # Common line-search decrease test (shared with PG/GN):
         #   v(y+) <= v(y0) - (sigma/2alpha)*||H||^2, on the unsquared merit v = ||c+||_2.
-        # sigma = 0.5 replaces the former hardcoded coefficient 0.5 (implicit sigma = 1).
         if new_val <= current_val - (solver.σ / (2.0 * α)) * norm(H)^2
-            #@info "RestDbg: α=$α  ||d||=$(norm(d_val))  ||H||=$(norm(H))  cur=$cur  pred=$pred  act=$new_val  rhs=$rhs"
             record_reduction_info!(steps=it, success=true)
             return x_new_val
         end
@@ -402,7 +380,6 @@ function solve_reduction(
         α *= solver.β
     end
 
-    #@warn "Backtracking failed in Prox-Linear reduction; returning zero step."
     record_reduction_info!(steps=solver.max_iter, success=false)
     return x
 end

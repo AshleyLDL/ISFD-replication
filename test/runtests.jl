@@ -2,14 +2,12 @@
 #
 # Everything here is self-contained and runs in a couple of minutes: the
 # problems are built in code, so the tests need neither the CUTEst collection
-# nor the QCQP instance files. They check the three things a reader of the
-# paper would want to be sure of:
+# nor the QCQP instance files. Three groups:
 #
-#   * the solver returns certified points on problems whose solution is known
-#     analytically,
-#   * the algorithmic rules described in the paper (M carry, reduction
-#     trigger, Fritz-John normalization) are the ones implemented,
-#   * the headline behaviour of the paper's small experiments still holds.
+#   * certified points on problems with known analytic solutions,
+#   * the algorithmic rules of the paper (M carry, reduction trigger,
+#     Fritz-John normalization) as implemented,
+#   * the behaviour of the paper's two small degenerate examples.
 #
 # Run with:  julia --project=. -e 'using Pkg; Pkg.test()'
 using Test
@@ -156,10 +154,10 @@ end
 end
 
 @testset "objective rescaling never relaxes the certificate" begin
-    # The CUTEst driver hands the solver an objective-rescaled model (Ipopt's
-    # gradient-based rule) to condition the subproblem. The certificate must
-    # still describe the problem as given: a residual reported for s*f would be
-    # a factor 1/s too optimistic, which on this problem is 1e4.
+    # Opt-in objective rescaling (ScaledNLPModel, Ipopt's gradient-based
+    # rule; no reported experiment uses it). The certificate must still
+    # describe the problem as given: a residual reported for s*f would be a
+    # factor 1/s too optimistic, which on this problem is 1e4.
     mk() = ADNLPModel(x -> 1e6 * (x[1]^2 + x[2]^2), [3.0, -1.0],
                       x -> [x[1] + x[2] - 2.0], [0.0], [0.0])
     scaled = ScaledNLPModel(mk(); gmax = 100.0)
@@ -228,8 +226,7 @@ end
     y = vcat(collect(h.lambdaI_bar), collect(h.lambdaE_bar)) ./ h.lambda0_bar
     @test maximum(abs, y) < 1.0                    # bounded multipliers (paper: 0.585)
     @test h.lambda0_bar > 0.3                      # objective weight does not collapse
-    # (0.365 under kappa = 1 + ||lambdaE||_1, the paper's eq. (6); the old 0.4
-    # threshold dated from the 2-norm kappa that eq. (6) never used)
+    # (0.365 under kappa = 1 + ||lambdaE||_1, the paper's eq. (6))
 end
 
 @testset "reachable KKT point is certified" begin

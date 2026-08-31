@@ -2,11 +2,11 @@
 """Check that every derived artifact in results/ still matches the raw data.
 
 The repository ships both the per-cell raw outputs and the tables/CSVs built
-from them. This test regenerates the derived files into a scratch directory and
-compares, so a raw-data update that forgets to rebuild a table fails loudly.
+from them. This test regenerates the derived files into a scratch directory
+and compares, so a raw-data update that forgot to rebuild a table fails.
 
-Also pins the headline numbers of the paper's benchmark table, so an accidental
-change to the raw cells is caught even if every script is rerun consistently.
+Also pins the benchmark-table counts, so a change to the raw cells fails even
+after a consistent rerun of every script.
 
 Run from the repository root:  python3 test/check_derived_outputs.py
 """
@@ -44,7 +44,7 @@ for v, exp in EXPECTED.items():
     check(f"CUTEst {v}: {exp}/344 solved", (got, n) == (exp, 344),
           f"got {got}/{n}")
 
-# fo_so_iterations_*.csv must be reproducible from the raw cells
+# scalar_vs_curvature_iterations_*.csv must be reproducible from the raw cells
 with tempfile.TemporaryDirectory() as tmp:
     for d in glob.glob("results/cutest/raw_*"):
         os.symlink(os.path.abspath(d), os.path.join(tmp, os.path.basename(d)))
@@ -114,7 +114,7 @@ check("waternet: ISMFD trajectory ends at the certified multiplier norm",
       ism_tail and abs(ism_tail[-1] - float(summary["ISMFD"]["max_dual"])) < 1e-6,
       f"traj end {ism_tail and ism_tail[-1]}, summary {summary['ISMFD']['max_dual']}")
 
-# certify.log speaks the paper's residual notation, not retired names
+# certify.log uses the paper's residual notation, not retired names
 log = open("results/waternet/certify.log").read()
 check("waternet: certify.log uses r_fp(w,1,lambda_hat_E)",
       "r_fp(w,1,lambda_hat_E)" in log)

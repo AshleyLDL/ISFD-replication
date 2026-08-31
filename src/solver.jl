@@ -66,7 +66,7 @@ Notation (matching the paper):
     cI(x) <= 0    inequality constraints   (`cI_vals`, Jacobian `JI`)
     cE(x)  = 0    equality constraints     (`cE_vals`, Jacobian `JE`)
     l <= x <= u   variable bounds
-    F = f + psi0  objective plus the prox-friendly term
+    F = f + psi0  smooth objective plus the simple convex term
 
 Multipliers follow the same convention: the Fritz-John triple is
 (lambda0, lambdaI, lambdaE) -- `λ0`, `λI`, `λE` in the code -- normalized by
@@ -575,8 +575,8 @@ function residual_components(
 
     # Prox-gradient stationarity mapping for F = f + ψ₀ over the box:
     #   y = clamp( prox_{λ0 ψ₀}(x - wgrad), ℓ, u ),   R1 = ||x - y||.
-    # For NoPsi0 the prox is the identity, so this is the previous projected
-    # gradient mapping bit-for-bit.
+    # For NoPsi0 the prox is the identity and this is the plain projected-
+    # gradient mapping.
     y = clamp.(psi0_prox(solver.psi0, x .- weighted_grad, λ0), nlp.meta.lvar, nlp.meta.uvar)
     R1_vec = x .- y
     R1 = norm(R1_vec)
@@ -699,7 +699,7 @@ function compute_kkt_residual(
     # The rescaling conversion below is exact only when ψ0 is absent (or an
     # indicator, which is invariant under the 1/s weight the prox then
     # carries). A nonzero ψ0 would silently be certified as ψ0/s -- refuse
-    # loudly instead (outside the try, which maps errors to Inf).
+    # instead (outside the try, which maps errors to Inf).
     if obj_scale(solver.nlp) != 1.0 && !(solver.psi0 isa NoPsi0)
         error("compute_kkt_residual: objective rescaling (obj_scale = " *
               "$(obj_scale(solver.nlp))) combined with a nontrivial ψ0 would " *
@@ -856,7 +856,7 @@ function find_M_and_solve_subproblem!(
     # (Q = M·I + B).  The warm-start M is floored so Q - eig_floor*I is PSD; the
     # backtracking doublings below only add convexity.  With no stored
     # multipliers yet (first iteration, or hess unavailable), B = nothing and
-    # the subproblem is the first-order one.
+    # the subproblem is the scalar-regularized one.
     B_prev = nothing
     if solver.second_order && solver.so_have_prev
         B_prev = build_lagrangian_hessian(nlp, x, solver.so_prev_λ0,
@@ -964,8 +964,7 @@ function find_M_and_solve_subproblem!(
 
 
             if decrease_satisfied && feasibility_satisfied && merit_satisfied
-                # Option B (version A): carry M to the next iteration via a
-                # trust-region ratio.  This only sets the *warm start* M_prev;
+                # Carry M to the next iteration via a trust-region ratio.  This only sets the *warm start* M_prev;
                 # it never relaxes the acceptance tests above or M_lower below.
                 if solver.adaptive_M
                     # Trust-region ratio of the accepted step (paper, setup section):
@@ -1414,7 +1413,7 @@ function solve!(solver::ISMFDSolver)
         # Step 3: decide \tilde{x}^{k+1}
         # If infeasibility is small enough relative to the normalized
         # Fritz-John residual r_trial, accept x_trial;
-        # otherwise restore from x_trial.
+        # otherwise run the feasibility-reduction step from x_trial.
         # ------------------------------------------------------------
         accepted_without_reduction = (infeas_trial <= solver.β * r_trial) && (msg != "warn")
 
@@ -1453,9 +1452,9 @@ function solve!(solver::ISMFDSolver)
             return time_limit_result(xbar_next, k + 1)
         end
 
-        # Diagnostics / history should now clearly distinguish:
+        # History distinguishes:
         # - x_trial   = main-sequence point x^{k+1}
-        # - xbar_next = restored/accepted point \tilde{x}^{k+1}
+        # - xbar_next = accepted or post-reduction point \tilde{x}^{k+1}
         c_bar_next = feasibility_vector(nlp, xbar_next; on_error = :inf)
         infeas_bar_next = norm(c_bar_next)
         cIplus_bar_next, cE_bar_next = feasibility_components(nlp, xbar_next; on_error = :inf)

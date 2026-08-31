@@ -84,7 +84,7 @@ function solve_subproblem(
         end
     end
     
-    # Construct the dual problem following Python implementation:
+    # Dual of the subproblem, solved by Frank-Wolfe on the simplex.
     # We solve: min_x max(grad_f^T x, cI_i + JI_i^T x - (cI_i)_+, i ∈ [m]) + (M/2)||x||^2
     # 
     # Stack up c = [0; cI - cI_+] and matrix M_mat = [grad_f, JI^T]
@@ -197,8 +197,8 @@ function solve_subproblem(
     # ψ₀ is injected via psi0_clarabel(psi0, x): auxiliary variables u (e.g.
     # u_j ≥ |x_j+d_j| for ψ₀ = α||x||_1) rewrite the objective row as
     #   grad_f^T d + obj_u^T u - t ≤ obj_const (= ψ₀(x)),  plus the rows u ≥ |x+d|.
-    # For NoPsi0, psi0_clarabel returns `nothing` and this reduces to the
-    # previous [d; t] program exactly.
+    # For NoPsi0, psi0_clarabel returns `nothing` and the program is the
+    # plain [d; t] one.
     info     = psi0_clarabel(psi0, x)
     nextra   = info === nothing ? 0 : info.nextra
     obj_uvec = info === nothing ? Float64[] : info.obj_u
@@ -222,11 +222,11 @@ function solve_subproblem(
         end
     end
 
-    # P is the quadratic regularization on the d-block only. First-order: M·I
-    # (so the objective is (M/2)‖d‖²). Second-order (B given): the d-block becomes
+    # P is the quadratic regularization on the d-block only. Scalar: M·I
+    # (objective (M/2)‖d‖²). With curvature (B given): the d-block becomes
     # Q = M·I + B, where B is the symmetric Lagrangian Hessian; the caller MUST
     # ensure Q - eig_floor*I is PSD so the QP stays convex. Clarabel uses the UPPER
-    # triangle of P, so we pass triu(Q). B=nothing (default) => exact old behavior.
+    # triangle of P, so we pass triu(Q). B=nothing (default) => scalar M·I only.
     if B === nothing
         P = sparse(collect(1:n), collect(1:n), fill(M, n), nz, nz)
     else
@@ -442,7 +442,7 @@ function reselect_max_lambda0(P, q, A, b, zstar, ydual, m, p, num_ineq_rows, tol
         K = length(keep)
         K == 0 && return fail("empty_face")
         # Position of λ0 among the kept duals; 0 => objective row inactive, so
-        # complementarity forces λ0 = 0 on the whole face (FJ-honest).
+        # complementarity forces λ0 = 0 on the whole face.
         obj_pos = (n_ineq_keep >= 1 && keep[1] == 1) ? 1 : 0
 
         G = copy(transpose(A[keep, :]))          # nz × K, stationarity columns

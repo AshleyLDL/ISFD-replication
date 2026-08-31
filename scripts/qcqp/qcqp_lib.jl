@@ -25,7 +25,7 @@ function gen_cvx_qcqp(n::Int, n_quad_con::Int; eig=(0.001, 100.0), rng)
     return Q, b, c
 end
 
-# Nonconvex (Table 4): Q_i = P_i - S_i, S_i = 10 I, P_i as above. (for later)
+# Nonconvex (Table 4): Q_i = P_i - S_i, S_i = 10 I, P_i as above.
 function gen_ncvx_qcqp(n::Int, n_quad_con::Int; eig=(1.0, 1000.0), shift=10.0, rng)
     Q, b, c = gen_cvx_qcqp(n, n_quad_con; eig=eig, rng=rng)
     for i in 1:(n_quad_con + 1)           # shift objective + quad constraints, NOT the ball
@@ -108,7 +108,7 @@ function _lmax(Q)
         return max(abs(eigmax(S)), abs(eigmin(S)))
     end
 end
-# KKT-residual termination (agreed protocol): stop on KKT<=ε & feas<=ε, else run to
+# KKT-residual termination (shared stopping protocol): stop on KKT<=ε & feas<=ε, else run to
 # max_iter (or genuine stagnation rel<=1e-9). Also record where Boob's native rel<=ε
 # stop would have fired (iters_rel) for context.
 function lcpg_clarabel(Q, b, c, α; max_iter=1000, ε=1e-4, rel_tol=ε, traj_every=0,

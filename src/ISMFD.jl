@@ -22,7 +22,7 @@ include("solver.jl")
 include("curvature_enhanced.jl")  # curvature-enhanced variant (second_order = true)
 include("example_problem.jl")
 
-# second-order option surface
+# curvature-enhanced option surface
 export build_lagrangian_hessian
 
 end # module

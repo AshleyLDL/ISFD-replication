@@ -4,25 +4,20 @@ using NLPModels
 """
     ScaledNLPModel(nlp; gmax = 1.0)
 
-Rescale the OBJECTIVE of `nlp` by the constant
+Rescale the objective of `nlp` by the constant
 
     s = min(1, gmax / ||grad f(x0)||_inf),
 
-the rule Ipopt uses for `nlp_scaling_method = gradient-based` with
-`nlp_scaling_max_gradient = gmax`: a problem whose initial objective gradient is
-already below `gmax` is left untouched, and no problem ends up with a larger
-gradient than before. The reported experiments use `gmax = 1`; Ipopt's own
-default is 100, which on some problems leaves the objective steep enough to
-drive the model constant M to its ceiling, after which the step length collapses
-and the run stalls short of feasibility. Constraints and bounds are NOT touched,
-so the feasible set is exactly the original one and x* is unchanged -- the
-constant only sets the scale on which the model subproblem trades objective
-decrease against constraint violation.
+Ipopt's rule for `nlp_scaling_method = gradient-based` with
+`nlp_scaling_max_gradient = gmax` (Ipopt's default gmax is 100). Opt-in only,
+via the driver env var ISMFD_GMAX; no reported experiment uses it -- see
+"No objective rescaling" in docs/paper_mapping.md. Constraints and bounds are
+untouched, so the feasible set and x* are those of the original problem.
 
-The certificate is NOT computed on this model: `compute_kkt_residual` divides
-the objective weight back out (see `obj_scale`), so a reported residual always
-refers to the problem as given. Without that, a small `s` would silently relax
-the stationarity tolerance by 1/s.
+The certificate is never computed on this model: `compute_kkt_residual`
+divides the objective weight back out (see `obj_scale`), so a reported
+residual refers to the problem as given. Without that, a small `s` would
+relax the stationarity tolerance by 1/s.
 """
 struct ScaledNLPModel{T, N <: AbstractNLPModel{T, Vector{T}}} <: AbstractNLPModel{T, Vector{T}}
     nlp::N

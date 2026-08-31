@@ -65,9 +65,8 @@ def dump(outdir, gen, seed):
     # paper-text D range is IDENTICAL for the two variants, the shared seed
     # makes this a PAIRED design: each nonconvex instance is exactly the
     # corresponding convex instance with 10 I subtracted from the objective
-    # and general-constraint matrices.  This is a deliberate, disclosed
-    # choice: differences between the convex and
-    # nonconvex results are then attributable purely to the -10 I shift.
+    # and general-constraint matrices, so convex-vs-nonconvex differences
+    # are attributable to the -10 I shift alone.
     os.makedirs(outdir, exist_ok=True)
     for n in DIMS:
         np.random.seed(seed)               # per-dim

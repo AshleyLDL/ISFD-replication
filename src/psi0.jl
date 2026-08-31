@@ -7,8 +7,8 @@
 #     R1 = ‖x − clamp( prox_{λ₀ ψ₀}(x − wgrad), ℓ, u )‖,   wgrad = λ₀∇f + Jᵀλ.
 #
 # This file defines an abstract ψ₀ interface so any future structured term can be
-# plugged in. `NoPsi0` reproduces the previous behaviour EXACTLY (ψ₀ ≡ 0 beyond
-# the box indicator). `L1Psi0(α)` implements ψ₀(x) = α‖x‖₁ (Boob et al. QCQP).
+# plugged in. `NoPsi0` is ψ₀ ≡ 0 (beyond the box indicator). `L1Psi0(α)` is
+# ψ₀(x) = α‖x‖₁ (Boob et al. QCQP).
 #
 # To add a new ψ₀, implement three methods:
 #   psi0_value(ψ, x)            -> Float64                 (the value ψ₀(x))
@@ -20,7 +20,7 @@ using SparseArrays
 
 abstract type AbstractPsi0 end
 
-"No explicit nonsmooth term: F(x) = f(x) (+ box indicator). Previous behaviour."
+"No explicit nonsmooth term: F(x) = f(x) (+ box indicator)."
 struct NoPsi0 <: AbstractPsi0 end
 
 "ψ₀(x) = α‖x‖₁."
@@ -33,8 +33,8 @@ psi0_value(::NoPsi0, x::AbstractVector) = 0.0
 psi0_value(ψ::L1Psi0, x::AbstractVector) = ψ.α * sum(abs, x)
 
 # --- prox of (t·ψ₀):  argmin_z (1/2)‖z−v‖² + t·ψ₀(z) -------------------------
-# Used inside the stationarity residual. For NoPsi0 it is the identity, so the
-# residual reduces to the previous projected-gradient mapping bit-for-bit.
+# Used inside the stationarity residual. For NoPsi0 it is the identity and
+# the residual is the plain projected-gradient mapping.
 psi0_prox(::NoPsi0, v::AbstractVector, t::Real) = v
 function psi0_prox(ψ::L1Psi0, v::AbstractVector, t::Real)
     τ = ψ.α * t                                   # soft-threshold level
