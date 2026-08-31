@@ -94,7 +94,7 @@ Both residuals are the paper's fixed-point residual
 $$r_{\mathrm{fp}}(x, \lambda_0, \lambda) = \max\lbrace \Vert x - \mathrm{prox}_{\lambda_0\psi_0 + \delta_X}(x - g(x, \lambda_0, \lambda))\Vert_2, \quad \sum_{i \in \mathcal I} \lambda_i \lvert c_i(x)\rvert \rbrace,$$
 
 where $g(x, \lambda_0, \lambda) = \lambda_0 \nabla f(x) + \sum_i \lambda_i \nabla c_i(x)$
-and $\delta_X$ is the indicator of the box, with the multipliers normalized as
+and $\delta_X$ is the indicator function of the box constraints, with the multipliers normalized as
 in the paper (Fritz–John on the simplex, KKT with objective weight $1$).
 `history` rows expose `kkt_residual`, `r_fj`, `lambda0_bar`, `lambdaI_bar`,
 and `infeas_trial`. Residuals are evaluated at the trial point of the

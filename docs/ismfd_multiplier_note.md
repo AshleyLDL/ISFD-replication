@@ -34,7 +34,7 @@ The stopping criterion is the paper's fixed-point residual
 
 $$r_{\mathrm{fp}}(x, \lambda_0, \lambda) = \max\lbrace \Vert x - \mathrm{prox}_{\lambda_0\psi_0 + \delta_X}(x - g(x, \lambda_0, \lambda))\Vert_2, \quad \sum_{i \in \mathcal I} \lambda_i \lvert c_i(x)\rvert \rbrace,$$
 
-where $g(x, \lambda_0, \lambda) = \lambda_0 \nabla f(x) + \sum_i \lambda_i \nabla c_i(x)$ and $\delta_X$ is the indicator of the box. The reported value evaluates it with objective weight $1$ and the KKT-scaled multipliers: $`r_{\mathrm{fp}}(w, 1, \widehat\lambda)`$.
+where $g(x, \lambda_0, \lambda) = \lambda_0 \nabla f(x) + \sum_i \lambda_i \nabla c_i(x)$ and $\delta_X$ is the indicator function of the box constraints. The reported value evaluates it with objective weight $1$ and the KKT-scaled multipliers: $`r_{\mathrm{fp}}(w, 1, \widehat\lambda)`$.
 
 ## 4. Which FJ vector is returned
 
