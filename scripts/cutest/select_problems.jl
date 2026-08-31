@@ -1,6 +1,6 @@
 # Reproduces the CUTEst problem selection behind data/tasks_cutest_344.txt.
 #
-# Selection (paper, Section "Benchmark on the CUTEst collection"): all twice
+# Selection (as described in the paper's CUTEst benchmark section): all twice
 # continuously differentiable CUTEst problems with an objective, at least one
 # general constraint, and 1 <= n <= 200 variables; excluding problems with
 # more equality constraints than non-fixed variables, and problems whose
