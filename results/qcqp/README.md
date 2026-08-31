@@ -4,7 +4,7 @@ Two instance sets:
 
 | | **paper set** | **companion set** |
 |---|---|---|
-| instances follow | the *text* of Boob, Deng & Lan, Section 8.1 | the authors' *released code* |
+| instances follow | the *text* of Boob, Deng & Lan, Section 8.1 | the authors' *code* (obtained on request) |
 | m (constraints) | 10 for both variants | 9 (convex variant) |
 | D diagonal | U[0, 100] for both variants | U(0.001, 100) convex, U(1, 1000) nonconvex |
 | per-instance cells | `cells_paper/` | `cells_companion/` |
@@ -21,12 +21,12 @@ nonconvex variant builds `P_i` the same way and sets `Q_i = P_i - 10 I` on
 the objective and the general constraints (ball unshifted). Grid: n in
 {500, 1000, 2000, 3000, 4000}, 5 seeds each.
 
-The two sets differ only in the parameters shown in the table: the released
+The two sets differ only in the parameters shown in the table: the authors'
 code uses m = 9 for the convex variant and different D ranges than the
 printed text. The paper set is regenerated bit-exactly by
 `scripts/qcqp/dump_paper_exact_instances.py` (numpy seed 111 re-seeded per
-dimension); the companion instances come from the authors' released
-generator. See `data/README.md` for the `.mat` layout.
+dimension); the companion instances come from the authors'
+generator, which is not publicly released (obtained on request). See `data/README.md` for the `.mat` layout.
 
 ## Files
 

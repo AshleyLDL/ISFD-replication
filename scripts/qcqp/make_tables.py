@@ -5,7 +5,7 @@ Default: the paper's Section-5.4 tables from results/qcqp/cells_paper
 (settings pcvx/pncvx -- instances generated per the TEXT of Boob et al.,
 Section 8.1, by scripts/qcqp/dump_paper_exact_instances.py).
 `--companion`: the companion tables from results/qcqp/cells_companion (settings
-cvx/ncvx -- instances from the authors' released generator).
+cvx/ncvx -- instances from the authors' generator).
 
 Reporting convention, per dimension (five instances):
   * objective value  -> MEAN   (both methods reach the same value)
@@ -85,11 +85,11 @@ print("% and residuals are medians. ISMFD and LCPG are run with identical")
 print("% Clarabel subproblem tolerances and graded by the same shared")
 print("% fixed-point residual at 1e-4.\n")
 if companion:
-    cvx_cap = ("Convex QCQP comparison on instances from the released "
+    cvx_cap = ("Convex QCQP comparison on instances from the authors' "
                "generator of \\cite[Section~8.1]{Boob2025}, five instances "
                "per dimension. An asterisk denotes the residual at the "
                "iteration cap.")
-    ncvx_cap = ("Nonconvex QCQP comparison on instances from the released "
+    ncvx_cap = ("Nonconvex QCQP comparison on instances from the authors' "
                 "generator of \\cite[Section~8.1]{Boob2025}, five instances "
                 "per dimension. An asterisk denotes the residual at the "
                 "iteration cap.")

@@ -3,7 +3,7 @@
 # symmetric eigendecomposition, over ALL 550 matrices of one frozen QCQP
 # instance set (2 variants x 5 sizes x 5 seeds x 11 matrices).
 # ISMFD_LMAX_SET=paper checks the paper-text instances (pcvx/pncvx) ->
-# lmax_check_paper.csv; unset or "companion" checks the released-generator
+# lmax_check_paper.csv; unset or "companion" checks the authors'-generator
 # instances (cvx/ncvx) -> lmax_check_companion.csv.
 using LinearAlgebra, SparseArrays, Arpack, MAT, Printf
 

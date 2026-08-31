@@ -34,7 +34,7 @@ The QCQP instances of the comparison tables, stored as MATLAB `.mat` files:
 ```
 instances_paper_cvx/   paper tables, convex:    inst_n{500,1000,2000,3000,4000}_k{0..4}.mat
 instances_paper_ncvx/  paper tables, nonconvex: same grid
-instances_boob/        companion, convex:  from the authors' released generator
+instances_boob/        companion, convex:  from the authors' generator
 instances_boob_ncvx/   companion, nonconvex
 ```
 
@@ -49,7 +49,8 @@ The two sets differ only in two parameters. The `instances_paper_*` sets
 follow the paper *text*: m = 10 for both variants, D ~ U[0,100]; generated
 by `scripts/qcqp/dump_paper_exact_instances.py` with numpy seed 111
 re-seeded per dimension (bit-exact regenerable). The `instances_boob*` sets
-come from the authors' released code, which instead uses m = 9 for the
+come from the authors' code — not publicly released; obtained from the
+authors on request — which instead uses m = 9 for the
 convex variant, D ~ U(0.001, 100) (convex) and D ~ U(1, 1000) (nonconvex).
 
 Each file holds `m` (number of constraints), `Q0..Qm`

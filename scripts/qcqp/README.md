@@ -11,7 +11,8 @@ fixed-point residual of eq. (10) (`shared_residual` in `qcqp_lib.jl`).
 components per the TEXT of Boob et al. Section 8.1, D ~ U[0,100], numpy
 seed 111 re-seeded per dimension, convex/nonconvex paired draws. The
 `instances_boob*` directories hold the companion instances from the
-authors' released generator. Results: `results/qcqp/cells_paper`
+authors' generator (obtained from
+the authors on request). Results: `results/qcqp/cells_paper`
 (paper tables) and `results/qcqp/cells_companion`.
 
 ## Feasibility and the acceptance-test tolerance (paper: "remain feasible")

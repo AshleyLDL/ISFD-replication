@@ -72,12 +72,13 @@ node we tested.
 
 * `cells_paper/cell_{pcvx,pncvx}_n<N>_s<SEED>.csv` — the 50 instance
   cells behind the paper's two QCQP tables. Instances are generated per the
-  *text* of Boob et al., Section 8.1 (as printed, in contrast to their
-  released code) (m = 10 for both variants, D ~ U[0,100]),
+  *text* of Boob et al., Section 8.1 (as printed, in contrast to the
+  authors' code) (m = 10 for both variants, D ~ U[0,100]),
   by `scripts/qcqp/dump_paper_exact_instances.py` (numpy seed 111, re-seeded
   per dimension; the convex and nonconvex generators share the same draws).
 * `cells_companion/cell_{cvx,ncvx}_n<N>_s<SEED>.csv` — cells on instances
-  from the authors' released generator, whose settings differ from the paper
+  from the authors' generator (not publicly released; obtained from the
+  authors on request), whose settings differ from the paper
   text in two parameters: m = 9 for the convex variant, and D ~ U(0.001, 100)
   (convex) / U(1, 1000) (nonconvex). Side-by-side of the two sets and the
   full generation construction: `results/qcqp/README.md`.
