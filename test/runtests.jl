@@ -4,7 +4,7 @@
 # problems are built in code, so the tests need neither the CUTEst collection
 # nor the QCQP instance files. Three groups:
 #
-#   * certified points on problems with known analytic solutions,
+#   * returned solutions checked against known analytic optima,
 #   * the algorithmic rules of the paper (M carry, reduction trigger,
 #     Fritz-John normalization) as implemented,
 #   * the behaviour of the paper's two small degenerate examples.
@@ -99,8 +99,8 @@ end
 end
 
 @testset "infeasible start is restored" begin
-    # x0 = (5,5) violates x1 + x2 = 2 badly; the run must both restore
-    # feasibility and certify stationarity.
+    # x0 = (5,5) violates x1 + x2 = 2 badly; the run must both reach
+    # feasibility and stationarity.
     nlp = ADNLPModel(x -> x[1]^2 + x[2]^2, [5.0, 5.0],
                      x -> [x[1] + x[2] - 2.0], [0.0], [0.0])
     res = solve!(solver_for(nlp))
@@ -155,8 +155,8 @@ end
 
 @testset "objective rescaling never relaxes the certificate" begin
     # Opt-in objective rescaling (ScaledNLPModel, Ipopt's gradient-based
-    # rule; no reported experiment uses it). The certificate must still
-    # describe the problem as given: a residual reported for s*f would be a
+    # rule; no reported experiment uses it). The reported residual must
+    # still describe the problem as given: a residual reported for s*f would be a
     # factor 1/s too optimistic, which on this problem is 1e4.
     mk() = ADNLPModel(x -> 1e6 * (x[1]^2 + x[2]^2), [3.0, -1.0],
                       x -> [x[1] + x[2] - 2.0], [0.0], [0.0])
@@ -170,7 +170,7 @@ end
     @test raw_res.success && sc_res.success
     @test raw_res.x ≈ [1.0, 1.0] atol = 1e-5
     @test sc_res.x  ≈ [1.0, 1.0] atol = 1e-5
-    # both certificates refer to the same problem, so they are the same size --
+    # both residuals refer to the same problem, so they are the same size --
     # not a factor obj_scale apart
     a = raw_res.history[end].kkt_residual
     b = sc_res.history[end].kkt_residual
@@ -205,7 +205,7 @@ end
 
 @testset "drinking-water problem reproduces the paper's row" begin
     # The degenerate instance of the paper: MFCQ fails, the multiplier set is
-    # unbounded, and ISMFD must still return a bounded certificate in 3 steps.
+    # unbounded, and ISMFD must still return bounded multipliers in 3 steps.
     θ = 1.8
     ploss(t) = sign(t) * abs(t)^θ
     f(v) = v[4]

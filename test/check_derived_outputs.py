@@ -57,7 +57,7 @@ with tempfile.TemporaryDirectory() as tmp:
               filecmp.cmp(a, b, shallow=False))
 
 # ------------------------------------------------------------------ QCQP ----
-# Paper campaign (paper-text instances, settings pcvx/pncvx)
+# Paper-setting campaign (paper-text instances, settings pcvx/pncvx)
 pcells = glob.glob("results/qcqp/cells_paper/*.csv")
 check("QCQP paper: 50 instance cells", len(pcells) == 50, f"found {len(pcells)}")
 p_ismfd_cert = sum(
@@ -66,7 +66,7 @@ p_ismfd_cert = sum(
 check("QCQP paper: ISMFD certifies 49 of 50 instances", p_ismfd_cert == 49,
       f"got {p_ismfd_cert}")
 
-# Companion campaign (released-generator instances, settings cvx/ncvx)
+# Code-setting campaign (instances from the generator of [Boob2025], settings cvx/ncvx)
 cells = glob.glob("results/qcqp/cells_code/*.csv")
 check("QCQP code setting: 50 instance cells", len(cells) == 50, f"found {len(cells)}")
 
