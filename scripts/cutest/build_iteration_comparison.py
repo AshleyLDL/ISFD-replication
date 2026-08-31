@@ -35,8 +35,7 @@ for arm in ("PG", "GN", "PL"):
                 continue
             fi, fs = c["scalar"]
             si, ss = c["curvature"]
-            # speedup only where both variants solved (blank otherwise, as in
-            # the original file)
+            # speedup only where both variants solved (blank otherwise)
             sp = f"{fi / si:.2f}" if (fs and ss and si > 0) else ""
             w.writerow([arm, p, fi, "Y" if fs else "N",
                         si, "Y" if ss else "N", sp])
