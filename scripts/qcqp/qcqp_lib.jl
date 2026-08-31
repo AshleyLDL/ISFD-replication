@@ -6,8 +6,10 @@ using JuMP
 import Clarabel
 
 # ----------------------------------------------------------------- instances
-# Convex: Q_i = A' diag(U[eig]) A, A sparse density 0.01; b = randn+10; c = -10; + ball.
-# Q[1]=objective, Q[2..K+1]=quadratic constraints, Q[K+2]=ball.  Kept SPARSE.
+# Convex instances: Q_i = A' * diag(d) * A with A sparse (density 0.01) and
+# the entries of d uniform in the range `eig`. Linear terms b = randn .+ 10,
+# constants c = -10, plus the ball constraint. Layout: Q[1] = objective,
+# Q[2..K+1] = quadratic constraints, Q[K+2] = ball. All matrices kept sparse.
 function gen_cvx_qcqp(n::Int, n_quad_con::Int; eig=(0.001, 100.0), rng)
     K = n_quad_con + 1
     Q = Vector{SparseMatrixCSC{Float64,Int}}(undef, K + 1)
@@ -25,7 +27,8 @@ function gen_cvx_qcqp(n::Int, n_quad_con::Int; eig=(0.001, 100.0), rng)
     return Q, b, c
 end
 
-# Nonconvex (Table 4): Q_i = P_i - S_i, S_i = 10 I, P_i as above.
+# Nonconvex instances ([Boob2025], Table 4): Q_i = P_i - 10 I with P_i by
+# the convex construction. The ball is not shifted.
 function gen_ncvx_qcqp(n::Int, n_quad_con::Int; eig=(1.0, 1000.0), shift=10.0, rng)
     Q, b, c = gen_cvx_qcqp(n, n_quad_con; eig=eig, rng=rng)
     for i in 1:(n_quad_con + 1)           # shift objective + quad constraints, NOT the ball
@@ -70,8 +73,9 @@ function NLPModels.jac(nlp::QCQPModel, x::AbstractVector)
 end
 
 # -------------------------------------------------------- shared KKT residual
-# Includes the objective constant c[1] (Boob's generator sets c[0]=-10 on the objective
-# matrix and reports it), so our objective matches his printed Table 3 numbers.
+# qcqp_obj includes the objective constant c[1]: the generator of [Boob2025]
+# gives the objective a constant of -10 and includes it in reported objective
+# values, so ours match the numbers printed in their Table 3.
 qcqp_obj(Q, b, c, x, α) = 0.5 * dot(x, Q[1] * x) + dot(b[1], x) + c[1] + α * sum(abs, x)
 function shared_residual(Q, b, c, α, x, λ)
     m = length(Q) - 1
@@ -108,9 +112,10 @@ function _lmax(Q)
         return max(abs(eigmax(S)), abs(eigmin(S)))
     end
 end
-# KKT-residual termination (shared stopping protocol): stop on KKT<=ε & feas<=ε, else run to
-# max_iter (or genuine stagnation rel<=1e-9). Also record where Boob's native rel<=ε
-# stop would have fired (iters_rel) for context.
+# Termination (the shared stopping criterion): stop when KKT <= ε and
+# feas <= ε, else run to max_iter (or stagnation, rel <= 1e-9). Also record
+# where the native relative-change stop of [Boob2025] would have fired
+# (iters_rel), for context.
 function lcpg_clarabel(Q, b, c, α; max_iter=1000, ε=1e-4, rel_tol=ε, traj_every=0,
                        subtol=nothing)  # Clarabel tol_gap_abs/rel; nothing = solver default (~1e-8), 1e-10 = ISMFD's setting
     m = length(Q) - 1; d = length(b[1])
@@ -125,7 +130,7 @@ function lcpg_clarabel(Q, b, c, α; max_iter=1000, ε=1e-4, rel_tol=ε, traj_eve
     tbuild = 0.0; tsolve = 0.0             # JuMP model construction vs Clarabel optimize! wall-clock
     traj = Tuple{Int,Float64}[]            # (iter, KKT) when traj_every>0
     nat_obj = NaN; nat_kkt = NaN          # snapshot at LCPG's native (Boob) relative-change stop
-    psi_old = Inf                          # Boob's lagged objective for |Δψ|; Inf => iter 0 never fires
+    psi_old = Inf                          # lagged objective for |Δψ|. Inf means iteration 0 never fires the stop
     for k in 0:max_iter-1
         xbar = Vector{Vector{Float64}}(undef, m + 1)
         for i in 1:m+1
@@ -152,11 +157,11 @@ function lcpg_clarabel(Q, b, c, α; max_iter=1000, ε=1e-4, rel_tol=ε, traj_eve
         xnew = value.(xv); ynew = [abs(dual(cons[i])) for i in 1:m]
         res = shared_residual(Q, b, c, α, xnew, ynew)
         rel = norm(x - xnew) / max(1.0, norm(x))          # rel uses OLD x (x not yet overwritten)
-        psi = 0.5*dot(xnew, Q[1]*xnew) + dot(b[1], xnew) + c[1] + α*sum(abs, x)  # f0(xnew)+α‖x_old‖₁ (Boob lag)
-        resi_nat = max(rel, abs(psi - psi_old))           # Boob's native rule: max(rel, |Δψ|)
+        psi = 0.5*dot(xnew, Q[1]*xnew) + dot(b[1], xnew) + c[1] + α*sum(abs, x)  # f0(xnew) + α‖x_old‖₁, the lagged ℓ₁ term of the reference implementation
+        resi_nat = max(rel, abs(psi - psi_old))           # native rule of [Boob2025]: max(rel, |Δψ|)
         x = xnew; y = ynew
         etak .+= (eta_tgt .- eta0) ./ ((k+1)*(k+2))
-        if iters_rel < 0 && resi_nat <= rel_tol            # native Boob stop, bit-identical (snapshot only)
+        if iters_rel < 0 && resi_nat <= rel_tol            # native stop of [Boob2025], recorded as a snapshot only
             iters_rel = k + 1; nat_obj = qcqp_obj(Q, b, c, xnew, α); nat_kkt = res.kkt
         end
         psi_old = psi
@@ -171,9 +176,10 @@ function lcpg_clarabel(Q, b, c, α; max_iter=1000, ε=1e-4, rel_tol=ε, traj_eve
             nat_obj=nat_obj, nat_kkt=nat_kkt, traj=traj, tbuild=tbuild, tsolve=tsolve)
 end
 
-# Best-fit KKT certificate at a point x: min over λ>=0 (complementarity: λ_i=0 for
-# inactive c_i) and u in ∂||x||₁ of ||∇f + Σλ_i ∇c_i + α u||₂. ~0 means x IS a KKT
-# point for SOME valid multipliers (so a large self-reported residual is just loose duals).
+# Best-fit KKT residual at a point x: minimize, over λ >= 0 (with λ_i = 0
+# on inactive constraints) and u in ∂||x||₁, the stationarity norm
+# ||∇f + Σ λ_i ∇c_i + α u||₂. A value near 0 means x IS a KKT point for SOME
+# valid multipliers, so a large self-reported residual just means loose duals.
 function best_fit_kkt(Q, b, c, α, x; act_tol=1e-4)
     n = length(x); m = length(Q) - 1
     g = Q[1] * x + b[1]
@@ -244,13 +250,13 @@ function run_cell(Q, b, c, α; ε=1e-4, ismfd_maxit=1000, lcpg_maxit=1000,
     lk = shared_residual(Q, b, c, α, lc.x, lc.λ)
     lcpg = (obj=qcqp_obj(Q,b,c,lc.x,α), kkt=lk.kkt, R1=lk.R1, comp=lk.comp, feas=lk.feas,
             iters=lc.iters, grad=lc.ngrad, stop=lc.stop, iters_rel=lc.iters_rel, time=t,
-            nat_obj=lc.nat_obj, nat_kkt=lc.nat_kkt)   # Option 3: LCPG native (Boob rel-change) stop
+            nat_obj=lc.nat_obj, nat_kkt=lc.nat_kkt)   # snapshot at LCPG's native relative-change stop
 
     nlp = QCQPModel(Q, b, c, x0)
     t2 = @elapsed begin
         sol = ISMFDSolver(nlp; psi0=L1Psi0(α), max_iter=ismfd_maxit, ε=ε, termination=:kkt,
                           subproblem_solver=ClarabelSolver(), reduction_solver=ProxLinearSolver(),
-                          M_lower=1e-6, β=1e-3, θ=1000.0, feas_slack=1e-7,   # feas_slack: required for nonconvex QCQP (unscaled quadratic constraints => solve/curvature error ~1e-7 exceeds the step margin; see paper Remark)
+                          M_lower=1e-6, β=1e-3, θ=1000.0, feas_slack=1e-7,   # numerical tolerance for the unscaled quadratic constraints; see the feasibility section of scripts/qcqp/README.md
                           verbose=false, print_iter_details=false)
         res = solve!(sol)
     end
