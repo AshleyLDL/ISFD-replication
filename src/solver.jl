@@ -3,7 +3,7 @@ using LinearAlgebra
 
 const LAMBDA0_KKT_TOL = 1e-12
 const STAT_FLOOR = 1e-300
-# Trust-region thresholds for the warm-start M carry (Section "Implementation
+# Thresholds for the warm-start M carry (Section "Implementation
 # and experimental setup" of the paper). Hard-coded, not solver kwargs: the
 # rule is part of the algorithm, not a tuning surface.
 const TR_ETA_LOW = 0.1      # ρ below this -> model overshoot -> tighten M
@@ -103,7 +103,7 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionS
     slack_abs::Float64
     slack_rel::Float64
     feas_slack::Float64
-    rho_last::Float64   # trust-region ratio ρ_k of the latest accepted step (NaN if pred_k not positive)
+    rho_last::Float64   # ratio ρ_k of the latest accepted step (NaN if pred_k not positive)
     feas_slack_quad::Float64
     third_test::Symbol
     c3_rel::Float64
@@ -834,15 +834,15 @@ function find_M_and_solve_subproblem!(
     lvar = nlp.meta.lvar
     uvar = nlp.meta.uvar
 
-    # Choice of the starting M (M acts as an inverse trust-region radius, since
-    # the step length is ~1/M): warm-start from M_prev, which is carried across
-    # iterations by the trust-region ratio update (see acceptance block). The
+    # Choice of the starting M (larger M means shorter steps, since the step
+    # length is ~1/M): warm-start from M_prev, which is carried across
+    # iterations by the ratio update (see acceptance block). The
     # search only ever increases M from here, so every accepted step still
     # satisfies the sufficient-decrease / feasibility / merit tests.
     if solver.adaptive_M
         # Warm start of the Step-1 backtracking (paper, setup section):
         #   M_{k,0} = max(M_lower, M̂_k),
-        # where M̂_k is the carry set by the trust-region-ratio rule below.
+        # where M̂_k is the carry set by the carry rule below.
         M = max(solver.M_lower, solver.M_prev)
         if solver.M_upper !== nothing
             M = min(M, solver.M_upper)
@@ -964,10 +964,11 @@ function find_M_and_solve_subproblem!(
 
 
             if decrease_satisfied && feasibility_satisfied && merit_satisfied
-                # Carry M to the next iteration via a trust-region ratio.  This only sets the *warm start* M_prev;
+                # Carry M to the next iteration via the ratio of actual to
+                # predicted decrease.  This only sets the *warm start* M_prev;
                 # it never relaxes the acceptance tests above or M_lower below.
                 if solver.adaptive_M
-                    # Trust-region ratio of the accepted step (paper, setup section):
+                    # Ratio of actual to predicted decrease (paper, setup section):
                     #   pred_k = -( ∇f(x̃ᵏ)ᵀdᵏ + ψ₀(x^{k+1}) - ψ₀(x̃ᵏ) ),
                     #   ρ_k    = ( F(x̃ᵏ) - F(x^{k+1}) ) / pred_k,  F = f + ψ₀.
                     # The carry M̂_{k+1} is applied in solve! once q_k (whether the
@@ -1211,7 +1212,7 @@ function solve!(solver::ISMFDSolver)
         # that case, the wall-clock limit is enforced as soon as the call returns.
         x_trial, d, M_k, λ0, λI, λE, msg, resel = find_M_and_solve_subproblem!(solver, xbar)
         # solver.M_prev is now carried/updated inside find_M_and_solve_subproblem!
-        # (trust-region warm-start); do not reset it here.
+        # (warm-start carry); do not reset it here.
 
         if elapsed() >= solver.time_limit_seconds
             return time_limit_result(x_trial, k + 1)
@@ -1466,7 +1467,7 @@ function solve!(solver::ISMFDSolver)
         theta_trial, theta_bar_next, tau_updates =
             update_tau_for_merit_acceptance!(solver, x_trial, xbar_next)
 
-        # Warm-start carry M̂_{k+1} (paper, setup section). The trust-region
+        # Warm-start carry M̂_{k+1} (paper, setup section). The
         # ratio ρ_k was computed at acceptance inside find_M_and_solve_subproblem!;
         # q_k = 1 iff the feasibility-reduction step was invoked at Step 3
         # (reduction_called). Shrinking is disabled on reduction iterations.

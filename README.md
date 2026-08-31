@@ -12,8 +12,8 @@ accompanying the paper
 > Georgia Institute of Technology, Atlanta, Georgia 30332
 > (dli620@gatech.edu, Johannes.Milz@isye.gatech.edu)
 
-The solver implements the ISMFD algorithm with the trust-region-ratio warm
-start of the regularization weight M, three feasibility-reduction mechanisms
+The solver implements the ISMFD algorithm with the warm-started
+regularization weight M, three feasibility-reduction mechanisms
 (proximal gradient, regularized Gauss–Newton, prox-linear) sharing one reduction
 line search, and the optional curvature-enhanced variant (second-order subproblem with the matching acceptance tests).
 Stationarity is measured by normalized Fritz–John and KKT residuals whose
@@ -115,7 +115,7 @@ fails the check. Both run on every push via `.github/workflows/CI.yml`.
 All experiments use the same algorithm configuration (hard-coded or set in the
 drivers):
 
-* warm start `M_{k,0} = max(M_lower, M̂_k)` with the trust-region-ratio carry
+* warm start `M_{k,0} = max(M_lower, M̂_k)` with the ratio-based carry
   (η = 0.1/0.9, factors 2 and 1/2, no shrink on reduction iterations),
 * acceptance tests (5a)–(5c),
 * success = KKT residual ≤ 1e-4 and feasibility ≤ 1e-5 (CUTEst) or the shared

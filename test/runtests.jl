@@ -131,7 +131,7 @@ end
     end
 end
 
-@testset "M update rule follows the trust-region carry" begin
+@testset "M update rule follows the ratio carry" begin
     # After an accepted step the solver stores rho_last and carries M by
     # grow (rho < 0.1) / shrink (rho >= 0.9, no reduction) / keep.
     nlp = create_example_problem([0.5, 0.5])
