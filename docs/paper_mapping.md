@@ -42,7 +42,7 @@ that the solver passes to `solve_reduction`, and `tau_jac` returns the
 stacked Jacobian $`[J_{\mathcal I}; J_{\mathcal E}; -J_{\mathcal E}]`$.
 The three reduction schemes receive only $\tau$ and therefore contain no
 inequality-versus-equality logic. Reading `tau_func` as "the inequality
-constraints" would therefore be wrong.
+constraints" would be wrong.
 
 ## Solver constructor (`ISMFDSolver`, `src/solver.jl`)
 
@@ -89,20 +89,23 @@ the problem as given.)
 
 ## Stopping criteria
 
-Both residuals are the paper's fixed-point residual
+The solver reports two stationarity residuals, `r_fj` and `kkt_residual`.
+Both are the paper's fixed-point residual
 
 $$r_{\mathrm{fp}}(x, \lambda_0, \lambda) = \max\lbrace \Vert x - \mathrm{prox}_{\lambda_0\psi_0 + \delta_X}(x - g(x, \lambda_0, \lambda))\Vert_2, \quad \sum_{i \in \mathcal I} \lambda_i \lvert c_i(x)\rvert \rbrace,$$
 
-where $g(x, \lambda_0, \lambda) = \lambda_0 \nabla f(x) + \sum_i \lambda_i \nabla c_i(x)$
-and $\delta_X$ is the indicator function of the box constraints.
+where $\lambda = (\lambda_{\mathcal I}, \lambda_{\mathcal E})$ collects the
+inequality and equality multipliers,
+$g(x, \lambda_0, \lambda) = \lambda_0 \nabla f(x) + \sum_i \lambda_i \nabla c_i(x)$
+with the sum over all constraints, and $\delta_X$ is the indicator function
+of the box constraints. The two residuals differ only in how the
+multipliers are normalized, as in the paper:
 
-The residual is evaluated with two multiplier normalizations, as in the
-paper:
-
-* `r_fj` — the Fritz–John residual, with the multipliers on the simplex
+* `r_fj` — the Fritz–John residual: multipliers on the simplex
   $`\lambda_0 + \sum_{i \in \mathcal I} \lambda_i = 1`$.
-* `kkt_residual` — the KKT residual, with objective weight $1$ and the
-  KKT-scaled multipliers $`\widehat\lambda = \lambda/\lambda_0`$.
+* `kkt_residual` — the KKT residual: objective weight $1$ and the
+  KKT-scaled multipliers $\widehat\lambda_{\mathcal I} = \lambda_{\mathcal I}/\lambda_0$,
+  $\widehat\lambda_{\mathcal E} = \lambda_{\mathcal E}/\lambda_0$.
 
 `history` rows expose `kkt_residual`, `r_fj`, `lambda0_bar`, `lambdaI_bar`,
 and `infeas_trial`. Residuals are evaluated at the trial point of the
