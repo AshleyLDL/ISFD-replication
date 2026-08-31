@@ -54,7 +54,7 @@ constraints" would therefore be wrong.
 | $\varepsilon$ ($\varepsilon_{\mathrm{feas}}, \varepsilon_{\mathrm{stat}}$) | `ε` or `eps_feas`/`eps_stat` | stopping tolerances |
 | — | `termination` | `:fj` normalized Fritz–John residual, `:kkt` KKT residual, `:both` |
 | — | `second_order` | `false` = scalar-regularized formulation, `true` = curvature-enhanced variant (second-order subproblem and the matching acceptance tests (5a)/(5c)) |
-| — | `reselect_multipliers` | opt-in, reporting-only: re-pick the reported dual vector as the max-$\overline{\lambda}_0$ point of the subproblem's dual optimal face (used by the drinking-water $\lambda_0$ sweep; the trajectory is bit-for-bit unchanged) |
+| — | `reselect_multipliers` | opt-in, reporting-only: re-pick the reported dual vector as the point of the subproblem's dual optimal face maximizing $\overline{\lambda}_0$ (used by the drinking-water $\lambda_0$ sweep; the trajectory is bit-for-bit unchanged) |
 
 Every unicode keyword has an ASCII alias: `beta`, `theta`, `tau`,
 `gamma_tau`, `epsilon`. If both spellings are passed, the ASCII name

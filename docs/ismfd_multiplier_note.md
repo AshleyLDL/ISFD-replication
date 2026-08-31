@@ -36,11 +36,9 @@ $$r_{\mathrm{fp}}(x, \lambda_0, \lambda) = \max\lbrace \Vert x - \mathrm{prox}_{
 
 where $g(x, \lambda_0, \lambda) = \lambda_0 \nabla f(x) + \sum_i \lambda_i \nabla c_i(x)$ and $\delta_X$ is the indicator of the box. The reported value evaluates it with objective weight $1$ and the KKT-scaled multipliers: $`r_{\mathrm{fp}}(w, 1, \widehat\lambda)`$.
 
-## 4. The $\overline{\lambda}_0$ disclosure principle
+## 4. Which FJ vector is returned
 
-If the FJ residual and the infeasibility tend to zero along a subsequence while $\overline{\lambda}_0 \ge \varepsilon > 0$, the limit is a KKT point and $\Vert\widehat\lambda\Vert_1 \le 1/\varepsilon - 1$. Conversely, if the KKT multiplier set at the limit is empty, $\overline{\lambda}_0 \to 0$ is forced. So $\overline{\lambda}_0$ is a built-in disclosure device: a healthy value guarantees bounded KKT multipliers, and a collapsing value signals that only abnormal (FJ) multipliers exist.
-
-ISMFD does not minimize any norm of the multipliers; the subproblem's dual face at the terminal iterate determines which FJ vector is returned. The paper's appendix theorem gives sufficient conditions (a strict limiting multiplier condition plus a uniform surjectivity condition) under which the maximum-$\overline{\lambda}_0$ selection over that face is provably bounded away from zero; see `results/degenerate/README.md` for the instance-by-instance verification.
+ISMFD does not minimize any norm of the multipliers; the subproblem's dual face at the terminal iterate determines which FJ vector is returned. The paper's appendix theorem gives sufficient conditions under which the selection maximizing $\overline{\lambda}_0$ over that face is provably bounded away from zero; see `results/degenerate/README.md` for the instance-by-instance verification.
 
 ## 5. Worked example: the drinking-water network
 
