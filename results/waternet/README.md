@@ -59,10 +59,13 @@ above (61 for the Ipopt arms — not their own termination counts, which are
 in `certify.log`), and `max_dual` is the maximum of `lambda_hat_E_inf`
 over the last 20% of recorded points.
 
-## `lambda0_sweep.csv` — 56-start robustness sweep
+## `lambda0_sweep.csv` — ISMFD from 56 different starting points
 
-56 starting points × {reselection off, on}. Column legend:
-`results/README.md`, waternet section.
+The same problem and the same solver configuration, re-run from 56
+different initial points x⁰ (50 random, 6 structured), each with the
+reselection flag off and on — showing the paper's one-run results do not
+depend on the starting point. Column legend: `results/README.md`,
+waternet section.
 
 All four files are written by `scripts/waternet/run_all.jl`,
 `certify.jl`, and `lambda0_sweep.jl`.
