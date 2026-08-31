@@ -57,7 +57,7 @@ Every unicode keyword has an ASCII alias: `beta`, `theta`, `tau`,
 `gamma_tau`, `epsilon`. If both spellings are passed, the ASCII name
 wins.
 
-## Update rule of M (trust-region-ratio warm start)
+## Update rule of M
 
 Implemented in `src/solver.jl`:
 
