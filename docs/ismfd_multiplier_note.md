@@ -22,7 +22,7 @@ Step 3. KKT scaling: whenever $\overline{\lambda}_0 > 10^{-12}$ the KKT-scaled m
 
 $$\widehat\lambda_{\mathcal I} = \lambda_{\mathcal I}/\lambda_0, \qquad \widehat\lambda_{\mathcal E} = \lambda_{\mathcal E}/\lambda_0.$$
 
-$\kappa$ cancels in the ratio, so $\widehat\lambda$ is invariant to the normalization convention; only $\overline{\lambda}_0$ itself depends on $\kappa$.
+$\kappa$ cancels in the ratio, so $\widehat\lambda$ is invariant to the normalization convention.
 
 Combining Steps 2 and 3 (divide numerator and denominator of $\overline{\lambda}_0 = \lambda_0/\kappa$ by $\lambda_0$, using the simplex identity): for a KKT-scaled vector,
 
