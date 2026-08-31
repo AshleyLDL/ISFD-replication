@@ -5,9 +5,10 @@
 The 344 CUTEst problem names used in the benchmark: all twice continuously
 differentiable problems with an objective, at least one general constraint,
 and 1 <= n <= 200 variables, after the exclusions described in the paper.
-The list is reproduced by `scripts/cutest/select_problems.jl`;
-`scripts/cutest/run_cutest.sbatch` maps SLURM array indices 1–344 to lines
-of this file.
+The list is reproduced by `scripts/cutest/select_problems.jl`. The cluster
+campaign runs as a SLURM array job of 344 tasks
+(`scripts/cutest/run_cutest.sbatch`); task number i solves the problem
+named on line i of this file.
 
 ## `cutest_problems.csv`
 
