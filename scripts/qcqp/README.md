@@ -3,7 +3,7 @@
 | script | role |
 |---|---|
 | `run_qcqp.jl` | solve one instance cell: both methods on the same `.mat` instance → one cell CSV |
-| `qcqp_lib.jl` | shared library: instance loading, the shared fixed-point residual (`shared_residual`), and LCPG (a Julia translation of the Python reference implementation of [Boob2025]) |
+| `qcqp_lib.jl` | common code loaded by the scripts above, not run directly: instance loading, the shared fixed-point residual (`shared_residual`), and LCPG (a Julia translation of the Python reference implementation of [Boob2025]) |
 | `dump_paper_exact_instances.py` | generate the paper-setting instances bit-exactly (numpy seed 111) |
 | `check_lmax.jl` | verify LCPG's ARPACK-estimated gradient Lipschitz constants `L_i` against exact spectral norms |
 | `aggregate.py` | all cells → `results/qcqp/qcqp_summary.csv` |
