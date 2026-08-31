@@ -118,8 +118,8 @@ accepted step.
 
 ### LCPG as implemented here
 
-`lcpg_clarabel` in `scripts/qcqp/qcqp_lib.jl` ports the authors' reference
-implementation and keeps their algorithmic choices:
+`lcpg_clarabel` in `scripts/qcqp/qcqp_lib.jl` is a Julia translation of the
+authors' reference implementation and keeps their algorithmic choices:
 
 * stepsize constants `L_i` from their own routine (ARPACK, `tol = 1e-3`, no
   inflation), for the objective as well as every constraint;
@@ -144,8 +144,8 @@ Full entries in `docs/references.bib`.
   methods for function constrained optimization*, Mathematical Programming
   209 (2025) 1--61.
   Source of the QCQP instances (Section 8.1) and of the LCPG method the QCQP
-  experiment compares against; `scripts/qcqp/qcqp_lib.jl` ports their reference
-  implementation.
+  experiment compares against; `scripts/qcqp/qcqp_lib.jl` is a Julia
+  translation of their reference implementation.
 * **[GouldOrbanToint2015]** N. I. M. Gould, D. Orban, Ph. L. Toint, *CUTEst:
   a constrained and unconstrained testing environment with safe threads for
   mathematical optimization*, Computational Optimization and Applications 60
