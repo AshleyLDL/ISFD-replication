@@ -20,6 +20,17 @@ of bound multipliers for the constraints x >= 0, reconstructed as
 z = (grad f + s J'y)_+ under the better of the two sign conventions s.
 Regenerate with `julia --project=scripts scripts/waternet/certify.jl`.
 
+## Ipopt run labels
+
+The two Ipopt variants appear under these names:
+
+| in these files | in the paper | Ipopt option |
+|---|---|---|
+| `Ipopt w/o perturb` | IPOPT (no bound relax.) | `bound_relax_factor = 0` (bounds enforced exactly) |
+| `Ipopt w/ perturb` | IPOPT (default) | Ipopt defaults (`bound_relax_factor = 1e-8`, bounds internally relaxed) |
+
+The "perturb" wording follows the code of [HaeserHinderYe2021].
+
 ## `dual_trajectories.csv` — dual norms along the way
 
 Column `lambda_hat_E_inf` is the equality-multiplier norm at each recorded
