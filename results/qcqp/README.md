@@ -5,7 +5,7 @@ names and CSV rows:
 
 | | **paper set** | **companion set** |
 |---|---|---|
-| `setting` tokens | `pcvx`, `pncvx` | `cvx`, `ncvx` |
+| `setting` tokens | `pcvx`, `pncvx` (paper convex / paper nonconvex) | `cvx`, `ncvx` (convex / nonconvex) |
 | instances follow | the *text* of Boob, Deng & Lan, Section 8.1 | the authors' *released code* |
 | m (constraints) | 10 for both variants | 9 (convex variant) |
 | D diagonal | U[0, 100] for both variants | U(0.001, 100) convex, U(1, 1000) nonconvex |
