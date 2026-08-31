@@ -1,4 +1,4 @@
-# Replication package: ISMFD — the Feasible-Direction-Type Method for Infeasible Starts
+# Replication package: ISMFD — A Feasible-Direction-Type Method for Nonconvex Optimization with Infeasible Starts
 
 [![CI](https://github.com/AshleyLDL/ISMFD-replication/actions/workflows/CI.yml/badge.svg)](https://github.com/AshleyLDL/ISMFD-replication/actions/workflows/CI.yml)
 
@@ -12,13 +12,12 @@ accompanying the paper
 > Georgia Institute of Technology, Atlanta, Georgia 30332
 > (dli620@gatech.edu, Johannes.Milz@isye.gatech.edu)
 
-The solver implements the ISMFD algorithm with the warm-started
+The solver implements the ISMFD algorithm with a warm-started
 regularization weight M, three feasibility-reduction mechanisms
 (proximal gradient, regularized Gauss–Newton, prox-linear) sharing one reduction
 line search, and the optional curvature-enhanced variant (second-order subproblem with the matching acceptance tests).
-Stationarity is measured by normalized Fritz–John and KKT residuals whose
-stationarity term is the fixed-point residual of a unit proximal-gradient
-step (see the paper's setup section).
+Stationarity is measured by the paper's fixed-point residual, in its
+Fritz–John and KKT normalizations (see `docs/paper_mapping.md`).
 
 ## Layout
 
@@ -58,9 +57,9 @@ docs/       paper-to-code mapping, multiplier note, references
 | Paper item | Command |
 |---|---|
 | Table: degenerate drinking-water problem (Haeser–Hinder–Ye) | `julia --project=scripts scripts/waternet/run_all.jl`. Table cells: `scripts/waternet/certify.jl` (→ `results/waternet/certify.log`). λ₀ sweep: `scripts/waternet/lambda0_sweep.jl` |
-| Table: CUTEst benchmark (6 variants × 344 problems) | submit `scripts/cutest/run_cutest.sbatch` for each `(REST, ARM)` in `{PG,GN,PL}×{fo,sob}` (`PL` = the paper's ProxLin, see the header of that file). Then aggregate the per-problem CSVs under `results/cutest/raw_*` |
+| Table: CUTEst benchmark (6 variants × 344 problems) | submit `scripts/cutest/run_cutest.sbatch` for each `(REST, ARM)` in `{PG,GN,PL}×{fo,sob}` (`fo` = scalar-regularized, `sob` = curvature-enhanced, `PL` = the paper's ProxLin, see the header of that file). Then aggregate the per-problem CSVs under `results/cutest/raw_*` |
 | Figures: iterations scatter and ratio histograms (scalar vs curvature-enhanced) | `python3 scripts/figures/make_scatter_split.py` (reads `results/cutest/scalar_vs_curvature_iterations_*.csv`) |
-| Tables: convex / nonconvex QCQP vs LCPG | `julia --project=scripts scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{pcvx,pncvx} × {500,1000,2000,3000,4000} × {1..5}`, then `python3 scripts/qcqp/make_tables.py` (code-setting instances: settings `{cvx,ncvx}` and `--code`) |
+| Tables: convex / nonconvex QCQP vs LCPG | `julia --project=scripts scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{pcvx,pncvx} × {500,1000,2000,3000,4000} × {1..5}` (the paper setting, see `results/qcqp/README.md`), then `python3 scripts/qcqp/make_tables.py`. Code setting: `{cvx,ncvx}` and `--code` |
 
 To reproduce everything that fits on a workstation in one command
 (drinking-water, one QCQP cell, one CUTEst anchor problem):
@@ -101,8 +100,8 @@ python3 test/check_derived_outputs.py          # results/ still follows from the
 The Julia suite builds its problems in code, so it needs neither the CUTEst
 collection nor the QCQP instance files: it checks the solver against analytic
 solutions, the algorithmic rules of the paper (Fritz–John normalization, the M
-carry, the reduction trigger, the termination modes), and the headline
-behavior of the degenerate test problems — the drinking-water problem solved
+carry, the reduction trigger, the termination modes), and the behavior
+of the degenerate test problems — the drinking-water problem solved
 in three steps with bounded multipliers, and a pair of Fritz–John examples
 where one problem has a KKT point and the other does not.
 
@@ -116,20 +115,20 @@ All experiments use the same algorithm configuration (hard-coded or set in the
 drivers):
 
 * warm start `M_{k,0} = max(M_lower, M̂_k)` with the ratio-based carry
-  (η = 0.1/0.9, factors 2 and 1/2, no shrink on reduction iterations),
+  (thresholds 0.1/0.9, factors 2 and 1/2, no shrink on reduction iterations),
 * acceptance tests (5a)–(5c),
 * success = KKT residual ≤ 1e-4 and feasibility ≤ 1e-5 (CUTEst) or the shared
   KKT residual ≤ 1e-4 (QCQP).
 
-Per-experiment settings: CUTEst and the
-drinking-water problem use `M_lower=0.1, beta=1e-3, theta=500`. QCQP uses
+Per-experiment settings: CUTEst and the drinking-water problem use
+`M_lower=0.1, beta=1e-3, theta=500`. QCQP uses
 `M_lower=1e-6, theta=1000, psi0 = alpha*||x||_1, feas_slack=1e-7` (see
 `scripts/qcqp/README.md`). CUTEst runs the
-exact acceptance test (5b) (`feas_slack=0`).
+exact acceptance test (5b) with `feas_slack=0`.
 
 In the QCQP comparison both methods are held to identical conditions: the same
 shared fixed-point KKT residual at 1e-4, the same Clarabel subproblem tolerance
-1e-10, LCPG's stepsize constants from the authors' own ARPACK call, and a
+1e-10, LCPG's stepsize constants from the ARPACK routine of [Boob2025], and a
 warm-up of both solvers so no reported time includes Julia's first-call
 compilation. See `results/README.md`.
 
@@ -150,7 +149,7 @@ further tuning.
 * **[Boob2025]** D. Boob, Q. Deng, G. Lan, *Level constrained first order
   methods for function constrained optimization*, Mathematical Programming
   209 (2025) 1–61 — the QCQP instances (Section 8.1) and the LCPG method
-  compared against.
+  that the QCQP experiment compares against.
 * **[GouldOrbanToint2015]** N. I. M. Gould, D. Orban, Ph. L. Toint, *CUTEst:
   a constrained and unconstrained testing environment with safe threads for
   mathematical optimization*, Computational Optimization and Applications 60
