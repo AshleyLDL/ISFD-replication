@@ -155,7 +155,9 @@ Full entries in `docs/references.bib`.
   Source of the QCQP instances (Section 8.1) and of the LCPG method the QCQP
   experiment compares against; `scripts/qcqp/qcqp_lib.jl` ports their reference
   implementation.
-* The benchmark set is CUTEst (Gould, Orban and Toint, Computational
-  Optimization and Applications 60 (2015) 545–557); the 344 selected problems
-  are listed in `data/tasks_cutest_344.txt` with their dimensions in
+* **[GouldOrbanToint2015]** N. I. M. Gould, D. Orban, Ph. L. Toint, *CUTEst:
+  a constrained and unconstrained testing environment with safe threads for
+  mathematical optimization*, Computational Optimization and Applications 60
+  (2015) 545–557. The benchmark collection; the 344 selected problems are
+  listed in `data/tasks_cutest_344.txt` with their dimensions in
   `data/cutest_problems.csv`.
