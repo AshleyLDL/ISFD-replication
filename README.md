@@ -12,10 +12,10 @@ accompanying the paper
 > Georgia Institute of Technology, Atlanta, Georgia 30332
 > (dli620@gatech.edu, Johannes.Milz@isye.gatech.edu)
 
-The solver implements the ISMFD algorithm with a warm-started
-regularization weight M, three feasibility-reduction mechanisms
-(proximal gradient, regularized Gauss–Newton, prox-linear) sharing one reduction
-line search, and the optional curvature-enhanced variant (second-order subproblem with the matching acceptance tests).
+The solver implements the ISMFD algorithm: three feasibility-reduction
+mechanisms (proximal gradient, regularized Gauss–Newton, prox-linear)
+sharing one reduction line search, and the optional curvature-enhanced
+variant (second-order subproblem with the matching acceptance tests).
 Stationarity is measured by the paper's fixed-point residual, in its
 Fritz–John and KKT normalizations (see `docs/paper_mapping.md`).
 
