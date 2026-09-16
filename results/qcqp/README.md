@@ -48,5 +48,30 @@ Aggregates over the cells:
   exact spectral norm (`scripts/qcqp/check_lmax.jl`). Worst relative gap
   across all matrices: about 5e-10, so LCPG's step sizes were sound.
 
+## Dispersion across the five QCQP instances
+
+Each entry of the paper's two QCQP tables aggregates the five instances of
+one dimension (mean objective, median iterations, time and residual, see
+`scripts/qcqp/make_tables.py`). The ranges below show the variability
+behind those means and medians. Each range is the min--max range across the
+five instances of the paper setting, read directly from the cell files in
+`cells_paper/`. Runs stopped at the 1000-iteration cap are included in these
+ranges, consistent with the manuscript aggregation rule, so a range ending
+at 1000 contains at least one capped run. Times are wall-clock seconds
+rounded to the precision shown.
+
+| family, n | ISMFD iterations | ISMFD time (s) | LCPG iterations | LCPG time (s) |
+|---|---|---|---|---|
+| convex, 500 | 137--218 | 3.1--5.1 | 445--1000 | 99--200 |
+| convex, 1000 | 121--136 | 9.9--11.1 | 558--635 | 229--259 |
+| convex, 2000 | 124--134 | 41.9--50.8 | 954--1000 | 960--1027 |
+| convex, 3000 | 117--146 | 112--136 | 1000--1000 | 1653--1774 |
+| convex, 4000 | 144--162 | 273--339 | 1000--1000 | 2127--2419 |
+| nonconvex, 500 | 211--1000 | 4.7--21.1 | 781--1000 | 152--197 |
+| nonconvex, 1000 | 139--153 | 13.1--15.2 | 688--827 | 321--366 |
+| nonconvex, 2000 | 136--145 | 46.8--50.7 | 1000--1000 | 971--1231 |
+| nonconvex, 3000 | 114--190 | 108--166 | 1000--1000 | 1605--1713 |
+| nonconvex, 4000 | 138--172 | 279--338 | 1000--1000 | 2065--2253 |
+
 Comparison setup (stopping criterion, feasibility tolerance, LCPG
 translation): `scripts/qcqp/README.md`.
