@@ -128,7 +128,8 @@ labels, the analytic cross-check): `results/waternet/README.md`.
   `certify.log`.
 * `certify.log` — `scripts/waternet/certify.jl`: every cell of the paper's
   water-network table (status, iterations, multiplier norms, |h1-h1*|,
-  stationarity, complementarity, the shared fixed-point residual) at the
+  the constraint violation ||c+(w)||_2, stationarity, complementarity,
+  the shared fixed-point residual) at the
   returned points. The IPOPT dual-norm cell is the equality-multiplier norm
   `||mult_g||_inf`. The max including bound multipliers is logged as a
   diagnostic.

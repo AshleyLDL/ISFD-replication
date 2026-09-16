@@ -80,6 +80,7 @@ function ipopt_cells(; perturb::Bool)
             ynorm  = ynorm,
             ynormB = ynormB,
             h1err  = abs(v[4] - H1STAR),
+            feas   = norm(cons(waternet_nlp(), v), 2),   # ||c+(w)||_2; all six constraints are equalities
             rfp    = shared_rfp(v, y))
 end
 
@@ -135,6 +136,7 @@ function main()
             @printf(o, "max dual (tail 20%%)      = %.6f\n",
                     maximum(@view ynorm[max(1, ceil(Int, 0.8 * length(ynorm))):end]))
             @printf(o, "|h1 - h1*|               = %.3e\n", abs(v[4] - h1s))
+            @printf(o, "||c+(w)||_2              = %.3e\n", norm(cons(waternet_nlp(), v), 2))
             @printf(o, "sign convention s        = %+d\n", Int(best.s))
             @printf(o, "stationarity ||.||_inf   = %.3e   (grad f + s J'y - z, z = positive part)\n", best.stat)
             @printf(o, "r_fp(w,1,lambda_hat_E)   = %.3e   (eq. 10, shared residual)\n", shared_rfp(v, best.s .* y))
@@ -158,6 +160,7 @@ function main()
                 @printf(o, "||lambda_E||_inf (mult_g)= %.3e\n", c.ynorm)
                 @printf(o, "||y||_inf (incl. bounds) = %.3e\n", c.ynormB)
                 @printf(o, "|h1 - h1*|               = %.3e\n", c.h1err)
+                @printf(o, "||c+(w)||_2              = %.3e\n", c.feas)
                 @printf(o, "r_fp(w,1,lambda_hat_E)   = %.3e   (eq. 10, shared residual)\n", c.rfp)
             end
         end

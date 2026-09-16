@@ -4,7 +4,8 @@
 
 Every cell of the paper's water-network table, from single uncapped solves:
 ISMFD (3 iterations, stopping criterion met, fixed-point residual
-1.6e-7) and two Ipopt runs. **The Ipopt iteration counts are failure
+1.6e-7) and two Ipopt runs, each row including the original-problem
+constraint violation ||c+(w)||_2 at the returned point. **The Ipopt iteration counts are failure
 points, not convergence**: `Feasible_Point_Found` after 6 iterations
 (`bound_relax_factor = 0`) and `Error_In_Step_Computation` after 27
 (default options) are abort statuses — at the returned points the shared

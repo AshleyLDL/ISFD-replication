@@ -3,6 +3,7 @@ platform: x86_64-linux-gnu  julia 1.12.5  Ipopt.jl 1.14.1
 status=KKT_success  iterations=3
 max dual (tail 20%)      = 0.585241
 |h1 - h1*|               = 2.958e-11
+||c+(w)||_2              = 1.750e-10
 sign convention s        = +1
 stationarity ||.||_inf   = 4.554e-11   (grad f + s J'y - z, z = positive part)
 r_fp(w,1,lambda_hat_E)   = 1.553e-07   (eq. 10, shared residual)
@@ -17,6 +18,7 @@ iterations               = 6
 ||lambda_E||_inf (mult_g)= 2.982e+14
 ||y||_inf (incl. bounds) = 2.982e+14
 |h1 - h1*|               = 4.123e-04
+||c+(w)||_2              = 7.534e-07
 r_fp(w,1,lambda_hat_E)   = 2.192e+08   (eq. 10, shared residual)
 
 [IPOPT default]
@@ -25,4 +27,5 @@ iterations               = 27
 ||lambda_E||_inf (mult_g)= 1.218e+04
 ||y||_inf (incl. bounds) = 1.218e+04
 |h1 - h1*|               = 1.152e-04
+||c+(w)||_2              = 4.255e-10
 r_fp(w,1,lambda_hat_E)   = 3.055e-04   (eq. 10, shared residual)
