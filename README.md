@@ -47,9 +47,10 @@ docs/       paper-to-code mapping, multiplier note, references
   decoded SIF problems for the 344 instances in `data/tasks_cutest_344.txt`.
   Decode a problem once before using the drivers (they pass `decode=false`),
   e.g. `julia --project=scripts -e 'using CUTEst; finalize(CUTEstModel{Float64}("READING6"))'`.
-* Python ≥ 3.10 with `matplotlib` (figures) and `numpy` + `scipy` (QCQP
-  instance regeneration). The aggregation scripts use only the standard
-  library.
+* Python 3 with `matplotlib` (figures) and `numpy` + `scipy` (QCQP
+  instance regeneration; versions pinned in `scripts/qcqp/requirements.txt`,
+  verified under Python 3.9). The aggregation scripts use only the
+  standard library.
 * The Ipopt comparison rows (drinking-water experiment) use `NLPModelsIpopt`.
 
 ## Replicating the paper's tables and figures

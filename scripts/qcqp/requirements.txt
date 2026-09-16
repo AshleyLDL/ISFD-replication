@@ -1,0 +1,14 @@
+# Python dependencies of the QCQP instance generator
+# (scripts/qcqp/dump_paper_exact_instances.py).
+#
+# Pinned to versions VERIFIED to reproduce the shipped paper-set
+# instances exactly (all n = 500 instances of both variants compared
+# array by array, sparse structure included; the generator re-seeds
+# numpy per dimension, so the check covers the seeding path used for
+# every dimension). Tested under Python 3.9.
+#
+# The environment that generated the original instances was not
+# recorded; these are verified-to-reproduce versions, not a historical
+# record.
+numpy==2.0.2
+scipy==1.13.1

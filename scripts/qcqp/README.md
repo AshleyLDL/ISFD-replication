@@ -26,8 +26,20 @@ argument; the campaign uses the default).
 
 ## Running
 
+Regenerate the paper-set instances first (numpy seed 111, re-seeded per
+variant and dimension; the generator writes `instances_paper_{cvx,ncvx}`
+into the current directory, so run it from `data/qcqp_instances/`).
+With the pinned numpy/scipy the output reproduces the shipped instances
+exactly:
+
 ```
-python3 scripts/qcqp/dump_paper_exact_instances.py
+pip install -r scripts/qcqp/requirements.txt
+cd data/qcqp_instances && python3 ../../scripts/qcqp/dump_paper_exact_instances.py
+```
+
+Then, from the repository root:
+
+```
 julia --project=scripts scripts/qcqp/run_qcqp.jl pcvx 500 1 results/qcqp/cells_paper/cell_pcvx_n500_s1.csv
 python3 scripts/qcqp/aggregate.py
 python3 scripts/qcqp/make_tables.py > results/qcqp/tables.tex
