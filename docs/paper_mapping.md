@@ -116,6 +116,58 @@ accepted step.
 | regularized Gauss–Newton (GN) | `GaussNewtonSolver` |
 | prox-linear (ProxLin, `PL` in file and directory names) | `ProxLinearSolver` |
 
+### The ProxLin reduction, exactly as implemented
+
+ProxLin is an experimental numerical reduction. It is included in the
+benchmark comparison and is not covered by the PG/GN complexity result.
+The rules below are the active implementation
+(`ProxLinearSolver` and its `solve_reduction` method in
+`src/reduction.jl`). One reduction call performs a single backtracking
+search and returns after the first accepted trial.
+
+**Trial model.** For the reduction input $y^0$ and regularization
+parameter $\alpha$, with $X$ the box $\ell \le y \le u$:
+
+$$y^{+}(y^0, \alpha) \in \operatorname{argmin}_{y \in X} \lbrace \Vert c^+(y^0; y)\Vert_2 + \tfrac{\alpha}{2}\Vert y - y^0\Vert_2^2 \rbrace,$$
+
+where $c^+(y^0; y)$ is the violation of the constraints linearized at
+$y^0$, evaluated at $y$.
+
+**Acceptance tests.** A trial $y^+$ is accepted when both
+
+$$\Vert y^+ - y^0\Vert_2 \le \theta \Vert c^+(y^0)\Vert_2 \qquad \text{and} \qquad \Vert c^+(y^+)\Vert_2 \le \Vert c^+(y^0)\Vert_2 - \tfrac{\sigma\alpha}{2}\Vert y^+ - y^0\Vert_2^2$$
+
+hold. The displacement test (left) has the same form used by the PG and
+GN reductions. The sufficient-decrease test (right) is where ProxLin
+differs: it bounds the *unsquared* violation norm
+$\Vert c^+ \Vert_2$, whereas PG and GN enforce decrease of the
+squared-violation function $v(x) = \tfrac12 \Vert c^+(x)\Vert_2^2$.
+
+**Backtracking rule.** The implementation values are
+$\alpha_0 = 10^{-3}$, $q = 2$, and $\sigma = 0.5$. If either
+acceptance test fails, the weight is increased to $q\alpha$ and the
+trial subproblem is re-solved.
+
+**Implementation safeguards.**
+
+* At most 100 backtracking trials per reduction call.
+* If no trial is accepted, $y^0$ is returned unchanged and the outer
+  iteration continues.
+* The trial problem is modeled with Convex.jl and solved with Clarabel.
+  No solver options are set on this path, so the pinned Clarabel v0.7.1
+  defaults apply: `tol_gap_abs = tol_gap_rel = 1e-8`, `tol_feas = 1e-8`
+  (one setting bounding both scaled residuals), and at most 200
+  interior-point iterations. This differs from the Step-1 subproblem,
+  which sets its gap tolerances to `1e-10` explicitly.
+
+**Equality handling.** Internally the violation is evaluated through the
+stacked residual $`\tau(x) = [c_{\mathcal I}\,;\; c_{\mathcal E}\,;\; -c_{\mathcal E}]`$
+with a single positive part, so that
+$`\Vert(\tau(x))_+\Vert_2 = \Vert c^+(x)\Vert_2`$ (see the $\tau$ row
+in the Notation section above). This stacking is an implementation
+device for building the Convex.jl model. The paper's definition of
+$c^+$ is unchanged.
+
 ## Experiments
 
 | Paper section | Driver | What is compared |

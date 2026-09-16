@@ -60,7 +60,9 @@ screen, not a reconstruction of the original motivation.
 Rerunning `select_problems.jl` against the pinned CUTEst/mastsif
 environment reproduces the committed 344-name list exactly.
 
-Output layout and column legends: `results/cutest/README.md`.
+Output layout and column legends: `results/cutest/README.md`. The exact
+rules of the experimental ProxLin reduction (trial model, acceptance
+tests, backtracking constants, safeguards): `docs/paper_mapping.md`.
 
 ## Running
 
