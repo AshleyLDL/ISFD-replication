@@ -18,7 +18,7 @@ Each cell is one row:
 | `success` | `true` iff KKT residual ≤ 1e-4 and infeasibility ≤ 1e-5 at termination |
 | `status` | solver termination status |
 | `iterations` | outer iterations used |
-| `time` | wall time in seconds |
+| `time` | wall time in seconds (convention and hardware: `scripts/cutest/README.md`) |
 | `kkt` | final KKT residual |
 | `infeas` | final infeasibility $`\Vert[(c_{\mathcal I})_+ ; c_{\mathcal E}]\Vert_2`$ |
 | `f` | final objective value |

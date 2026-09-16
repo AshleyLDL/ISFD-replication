@@ -60,6 +60,35 @@ screen, not a reconstruction of the original motivation.
 Rerunning `select_problems.jl` against the pinned CUTEst/mastsif
 environment reproduces the committed 344-name list exactly.
 
+## Timing and evaluation counts
+
+On the problems solved by both formulations of the same reduction, the
+median wall-clock times are:
+
+| reduction | jointly solved problems | median time: scalar / curvature-enhanced |
+|---|---|---|
+| PG | 254 | 11.3 s / 12.4 s |
+| GN | 261 | 25.0 s / 25.6 s |
+| ProxLin | 279 | 24.7 s / 25.4 s |
+
+**Timing convention.** The archived `time` field measures the complete
+solver call, including all main-step subproblem solves and all
+feasibility-reduction work. Each CUTEst cell ran in a separate Julia
+process and no warm-up solve was performed before timing, so reported
+wall-clock times may include JIT compilation. Capped runs record the
+consumed computational budget rather than a time to convergence.
+
+**Evaluation counts.** Per-problem objective, gradient, constraint,
+Jacobian, Hessian, subproblem-solve, and reduction-trial counts were not
+archived by the campaigns and are therefore not reported.
+
+**Hardware.** The campaign ran on Intel Xeon nodes of the Georgia Tech
+PACE Phoenix cluster, with four allocated CPU cores and 8 GB of memory
+per CUTEst cell and with `OPENBLAS_NUM_THREADS=4` and
+`OMP_NUM_THREADS=4`. Node generation varied across the campaign. Actual
+thread utilization and exact CPU models were not recorded, so timing
+comparisons are meaningful within a table rather than across machines.
+
 Output layout and column legends: `results/cutest/README.md`. The exact
 rules of the experimental ProxLin reduction (trial model, acceptance
 tests, backtracking constants, safeguards): `docs/paper_mapping.md`.
