@@ -5,11 +5,14 @@ single `src/` tree of this repository, in one full campaign on a Linux cluster
 (Julia 1.12.5, 4 cores per cell, 3600 s per CUTEst cell). Nothing is carried
 over from development runs.
 
-All wall-clock times reported in the paper's tables were measured
-single-threaded on Intel Xeon nodes of the Georgia Tech PACE Phoenix
-cluster (x86_64-linux-gnu, see the platform stamp in
-`waternet/certify.log`). Timing comparisons are meaningful within a
-table. Absolute values vary with node hardware.
+All wall-clock times reported in the paper's tables were measured on
+Intel Xeon nodes of the Georgia Tech PACE Phoenix cluster
+(x86_64-linux-gnu, see the platform stamp in `waternet/certify.log`).
+CUTEst cells ran with four allocated CPU cores and 8 GB of memory per
+problem instance, with `OPENBLAS_NUM_THREADS=4` and `OMP_NUM_THREADS=4`
+(`scripts/cutest/run_cutest.sbatch`). Node generation varied across the
+campaign. Timing comparisons are meaningful within a table. Absolute
+values vary with node hardware.
 
 Platform note for the water-network table: the IPOPT rows are
 x86_64-linux values and regenerate exactly on that platform via
