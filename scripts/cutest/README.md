@@ -20,6 +20,46 @@ most 1e-5.
 (the campaign values, also the driver defaults). The inner
 feasibility-reduction solvers are capped at 100 steps per invocation.
 
+## Benchmark selection
+
+The benchmark contains 344 CUTEst problems, listed in
+`data/tasks_cutest_344.txt`. The selection starts from all twice
+continuously differentiable CUTEst problems with an objective, at least
+one general constraint, and 1 <= n <= 200 variables (352 candidates in
+the pinned mastsif collection). Two screens then remove eight problems:
+
+| problem | exclusion category | note |
+|---|---|---|
+| LHAIFAM | nonfinite at the CUTEst starting point | constraint values contain a nonfinite entry |
+| LIN | nonfinite at the CUTEst starting point | objective and gradient contain nonfinite entries |
+| S365 | nonfinite at the CUTEst starting point | constraint Jacobian contains a nonfinite entry |
+| S365MOD | nonfinite at the CUTEst starting point | constraint Jacobian contains a nonfinite entry |
+| GROUPING | more equalities than non-fixed variables | 125 equalities, 100 non-fixed variables |
+| LEWISPOL | more equalities than non-fixed variables | 9 equalities, 6 non-fixed variables |
+| NASH | more equalities than non-fixed variables | 24 equalities, 18 non-fixed variables |
+| S308NE | more equalities than non-fixed variables | 3 equalities, 2 non-fixed variables |
+
+What the second screen means mathematically: fix the fixed variables at
+their prescribed values and view the equality-constraint gradients as
+vectors on the subspace of the remaining non-fixed variables. When the
+number of equality constraints exceeds the dimension of that subspace,
+those gradients cannot all be linearly independent at any point.
+
+This is a numerical benchmark-selection rule. It is not a feasibility
+test — a problem can fail the screen and still be feasible — and it is
+not a requirement of the convergence theory. The theoretical framework
+accommodates dependent or redundant constraint gradients provided the
+stated reduction assumptions hold. It does not cover arbitrary
+degeneracy.
+
+Historical caveat: the repository contains no contemporaneous record of
+why this filter was chosen when the benchmark was assembled. The
+paragraphs above are the mathematical interpretation of the implemented
+screen, not a reconstruction of the original motivation.
+
+Rerunning `select_problems.jl` against the pinned CUTEst/mastsif
+environment reproduces the committed 344-name list exactly.
+
 Output layout and column legends: `results/cutest/README.md`.
 
 ## Running

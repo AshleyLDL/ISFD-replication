@@ -4,7 +4,9 @@
 
 The 344 CUTEst problem names used in the benchmark: all twice continuously
 differentiable problems with an objective, at least one general constraint,
-and 1 <= n <= 200 variables, after the exclusions described in the paper.
+and 1 <= n <= 200 variables, minus eight excluded problems (four with
+nonfinite values at the starting point, four with more equalities than
+non-fixed variables — names and details in `scripts/cutest/README.md`).
 The list is reproduced by `scripts/cutest/select_problems.jl`. The cluster
 campaign runs as a SLURM array job of 344 tasks
 (`scripts/cutest/run_cutest.sbatch`). Task number i solves the problem
