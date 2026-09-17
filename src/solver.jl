@@ -70,7 +70,7 @@ Notation (matching the paper):
 
 Multipliers follow the same convention: the Fritz-John triple is
 (lambda0, lambdaI, lambdaE) -- `λ0`, `λI`, `λE` in the code -- normalized by
-kappa = 1 + ||lambdaE||_1 (paper eq. (6)) and reported in the history as `lambda0_bar`, `lambdaI_bar`,
+kappa = 1 + ||lambdaE||_1 and reported in the history as `lambda0_bar`, `lambdaI_bar`,
 `lambdaE_bar`. KKT multipliers are lambdaI/lambda0 and lambdaE/lambda0.
 
 Step 1 solves the model subproblem in cI together with the tangential equality
@@ -525,18 +525,29 @@ end
 """
     raw_residual(solver, x, λ0, λI, λE)
 
-Compute
+Compute, with g(x, λ0, λI, λE) = λ0∇f(x) + JI(x)'λI + JE(x)'λE,
 
     R1(x, λ0, λI, λE)
-      = dist_2( -λ0∇f(x) - JI(x)'λI - JE(x)'λE, N_[l,u](x) )
+      = || x - clamp( prox_{λ0 ψ₀}( x - g ), ℓ, u ) ||_2
 
     R2(x, λI)
-      = | λI' cI(x) | + ||cE(x)||_2
+      = sum_i |λI_i * cI_i(x)|
 
     r(x, λ0, λI, λE) = max(R1, R2)
 
-Since ψ₀ is not modeled explicitly here, R1 uses only the box normal cone
-term N_[l,u](x), implemented via the projection identity.
+R2 is complementarity only. Neither ||cI_+(x)|| nor ||cE(x)|| enters r, so a
+caller that needs a feasible point must test infeasibility against `eps_feas`
+alongside this residual, as `solve!` does.
+
+For `NoPsi0` the prox is the identity and R1 is the projected-gradient mapping
+
+    R1 = || x - Pi_[ℓ,u](x - g) ||,
+
+where Pi_[ℓ,u] is the projection onto the box. R1 is in general NOT equal to
+dist_2(-g, N_[ℓ,u](x)): the projected step is truncated by the bounds while the
+normal-cone distance is not, so R1 is the smaller of the two whenever a
+coordinate is clipped. The two vanish at exactly the same points, which is what
+the stopping test relies on.
 """
 function raw_residual(
     solver::ISMFDSolver,
@@ -578,12 +589,13 @@ function residual_components(
     R1_vec = x .- y
     R1 = norm(R1_vec)
 
-    # R2 = complementarity (a dual KKT condition) + equality primal feasibility.
-    # The equality-feasibility term ||cE|| is kept for the Fritz-John residual
-    # (its recursion needs it) but dropped for the KKT residual, where primal
-    # feasibility is owned by the separate eps_feas tolerance.
+    # R2 = complementarity only, for every residual built on this routine.
+    # An earlier version added the equality-feasibility term ||cE|| here for the
+    # Fritz-John residual. It was dropped so that r matches the paper's
+    # fixed-point residual: primal feasibility is owned by the separate eps_feas
+    # tolerance and is tested alongside r rather than folded into it.
     comp_term = isempty(λI) ? zero(eltype(x)) : sum(abs.(λI .* cI_vals))
-    R2 = comp_term    # eq. (10): stationarity and complementarity only
+    R2 = comp_term
 
     return R1, R2, max(R1, R2), R1_vec, weighted_grad
 end
@@ -612,7 +624,7 @@ function normalize_fj_multipliers(
         )
     end
 
-    kappa = 1.0 + (isempty(λE) ? 0.0 : norm(λE, 1))   # 1-norm, matching eq. (6) of the paper
+    kappa = 1.0 + (isempty(λE) ? 0.0 : norm(λE, 1))   # 1-norm of the equality multipliers, as in the paper
     if !isfinite(kappa) || kappa < 1.0
         return (
             ok = false,
@@ -637,13 +649,23 @@ end
 """
     normalized_fj_residual(solver, x, λ0, λI, λE)
 
-Compute the normalized Fritz-John-type residual using post-solve normalized
-multipliers. Its second term intentionally keeps `||cE(x)||₂` unscaled:
+Normalize the given multipliers by `κ = 1 + ||λE||₁` (`normalize_fj_multipliers`)
+and evaluate `residual_components` at them, so the second term is
 
-    R2_nFJ = sum_i λI_bar[i] * abs(cI_i(x)) + ||cE(x)||₂.
+    R2 = sum_i |λI_bar_i * cI_i(x)|.
 
-This preserves the algorithmic recursion involving the full equality
-feasibility term while removing dependence on bounded raw equality multipliers.
+Dividing by κ removes the dependence on unbounded raw equality multipliers. At
+an exact solution of the Step-1 subproblem the raw duals satisfy
+`λ0 + ||λI||₁ = 1` with `λE` free in sign, so the normalized multipliers satisfy
+`λ0_bar + ||λI_bar||₁ + ||λE_bar||₁ = 1`. The subproblem is solved to a finite
+gap tolerance, so in practice both hold only to that accuracy, and the duals
+passed in may instead be the reselected ones, whose face equations are relaxed
+row by row.
+
+This routine and `raw_residual` share the same underlying residual components.
+`normalized_fj_residual` additionally normalizes the multipliers, returns the
+components and the normalization data rather than just `r`, and rejects
+non-finite multiplier inputs.
 """
 function normalized_fj_residual(
     solver::ISMFDSolver,

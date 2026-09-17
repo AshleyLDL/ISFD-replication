@@ -399,8 +399,8 @@ optimum `ydual`, the dual optimal face is characterized against `zstar` as
           y_i  = 0 on inequality rows whose slack b_i - (A zstar)_i exceeds
                  the active tolerance }            (complementarity)
 
-and the reported certificate is re-picked to maximize the normalized
-Fritz-John weight λ0_bar = λ0 / (1 + ‖λE‖₁) (paper eq. (6)), in two stages:
+and the reported multipliers are re-picked to maximize the normalized
+Fritz-John weight λ0_bar = λ0 / (1 + ‖λE‖₁), in two stages:
 
   Stage 1 (LP): maximize λ0 (the objective-row dual) over D.
   Stage 2 (QP): minimize ‖λE‖₂² over D ∩ { λ0 >= λ0_max - 1e-9 }

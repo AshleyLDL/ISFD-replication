@@ -95,8 +95,8 @@ where $\lambda = (\lambda_{\mathcal I}, \lambda_{\mathcal E})$ collects the
 inequality and equality multipliers,
 $g(x, \lambda_0, \lambda) = \lambda_0 \nabla f(x) + \sum_i \lambda_i \nabla c_i(x)$
 with the sum over all constraints, and $\delta_X$ is the indicator function
-of the box constraints. The two residuals differ only in how the
-multipliers are normalized, as in the paper:
+of the box constraints. The two residuals differ in the multipliers they
+are evaluated at:
 
 * `r_fj` — the Fritz–John residual.
 * `kkt_residual` — the KKT residual: objective weight $1$ and the

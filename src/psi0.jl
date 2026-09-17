@@ -1,7 +1,7 @@
 # =============================================================================
 # General nonsmooth term ψ₀ in the composite objective  F(x) = f(x) + ψ₀(x).
 #
-# The IS-MFD model subproblem (paper eq. (2)) is
+# The IS-MFD regularized max-model subproblem of Step 1 is
 #     min_d  max{ ∇f(x̃)ᵀd + ψ₀(x̃+d) − ψ₀(x̃),  c_i + ∇c_iᵀd − (c_i)_+ }  + (M/2)‖d‖²
 # and the stationarity residual R1 is the prox-gradient mapping
 #     R1 = ‖x − clamp( prox_{λ₀ ψ₀}(x − wgrad), ℓ, u )‖,   wgrad = λ₀∇f + Jᵀλ.

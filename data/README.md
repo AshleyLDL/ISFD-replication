@@ -70,9 +70,18 @@ belongs to constraint i), and the right-hand sides `c`. Seed `SEED` in
 The instances total ≈ 19 GB, so they are not in the git tree
 (`data/qcqp_instances/` is gitignored). To obtain them:
 
-* paper sets: `python3 scripts/qcqp/dump_paper_exact_instances.py`, run
-  from this directory (it writes `instances_paper_{cvx,ncvx}` into the
-  current directory), exact under numpy seed 111. numpy and scipy are
-  pinned in `scripts/qcqp/requirements.txt` to versions verified to
-  reproduce the shipped instances exactly,
+* paper sets: regenerate them with
+  `scripts/qcqp/dump_paper_exact_instances.py`, exact under numpy seed 111.
+  numpy and scipy are pinned in `scripts/qcqp/requirements.txt` to versions
+  verified to reproduce the shipped instances exactly,
 * code-setting sets: contact the authors of [Boob2025].
+
+The generator writes `instances_paper_{cvx,ncvx}` into the current working
+directory, and `scripts/qcqp/run_qcqp.jl` reads them from
+`data/qcqp_instances/`, which a fresh clone does not contain. From the
+repository root:
+
+```
+mkdir -p data/qcqp_instances
+cd data/qcqp_instances && python3 ../../scripts/qcqp/dump_paper_exact_instances.py
+```

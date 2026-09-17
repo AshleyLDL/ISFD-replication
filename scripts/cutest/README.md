@@ -52,10 +52,13 @@ accommodates dependent or redundant constraint gradients provided the
 stated reduction assumptions hold. It does not cover arbitrary
 degeneracy.
 
-Historical caveat: the repository contains no contemporaneous record of
-why this filter was chosen when the benchmark was assembled. The
-paragraphs above are the mathematical interpretation of the implemented
-screen, not a reconstruction of the original motivation.
+The rank-deficiency reading two paragraphs above is contemporaneous rather
+than a later reconstruction: the original experiment driver, which is not
+distributed with this package, applies the same `neq > nfree` screen under
+the name `overdetermined_equalities` and introduces it with the comment
+"Structural impossibility of full row rank for equality constraints". The
+scope disclaimers in the paragraph just above are this package's own
+reading and have no such contemporaneous record.
 
 Rerunning `select_problems.jl` against the pinned CUTEst/mastsif
 environment reproduces the committed 344-name list exactly.
