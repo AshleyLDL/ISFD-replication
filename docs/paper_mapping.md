@@ -127,7 +127,7 @@ search and returns after the first accepted trial.
 **Trial model.** For the reduction input $y^0$ and regularization
 parameter $\alpha$, with $X$ the box $\ell \le y \le u$:
 
-$$y^{+}(y^0, \alpha) \in \operatorname{argmin}_{y \in X} \lbrace \Vert c^+(y^0; y)\Vert_2 + \tfrac{\alpha}{2}\Vert y - y^0\Vert_2^2 \rbrace,$$
+$$y^{+}(y^0, \alpha) \in \arg\min_{y \in X} \lbrace \Vert c^+(y^0; y)\Vert_2 + \tfrac{\alpha}{2}\Vert y - y^0\Vert_2^2 \rbrace,$$
 
 where $c^+(y^0; y)$ is the violation of the constraints linearized at
 $y^0$, evaluated at $y$.
