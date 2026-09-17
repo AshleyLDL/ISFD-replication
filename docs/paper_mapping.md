@@ -98,8 +98,7 @@ with the sum over all constraints, and $\delta_X$ is the indicator function
 of the box constraints. The two residuals differ only in how the
 multipliers are normalized, as in the paper:
 
-* `r_fj` — the Fritz–John residual: multipliers on the simplex
-  $`\lambda_0 + \sum_{i \in \mathcal I} \lambda_i = 1`$.
+* `r_fj` — the Fritz–John residual.
 * `kkt_residual` — the KKT residual: objective weight $1$ and the
   KKT-scaled multipliers $\widehat\lambda_{\mathcal I} = \lambda_{\mathcal I}/\lambda_0$,
   $\widehat\lambda_{\mathcal E} = \lambda_{\mathcal E}/\lambda_0$.
