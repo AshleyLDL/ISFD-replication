@@ -24,6 +24,22 @@ tolerance 1e-10.
 **Budget per cell**: 1000 iterations for both methods (the optional MAXIT
 argument; the campaign uses the default).
 
+**Reduction routine**: PG (`ProximalGradientSolver`), the routine the
+convergence analysis covers. The choice makes essentially no difference on
+this family: both methods start at the strictly feasible x⁰ = 0 and the
+acceptance test keeps the iterates feasible to about 2e-7 along every
+trajectory, so the Step-3 trigger fires in only 2 of the 50 paper-set runs
+(both at n = 4000, seed 3). A 50-cell run under PG and under ProxLin gives
+identical iteration counts, residuals and objectives, so the comparison
+measures the main step rather than the reduction routine.
+
+The archived cells in `results/qcqp/cells_paper/` were produced with
+ProxLin. Their iteration counts, residuals, objectives and success counts
+are unchanged under PG, verified cell by cell. The two runs that do invoke
+the reduction spend different wall time under the two routines, since
+ProxLin exhausts its 100 backtracking trials there where PG accepts on the
+first.
+
 ## Running
 
 Regenerate the paper-set instances first (numpy seed 111, re-seeded per
