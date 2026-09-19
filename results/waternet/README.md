@@ -49,7 +49,7 @@ step. The two solver types are recorded differently:
   curve is flat from there on.
 
 The wild swings across adjacent caps in the `Ipopt w/o perturb` rows
-(0 → 1.8e4 → 4.8e8 → 3.0e15 → 3.0e14 → 0 → 44.8 → 3.0e14) are the
+(0 → 1.8e4 → 4.8e8 → 3.0e14 → 3.0e14 → 0 → 44.8 → 3.0e14) are the
 finding, not noise: the multiplier set is unbounded, and where a capped
 interior-point run lands on it is uncontrolled. ISMFD's three rows climb
 monotonically to the bounded value 0.585.
@@ -69,5 +69,30 @@ reselection flag off and on — showing the paper's one-run results do not
 depend on the starting point. Column legend: `results/README.md`,
 waternet section.
 
-All four files are written by `scripts/waternet/run_all.jl`,
-`certify.jl`, and `lambda0_sweep.jl`.
+These files are written by `scripts/waternet/run_all.jl`, `certify.jl`,
+`lambda0_sweep.jl`, and `reduction_comparison.jl`.
+
+## `reduction_comparison.csv` — does the result depend on the reduction routine?
+
+The reported table uses the ProxLin reduction. This file runs the same
+configuration with all three routines, at both feasibility tolerances,
+produced by `scripts/waternet/reduction_comparison.jl`.
+
+| reduction | ε_feas | status | iters | ‖λ̂_E‖∞ | ‖c⁺(w)‖₂ | r_fp |
+|---|---|---|---|---|---|---|
+| ProxLin | 1e-6 | stopping criterion met | 3 | 5.9e-1 | 1.8e-10 | 1.6e-7 |
+| PG | 1e-6 | stopping criterion met | 58 | 6.2e-1 | 7.5e-7 | 9.7e-7 |
+| GN | 1e-6 | iteration limit | 5000 | 6.2e-1 | 5.9e-6 | 6.6e-8 |
+
+All three return equality multipliers of order one, against Ipopt's 1.2e4
+and 3.0e14, so the bounded-multiplier conclusion does not depend on which
+routine is used. The `lambda0_bar` column shows the Fritz-John weight stays
+away from zero in every case (0.365 for ProxLin, 0.331 for PG and GN).
+
+**The GN row is a point at the iteration cap, not a returned solution.** It
+satisfies the stationarity half of the stopping test with room to spare and
+misses the feasibility half by a factor of about six. The reduction returns a
+zero step there, so the iterate stops changing at iteration 4 and the
+remaining iterations make no progress: at ε_feas = 1e-5 the same run
+terminates at iteration 5 at the same point to six significant figures.
+

@@ -20,11 +20,19 @@ of `waternet.jl`.
 | `run_all.jl` | runs ISMFD and Ipopt (with and without bound relaxation) → `results/waternet/` |
 | `certify.jl` | the residual and multiplier cells of the paper's table, checked against the analytic optimum → `results/waternet/certify.log` |
 | `lambda0_sweep.jl` | 56 starting points × {reselection off, on}, showing the conclusions do not depend on x⁰ |
+| `reduction_comparison.jl` | the same run with each of the three reduction routines → `results/waternet/reduction_comparison.csv` |
 
 ## Stopping tolerances and budgets
 
 ISMFD runs with ε_stat = ε_feas = 10⁻⁶ and an iteration cap of 5000
-(it stops at 3). Ipopt runs with `tol = 1e-6`, `max_iter = 300`, and
+(it stops at 3). The reported row uses the **ProxLin** reduction with
+`M_lower = 0.1`, `β = 1e-3`, `θ = 500` (`recorders.jl`, `certify.jl`).
+`M_lower` is load-bearing for the reported dual: the primal trajectory is
+M-independent here, but the degenerate dual face at d ≈ 0 shifts with the
+M·I scaling, and `M_lower = 0.1` is what gives the ≈ 0.585 multiplier norm.
+`reduction_comparison.jl` runs the same configuration with PG and GN.
+
+Ipopt runs with `tol = 1e-6`, `max_iter = 300`, and
 `acceptable_iter = 99999`, so its looser "acceptable" exit is disabled.
 The dual-trajectory recorder additionally re-solves Ipopt with caps
 k = 0, ..., 60.

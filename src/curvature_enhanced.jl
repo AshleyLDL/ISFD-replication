@@ -13,14 +13,21 @@
 #
 #  where B_k is the Hessian of the local Lagrangian (curvature), giving an
 #  SQP-like step. The nonsmooth psi0 is deliberately kept OUT of B_k (it stays
-#  in the existing model/prox structure). M_k I remains the safeguard: we raise
-#  M_k until Q_k is positive definite, and we only accept the curvature-enhanced
-#  step if it passes the SAME true nonlinear acceptance tests as the scalar
-#  step; otherwise we fall back to the scalar-regularized step d_L.
+#  in the existing model/prox structure). M_k I remains the safeguard: the
+#  warm-start M_k carries the eigenvalue floor max{M, eig_floor - lambda_min(B_k)}
+#  (solver.jl:893) so that Q_k stays positive definite.
 #
-#  Circularity is avoided: B_k is built from the multipliers of the
-#  scalar-regularized subproblem (already solved with M_k I), NOT from the
-#  curvature-enhanced one.
+#  The acceptance tests are NOT the scalar ones. In this arm the quadratic term
+#  of tests (5a) and (5c) is d'Q_k(M)d = d'B_k d + M||d||^2 rather than M||d||^2
+#  (solver.jl:936-943 and :967-969), while test (5b) is arm-independent
+#  (solver.jl:956). A failed test doubles M and re-solves with the same B_k. There
+#  is no fallback to a scalar step.
+#
+#  B_k is built from the multipliers of the previous ACCEPTED main step
+#  (stored at solver.jl:1008-1013, consumed at :880-884). In this arm that step
+#  was itself solved with Q = M I + B, so the multipliers come from a
+#  curvature-enhanced subproblem, not a scalar-regularized one. Only the first
+#  step is scalar, since B is absent until a step has been accepted.
 #
 #  This file is `include`d by src/ISMFD.jl AFTER solver.jl, so it shares the ISMFD
 #  module scope: `solve_subproblem`, `split_constraint_values`, `is_equality_bound`,

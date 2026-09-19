@@ -696,7 +696,10 @@ Pure dual KKT residual. The (normalized) Fritz-John multipliers are divided by
 λ0 to recover the true KKT multipliers yI = λI/λ0, yE = λE/λ0, and the residual
 measures stationarity together with complementarity only:
 
-    max( dist_2(-∇f(x) - JI(x)'yI - JE(x)'yE, N_[l,u](x)),  Σ_i |yI_i cI_i(x)| ).
+    max( || x - Pi_[ℓ,u](x - g) ||,  Σ_i |yI_i cI_i(x)| ),   g = ∇f(x) + JI(x)'yI + JE(x)'yE,
+
+with the same prox-gradient first term as `raw_residual` (it is that routine,
+called at the KKT-scaled multipliers), not a distance to the normal cone.
 
 Primal feasibility (||cI_+(x)|| and ||cE(x)||) is deliberately *excluded* -- it is
 owned by the separate `eps_feas` tolerance, so callers must check feasibility
