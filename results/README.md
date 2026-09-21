@@ -118,9 +118,7 @@ compilation. See `scripts/qcqp/README.md` for the feasibility tolerance
 on it.
 
 ISMFD's iteration counts are bit-identical across independent runs on the
-same platform. LCPG's vary by about one percent between runs — its level
-subproblems are solved by an interior-point method — which occasionally
-flips a seed that finishes near the iteration cap.
+same platform.
 
 ## `waternet/`
 
