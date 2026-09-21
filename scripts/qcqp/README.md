@@ -33,16 +33,16 @@ trajectory, so the Step-3 trigger fires in only 2 of the 50 paper-set runs
 identical iteration counts, residuals and objectives, so the comparison
 measures the main step rather than the reduction routine.
 
-The archived cells in `results/qcqp/cells_paper/` were produced with
-ProxLin. Their iteration counts, residuals, objectives and success counts
+The campaign behind `results/qcqp/cells_paper/` ran the driver with
+ProxLin. Its iteration counts, residuals, objectives and success counts
 are unchanged under PG, verified cell by cell. The two runs that do invoke
 the reduction spend different wall time under the two routines, since
 ProxLin exhausts its 100 backtracking trials there where PG accepts on the
-first. Both were rerun with the PG driver and archived in
-`results/qcqp/cells_paper_pg/`, see `results/qcqp/README.md` for the
-comparison. Every field the algorithms determine reproduced exactly, and the
-rerun ISMFD times stay above the n = 4000 medians, so the tables are
-unchanged.
+first. Both were rerun with the PG driver, and the ISMFD rows of those two
+cells in `results/qcqp/cells_paper/` are from that rerun, the LCPG rows
+being the campaign's, see `results/qcqp/README.md` for the comparison.
+Every field the algorithms determine reproduced exactly, and the rerun
+ISMFD times stay above the n = 4000 medians, so the tables are unchanged.
 
 ## Running
 
