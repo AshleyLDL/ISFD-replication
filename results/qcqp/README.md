@@ -36,6 +36,10 @@ LCPG on the same instance) with final objective, the shared fixed-point KKT
 residual, iterations, wall time, and pass/fail at the 1e-4 stopping
 criterion.
 
+`cells_paper_pg/` holds the two paper-setting cells that were rerun with the
+PG reduction routine, see the section below. The tables are built from
+`cells_paper/` only.
+
 Aggregates over the cells:
 
 * `tables.tex` — the paper's two QCQP tables, built from `cells_paper/` by
@@ -47,6 +51,38 @@ Aggregates over the cells:
   which the code of [Boob2025] estimates with ARPACK. These files compare every estimate against the
   exact spectral norm (`scripts/qcqp/check_lmax.jl`). Worst relative gap
   across all matrices: about 5e-10, so LCPG's step sizes were sound.
+
+## The reduction routine and the two rerun cells
+
+The driver (`scripts/qcqp/qcqp_lib.jl`) runs ISMFD with the PG reduction
+routine, the one the convergence analysis covers. The cells in `cells_paper/`
+were produced when the driver used ProxLin. On this family the Step-3
+trigger fires in only 2 of the 50 paper-setting runs, the convex and the
+nonconvex instance at n = 4000, seed 3. In the other 48 runs the reduction
+routine is never entered, so the two routines execute the same instructions
+and those cells are what the current driver produces.
+
+The two firing cells were rerun with the current driver on PACE on
+2026-09-19 (jobs 13353034 and 13353035, one core and 16 GB each, the same
+job form as the campaign). The rerun cells are archived unchanged in
+`cells_paper_pg/`. Every field the algorithms determine reproduced exactly,
+in both cells and for both methods: objective, residual, iteration count and
+the pass/fail flag. Only the wall times differ.
+
+| n = 4000, seed 3 | archived (ProxLin driver) | rerun (PG driver) | n = 4000 median in `tables.tex` |
+|---|---|---|---|
+| convex, ISMFD time | 338.9 s | 326.6 s | 294 s |
+| nonconvex, ISMFD time | 338.1 s | 345.1 s | 319 s |
+| convex, LCPG time | 2339.2 s | 2119.2 s | 2339 s |
+| nonconvex, LCPG time | 2126.5 s | 2107.6 s | 2136 s |
+
+Both rerun ISMFD times lie above their dimension's median, so replacing the
+archived ISMFD rows would leave every entry of `tables.tex` unchanged. The
+LCPG rows are untouched by the change of reduction routine, which acts only
+in ISMFD's Step 3, and their rerun times differ only through machine load
+(the campaign ran several of these single-core jobs on one node at once).
+The archived cells are therefore kept as run and remain the source of
+`tables.tex`.
 
 ## Dispersion across the five QCQP instances
 
