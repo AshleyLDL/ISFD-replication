@@ -46,7 +46,7 @@ instances_boob_ncvx/   code setting, nonconvex
 ```
 
 Common construction ([Boob2025], Section 8.1): each of the m
-quadratic components is `Q_i = A' * diag(D) * A` with `A` sparse of density
+quadratic components is `Q_i = V' * diag(D) * V` with `V` sparse of density
 0.01 and nonzeros U[0,1], linear terms `b_i = randn + 10`, right-hand sides
 `c_i = -10`, and the ball constraint `||x|| <= sqrt(20)`. The nonconvex
 variant builds `P_i` the same way and sets `Q_i = P_i - 10 I` on the
