@@ -32,8 +32,9 @@ M-independent here, but the degenerate dual face at d ≈ 0 shifts with the
 M·I scaling, and `M_lower = 0.1` is what gives the ≈ 0.585 multiplier norm.
 `reduction_comparison.jl` runs the same configuration with PG and GN.
 
-Ipopt runs with `tol = 1e-6`, `max_iter = 300`, and
-`acceptable_iter = 99999`, so its looser "acceptable" exit is disabled.
+Ipopt runs with `tol = 1e-6`, `max_iter = 5000` (harmonized with ISMFD's
+cap, and never reached), and `acceptable_iter = 99999`, so its looser
+"acceptable" exit is disabled. The original authors used `max_iter = 300`.
 The dual-trajectory recorder additionally re-solves Ipopt with caps
 k = 0, ..., 60.
 
