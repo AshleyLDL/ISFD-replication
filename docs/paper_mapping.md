@@ -73,6 +73,34 @@ Implemented in `src/solver.jl`:
 Constants `TR_ETA_LOW = 0.1`, `TR_ETA_HIGH = 0.9`, `TR_GROW = 2.0`,
 `TR_SHRINK = 0.5` at the top of `src/solver.jl`.
 
+## Step-1 regularization search when it does not accept
+
+The doubling search of Step 1 is capped at 20 trials (`for _ in 1:20`,
+`src/solver.jl:908`). The analysis needs no cap, since some finite M is
+acceptable, but the implementation solves each trial subproblem in finite
+precision and needs a definite exit.
+
+If no trial is accepted, the routine returns its last candidate together
+with the flag `"warn"` in place of a status message
+(`src/solver.jl:1048`), and carries the reached M forward clamped to
+`[M_lower, M_upper]`, defaulting to `1e12` when no upper bound is set
+(`src/solver.jl:1045-1046`), so the next iteration starts conservative
+rather than from the value that struggled.
+
+The flagged candidate is treated as follows. It is stop-tested like any
+other trial point (`src/solver.jl:1324`): if it satisfies the feasibility
+and residual tolerances, the run stops successfully there. If it does
+not, the flag suppresses acceptance without reduction
+(`src/solver.jl:1440`, `msg != "warn"` in the conjunction), so the point
+is routed through the Step-3 feasibility reduction whatever its Fritz John
+residual would otherwise allow.
+
+Because the flag forces reduction entry, any run that never enters the
+reduction never took this path. In the QCQP campaign that covers 48 of the
+50 cells (`results/qcqp/reduction_trigger_paper.csv`). For the other two,
+the archived records show that the reduction was entered but not which of
+the two conditions entered it.
+
 ## No objective rescaling
 
 Every problem, in every experiment, is passed to the solver exactly as given:
