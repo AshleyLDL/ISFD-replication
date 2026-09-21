@@ -48,6 +48,12 @@ Aggregates over the cells:
   which the code of [Boob2025] estimates with ARPACK. These files compare every estimate against the
   exact spectral norm (`scripts/qcqp/check_lmax.jl`). Worst relative gap
   across all matrices: about 5e-10, so LCPG's step sizes were sound.
+* `reduction_trigger_paper.csv` — one row per paper-setting cell from a
+  50-cell check run on PACE on 2026-09-19 (job 13344962): ISMFD's reduction
+  calls and steps, iteration count and residual under ProxLin and under PG,
+  whether the two agree, and the largest infeasibility along the
+  trajectory. It is an iteration record, not a timing record (that job had
+  four cores).
 
 ## The reduction routine and the two rerun ISMFD rows
 
@@ -55,9 +61,12 @@ The driver (`scripts/qcqp/qcqp_lib.jl`) runs ISMFD with the PG reduction
 routine, the one the convergence analysis covers. The campaign that produced
 `cells_paper/` ran the driver with ProxLin. On this family the Step-3
 trigger fires in only 2 of the 50 paper-setting runs, the convex and the
-nonconvex instance at n = 4000, seed 3. In the other 48 runs the reduction
-routine is never entered, so the two routines execute the same instructions
-and those cells are what the current driver produces.
+nonconvex instance at n = 4000, seed 3 (`reduction_trigger_paper.csv`,
+which also records that the two routines give identical iteration counts
+and residuals in every cell). In the other 48 runs the reduction
+routine is never entered, so the solver executes the same instructions
+whichever routine is configured, and those cells are what the current
+driver produces.
 
 The two firing cells were rerun with the current driver on PACE on
 2026-09-19 (jobs 13353034 and 13353035, one core and 16 GB each, the same

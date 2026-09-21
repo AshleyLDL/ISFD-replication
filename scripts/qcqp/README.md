@@ -30,19 +30,21 @@ this family: both methods start at the strictly feasible x⁰ = 0 and the
 acceptance test keeps the iterates feasible to about 2e-7 along every
 trajectory, so the Step-3 trigger fires in only 2 of the 50 paper-set runs
 (both at n = 4000, seed 3). A 50-cell run under PG and under ProxLin gives
-identical iteration counts, residuals and objectives, so the comparison
-measures the main step rather than the reduction routine.
+identical iteration counts, residuals and objectives (per-cell record in
+`results/qcqp/reduction_trigger_paper.csv`), so the comparison measures
+the main step rather than the reduction routine.
 
 The campaign behind `results/qcqp/cells_paper/` ran the driver with
 ProxLin. Its iteration counts, residuals, objectives and success counts
 are unchanged under PG, verified cell by cell. The two runs that do invoke
-the reduction spend different wall time under the two routines, since
-ProxLin exhausts its 100 backtracking trials there where PG accepts on the
-first. Both were rerun with the PG driver, and the ISMFD rows of those two
-cells in `results/qcqp/cells_paper/` are from that rerun, the LCPG rows
-being the campaign's, see `results/qcqp/README.md` for the comparison.
-Every field the algorithms determine reproduced exactly, and the rerun
-ISMFD times stay above the n = 4000 medians, so the tables are unchanged.
+the reduction take a different path under the two routines, since ProxLin
+runs its 100 backtracking trials there where PG accepts on the first. Both
+were rerun with the PG driver, and the ISMFD rows of those two cells in
+`results/qcqp/cells_paper/` are from that rerun, the LCPG rows being the
+campaign's, see `results/qcqp/README.md` for the comparison. Every field
+the algorithms determine reproduced exactly. The wall times moved by -12 s
+and +7 s, within run-to-run variation, and stay above the n = 4000
+medians, so the tables are unchanged.
 
 ## Running
 
