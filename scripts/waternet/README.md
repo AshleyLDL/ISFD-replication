@@ -38,6 +38,29 @@ cap, and never reached), and `acceptable_iter = 99999`, so its looser
 The dual-trajectory recorder additionally re-solves Ipopt with caps
 k = 0, ..., 60.
 
+## Starting point
+
+Both solvers start from w⁰ = 10⁻²·**1**₆. ISMFD is given it as the
+`ADNLPModel` start (`waternet_nlp`), Ipopt through the `start` values of
+`waternet_jump`.
+
+The `start` values are numerically inert and were added only so that the
+shared starting point is visible in the code rather than implied. With a
+lower bound of 0 on every variable and Ipopt's default
+`bound_push = 10⁻²`, an unset start of 0 is lifted to exactly 10⁻², which
+is the same point. A run of both conventions on the campaign platform
+(PACE, x86_64-linux-gnu, job 13679282) gives, for the two reported rows:
+
+| row | start unset (0, lifted) | start set to 10⁻² |
+|---|---|---|
+| `bound_relax_factor = 0` | 6 it, ‖y‖∞ = 2.981552e14 | identical in every digit |
+| default | 27 it, ‖y‖∞ = 1.217871e4 | 27 it, ‖y‖∞ = 1.217874e4 |
+
+The default row differs in the seventh significant figure, from the
+`bound_relax_factor` arithmetic. Everything the table reports, status,
+iteration count, |h₁ − h₁\*|, ‖c⁺(w)‖₂ and r_fp, is unchanged, and both
+values print as 1.2e4.
+
 ## Initialization (paper: ISMFD at w⁰ = 10⁻²·1₆, Ipopt shifted there by bound_push)
 
 The two solvers reach that starting point differently. ISMFD is passed

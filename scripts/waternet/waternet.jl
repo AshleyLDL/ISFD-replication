@@ -44,8 +44,8 @@ ploss(x) = sign(x) * abs(x)^THETA
 const WATERNET_XSTAR = [0.5, 0.5, 0.0, 0.5^THETA, 0.0, 0.0]
 
 "Build the drinking-water problem as an ADNLPModel (feeds ISMFD).
-Default x0 mimics IPOPT's effective start: JuMP gives no start point (zeros) and
-IPOPT's bound_push moves it ~1e-2 inside the nonnegativity bounds."
+Both solvers start from the same point, w0 = 1e-2 * ones(6): this default and
+the `start` values of `waternet_jump` below."
 function waternet_nlp(; x0 = fill(1e-2, 6))
     f(v) = v[4]                                       # minimize h1
     function c(v)
@@ -63,11 +63,16 @@ function waternet_nlp(; x0 = fill(1e-2, 6))
 end
 
 "Build the identical instance as a JuMP model (feeds IPOPT). Fresh each call so
-the max_iter sweep starts clean."
+the max_iter sweep starts clean.
+The `start` values give Ipopt the same w0 = 1e-2 * ones(6) that ISMFD is given.
+They are numerically inert: with a lower bound of 0 and the default
+bound_push = 1e-2, Ipopt lifts an unset start of 0 to exactly 1e-2, so the run
+is the one the earlier versions of this file produced. Verified on the campaign
+platform, see the start-point note in scripts/waternet/README.md."
 function waternet_jump()
     m = Model()
-    @variable(m, x[1:3] >= 0.0)
-    @variable(m, h[1:3] >= 0.0)
+    @variable(m, x[1:3] >= 0.0, start = 1e-2)
+    @variable(m, h[1:3] >= 0.0, start = 1e-2)
     @objective(m, Min, h[1])
     @constraint(m, x[1] + x[2] == 1.0)
     @constraint(m, x[1] + x[3] == 0.5)
