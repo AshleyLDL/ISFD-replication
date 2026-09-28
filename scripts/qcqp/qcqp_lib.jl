@@ -227,7 +227,7 @@ function _warmup!()
                          max_iter=3, ε=1e-4, termination=:kkt,
                          subproblem_solver=ClarabelSolver(),
                          reduction_solver=ProximalGradientSolver(),
-                         M_lower=1e-6, β=1e-3, θ=1000.0, feas_slack=1e-7,
+                         M_lower=1e-6, β=1e-3, θ=500.0, feas_slack=1e-7,
                          verbose=false, print_iter_details=false)
         solve!(sw)
     catch
@@ -256,7 +256,7 @@ function run_cell(Q, b, c, α; ε=1e-4, ismfd_maxit=1000, lcpg_maxit=1000,
     t2 = @elapsed begin
         sol = ISMFDSolver(nlp; psi0=L1Psi0(α), max_iter=ismfd_maxit, ε=ε, termination=:kkt,
                           subproblem_solver=ClarabelSolver(), reduction_solver=ProximalGradientSolver(),
-                          M_lower=1e-6, β=1e-3, θ=1000.0, feas_slack=1e-7,   # numerical tolerance for the unscaled quadratic constraints; see the feasibility section of scripts/qcqp/README.md
+                          M_lower=1e-6, β=1e-3, θ=500.0, feas_slack=1e-7,   # numerical tolerance for the unscaled quadratic constraints; see the feasibility section of scripts/qcqp/README.md
                           verbose=false, print_iter_details=false)
         res = solve!(sol)
     end

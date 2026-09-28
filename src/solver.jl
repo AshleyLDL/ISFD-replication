@@ -126,7 +126,7 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionS
         M_lower::Float64=1e-6,
         M_upper::Union{Float64, Nothing}=nothing,
         β::Float64=0.05,
-        θ::Float64=1000.0,
+        θ::Float64=500.0,
         τ::Float64=1.0,
         γτ::Float64=2.0,
         ε::Float64=1e-5,

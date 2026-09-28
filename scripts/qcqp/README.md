@@ -46,6 +46,29 @@ the algorithms determine reproduced exactly. The wall times moved by -12 s
 and +7 s, within run-to-run variation, and stay above the n = 4000
 medians, so the tables are unchanged.
 
+**Step-size cap and regularization floor**: `theta = 500`, the same value
+the CUTEst and drinking-water experiments use, and `M_lower = 1e-6`, which
+they do not.
+
+`theta` caps the displacement of a reduction step, `||s|| <= theta ||c+||`,
+and is read in one place only (`solve_reduction`, called from
+`src/solver.jl`). The reduction is entered in 2 of the 50 runs, so the
+other 48 never read it. Running those two cells under `theta = 500` and
+`theta = 1000` on PACE (job 13681972) gives identical objectives,
+residuals and iteration counts, so the archived cells hold under either
+value.
+
+`M_lower` is a different matter, and is why this experiment does not share
+the value used elsewhere. It sets where the doubling search starts, and
+these instances are badly scaled: `||Q_i||` ranges from about 615 to 2.2e4
+across the paper-setting matrices (`results/qcqp/lmax_check_paper.csv`), so
+the search has to begin far below the floor that suits CUTEst and the
+drinking-water problem. A four-cell check on PACE (job 13682243) at
+`M_lower = 0.1` reaches the same objectives but moves iteration counts by
+-23% to +184%, the worst case being the nonconvex instance at n = 500,
+which goes from 243 to 690 iterations. The reported tables therefore keep
+`M_lower = 1e-6`.
+
 ## Running
 
 Regenerate the paper-set instances first (numpy seed 111, re-seeded per
