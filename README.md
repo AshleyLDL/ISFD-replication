@@ -122,11 +122,10 @@ drivers):
 * success = KKT residual ≤ 1e-4 and feasibility ≤ 1e-5 (CUTEst) or the shared
   KKT residual ≤ 1e-4 (QCQP).
 
-Per-experiment settings: all three experiments use `beta=1e-3` and
-`theta=500`. CUTEst and the drinking-water problem use `M_lower=0.1`.
-QCQP uses `M_lower=1e-6, psi0 = alpha*||x||_1, feas_slack=1e-7` (see
-`scripts/qcqp/README.md` for why `M_lower` differs). CUTEst runs the
-exact acceptance test (5b) with `feas_slack=0`.
+Per-experiment settings: all three experiments use `M_lower=0.1`,
+`beta=1e-3` and `theta=500`. QCQP additionally sets
+`psi0 = alpha*||x||_1` and `feas_slack=1e-7` (see `scripts/qcqp/README.md`).
+CUTEst runs the exact acceptance test (5b) with `feas_slack=0`.
 
 In the QCQP comparison both methods are held to identical conditions: the same
 shared fixed-point KKT residual at 1e-4, the same Clarabel subproblem tolerance

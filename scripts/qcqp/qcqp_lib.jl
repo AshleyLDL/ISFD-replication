@@ -73,10 +73,12 @@ function NLPModels.jac(nlp::QCQPModel, x::AbstractVector)
 end
 
 # -------------------------------------------------------- shared KKT residual
-# qcqp_obj includes the objective constant c[1]: the generator of [Boob2025]
-# gives the objective a constant of -10 and includes it in reported objective
-# values, so ours match the numbers printed in their Table 3.
-qcqp_obj(Q, b, c, x, α) = 0.5 * dot(x, Q[1] * x) + dot(b[1], x) + c[1] + α * sum(abs, x)
+# qcqp_obj omits the objective constant c[1], which the generator of
+# [Boob2025] sets to -10, so the reported value matches the objective as the
+# paper writes it. The constant shifts every objective by the same amount and
+# changes no iterate. Add c[1] to compare with the numbers printed in the
+# Table 3 of [Boob2025], which include it.
+qcqp_obj(Q, b, c, x, α) = 0.5 * dot(x, Q[1] * x) + dot(b[1], x) + α * sum(abs, x)
 function shared_residual(Q, b, c, α, x, λ)
     m = length(Q) - 1
     w = Q[1] * x + b[1]
@@ -227,7 +229,7 @@ function _warmup!()
                          max_iter=3, ε=1e-4, termination=:kkt,
                          subproblem_solver=ClarabelSolver(),
                          reduction_solver=ProximalGradientSolver(),
-                         M_lower=1e-6, β=1e-3, θ=500.0, feas_slack=1e-7,
+                         M_lower=1e-1, β=1e-3, θ=500.0, feas_slack=1e-7,
                          verbose=false, print_iter_details=false)
         solve!(sw)
     catch
@@ -256,7 +258,7 @@ function run_cell(Q, b, c, α; ε=1e-4, ismfd_maxit=1000, lcpg_maxit=1000,
     t2 = @elapsed begin
         sol = ISMFDSolver(nlp; psi0=L1Psi0(α), max_iter=ismfd_maxit, ε=ε, termination=:kkt,
                           subproblem_solver=ClarabelSolver(), reduction_solver=ProximalGradientSolver(),
-                          M_lower=1e-6, β=1e-3, θ=500.0, feas_slack=1e-7,   # numerical tolerance for the unscaled quadratic constraints; see the feasibility section of scripts/qcqp/README.md
+                          M_lower=1e-1, β=1e-3, θ=500.0, feas_slack=1e-7,   # numerical tolerance for the unscaled quadratic constraints; see the feasibility section of scripts/qcqp/README.md
                           verbose=false, print_iter_details=false)
         res = solve!(sol)
     end

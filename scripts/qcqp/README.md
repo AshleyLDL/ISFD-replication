@@ -28,46 +28,36 @@ argument; the campaign uses the default).
 convergence analysis covers. The choice makes essentially no difference on
 this family: both methods start at the strictly feasible x⁰ = 0 and the
 acceptance test keeps the iterates feasible to about 2e-7 along every
-trajectory, so the Step-3 trigger fires in only 2 of the 50 paper-set runs
-(both at n = 4000, seed 3). A 50-cell run under PG and under ProxLin gives
-identical iteration counts, residuals and objectives (per-cell record in
-`results/qcqp/reduction_trigger_paper.csv`), so the comparison measures
-the main step rather than the reduction routine.
+trajectory, so the Step-3 trigger fires in only 2 of the 50 paper-set runs.
+A 50-cell run under PG and under ProxLin gives identical iteration counts,
+residuals and objectives (per-cell record in
+`results/qcqp/reduction_trigger_paper.csv`), so the comparison measures the
+main step rather than the reduction routine.
 
-The campaign behind `results/qcqp/cells_paper/` ran the driver with
-ProxLin. Its iteration counts, residuals, objectives and success counts
-are unchanged under PG, verified cell by cell. The two runs that do invoke
-the reduction take a different path under the two routines, since ProxLin
-runs its 100 backtracking trials there where PG accepts on the first. Both
-were rerun with the PG driver, and the ISMFD rows of those two cells in
-`results/qcqp/cells_paper/` are from that rerun, the LCPG rows being the
-campaign's, see `results/qcqp/README.md` for the comparison. Every field
-the algorithms determine reproduced exactly. The wall times moved by -12 s
-and +7 s, within run-to-run variation, and stay above the n = 4000
-medians, so the tables are unchanged.
+**Solver parameters**: `M_lower = 0.1`, `beta = 1e-3`, `theta = 500`, the
+same values the CUTEst and drinking-water experiments use. This experiment
+also sets `psi0 = alpha*||x||_1` and `feas_slack = 1e-7`, which the others
+do not, for the reasons given in the feasibility section below.
 
-**Step-size cap and regularization floor**: `theta = 500`, the same value
-the CUTEst and drinking-water experiments use, and `M_lower = 1e-6`, which
-they do not.
+`M_lower` was `1e-6` in an earlier campaign, and the two values were
+compared over all 50 cells on PACE (jobs 13686997-13687006). Objectives
+agree to within 1.7e-10, every success count agrees, and there is one
+capped run under each. Iteration counts move in both directions, from -32%
+to +100%, and ISMFD's total wall time over the grid falls by about 15%
+under 0.1. The cell that pays is the nonconvex instance at n = 500, whose
+median rises from 243 to 485.
 
 `theta` caps the displacement of a reduction step, `||s|| <= theta ||c+||`,
 and is read in one place only (`solve_reduction`, called from
-`src/solver.jl`). The reduction is entered in 2 of the 50 runs, so the
-other 48 never read it. Running those two cells under `theta = 500` and
-`theta = 1000` on PACE (job 13681972) gives identical objectives,
-residuals and iteration counts, so the archived cells hold under either
-value.
+`src/solver.jl`), so the 48 cells that never enter the reduction cannot see
+it. The two that do reproduce exactly under `theta = 500` and `theta =
+1000` (job 13681972).
 
-`M_lower` is a different matter, and is why this experiment does not share
-the value used elsewhere. It sets where the doubling search starts, and
-these instances are badly scaled: `||Q_i||` ranges from about 615 to 2.2e4
-across the paper-setting matrices (`results/qcqp/lmax_check_paper.csv`), so
-the search has to begin far below the floor that suits CUTEst and the
-drinking-water problem. A four-cell check on PACE (job 13682243) at
-`M_lower = 0.1` reaches the same objectives but moves iteration counts by
--23% to +184%, the worst case being the nonconvex instance at n = 500,
-which goes from 243 to 690 iterations. The reported tables therefore keep
-`M_lower = 1e-6`.
+**Objective constant**: `qcqp_obj` omits `c[1]`, the constant the generator
+of [Boob2025] writes into the objective row, so the reported value matches
+the objective as the paper states it. The constant shifts every objective
+equally and changes no iterate. The Table 3 of [Boob2025] includes it, so
+subtract 10 from the objectives here before comparing with theirs.
 
 ## Running
 
