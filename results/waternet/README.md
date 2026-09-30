@@ -5,11 +5,21 @@
 Every cell of the paper's water-network table, from single uncapped solves:
 ISMFD (3 iterations, stopping criterion met, fixed-point residual
 1.6e-7) and two Ipopt runs, each row including the original-problem
-constraint violation ||c+(w)||_2 at the returned point. **The Ipopt iteration counts are failure
-points, not convergence**: `Feasible_Point_Found` after 6 iterations
-(`bound_relax_factor = 0`) and `Error_In_Step_Computation` after 27
-(default options) are abort statuses — at the returned points the shared
-fixed-point residual is 2.2e+8 and 3.1e-4, far from the 1e-6 tolerance.
+constraint violation ||c+(w)||_2 at the returned point. Both solvers use
+ε_stat = 10⁻⁴ and ε_feas = 10⁻⁵ (Ipopt: `tol = 1e-4`, `constr_viol_tol = 1e-5`).
+
+**The two Ipopt statuses need reading.** With `bound_relax_factor = 0`
+Ipopt aborts with `Feasible_Point_Found` after 6 iterations, at a point
+where the shared fixed-point residual is 2.2e+8. With default options it
+reports `Solve_Succeeded` after 19 iterations, at a point whose equality
+multipliers have norm 5.0e11 and whose shared fixed-point residual is
+0.29. That status is correct on Ipopt's own terms: its termination test
+divides the dual infeasibility by a factor that grows with the multiplier
+norm (Wächter and Biegler 2006, Section 2.1, the scaling s_d), so a
+multiplier of order 10^11 lets the scaled test pass at a point that is not
+stationary in the unscaled sense. The primal point is feasible to 3.8e-10
+and within 1.2e-4 of the optimal objective. What the status says nothing
+about is the multiplier estimate.
 
 The extra ISMFD lines are an independent check against the analytic
 optimum: the problem is small enough to solve by hand ($`h_1^\ast = 0.5^{1.8}`$),
@@ -44,9 +54,12 @@ step. The two solver types are recorded differently:
   `iter = k` is a *separate fresh solve capped at* `max_iter = k`, for
   k = 0, ..., 60 (the extraction method of [HaeserHinderYe2021], grid chosen to
   match their figure). `iter` is therefore the cap, not a termination
-  count. Once k passes the run's natural failure point (6 and 27), every
-  capped solve dies at the same place and returns the same point — the
-  curve is flat from there on.
+  count. Once k passes the run's own termination point (6 with
+  `bound_relax_factor = 0`, 19 with the default options), every capped
+  solve ends at the same place and returns the same point, so the curve
+  is flat from there on. In the default run the final step is where the
+  multiplier norm jumps: the capped solves return 1.2e4 for caps up to 19
+  and 5.0e11 from a cap of 20 on.
 
 The wild swings across adjacent caps in the `Ipopt w/o perturb` rows
 (0 → 1.8e4 → 4.8e8 → 3.0e14 → 3.0e14 → 0 → 44.8 → 3.0e14) are the
@@ -75,24 +88,27 @@ These files are written by `scripts/waternet/run_all.jl`, `certify.jl`,
 ## `reduction_comparison.csv` — does the result depend on the reduction routine?
 
 The reported table uses the ProxLin reduction. This file runs the same
-configuration with all three routines, at both feasibility tolerances,
-produced by `scripts/waternet/reduction_comparison.jl`.
+configuration with all three routines, at the reported feasibility
+tolerance ε_feas = 1e-5 and at the tighter 1e-6, with ε_stat = 1e-4
+throughout, produced by `scripts/waternet/reduction_comparison.jl`.
 
 | reduction | ε_feas | status | iters | ‖λ̂_E‖∞ | ‖c⁺(w)‖₂ | r_fp |
 |---|---|---|---|---|---|---|
+| ProxLin | 1e-5 | stopping criterion met | 3 | 5.9e-1 | 1.8e-10 | 1.6e-7 |
+| PG | 1e-5 | stopping criterion met | 47 | 6.2e-1 | 9.2e-6 | 3.8e-6 |
+| GN | 1e-5 | stopping criterion met | 4 | 6.2e-1 | 5.9e-6 | 3.2e-5 |
 | ProxLin | 1e-6 | stopping criterion met | 3 | 5.9e-1 | 1.8e-10 | 1.6e-7 |
 | PG | 1e-6 | stopping criterion met | 58 | 6.2e-1 | 7.5e-7 | 9.7e-7 |
 | GN | 1e-6 | iteration limit | 5000 | 6.2e-1 | 5.9e-6 | 6.6e-8 |
 
-All three return equality multipliers of order one, against Ipopt's 1.2e4
+All three return equality multipliers of order one, against Ipopt's 5.0e11
 and 3.0e14, so the bounded-multiplier conclusion does not depend on which
 routine is used. The `lambda0_bar` column shows the Fritz-John weight stays
 away from zero in every case (0.365 for ProxLin, 0.331 for PG and GN).
 
-**The GN row is a point at the iteration cap, not a returned solution.** It
-satisfies the stationarity half of the stopping test with room to spare and
-misses the feasibility half by a factor of about six. The reduction returns a
-zero step there, so the iterate stops changing at iteration 4 and the
-remaining iterations make no progress: at ε_feas = 1e-5 the same run
-terminates at iteration 5 at the same point to six significant figures.
-
+At the reported tolerances all three routines meet the stopping criterion,
+GN in 4 iterations. At ε_feas = 1e-6 GN instead runs to the 5000-iteration
+cap: its iterate stops changing at iteration 4 with ‖c⁺(w)‖₂ = 5.9e-6,
+which satisfies 1e-5 and misses 1e-6 by a factor of about six, and the
+reduction returns a zero step from there on. The PG run at 1e-6 reaches a
+tighter point in 58 iterations.

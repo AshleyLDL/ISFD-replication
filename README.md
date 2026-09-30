@@ -119,8 +119,10 @@ drivers):
 * warm start `M_{k,0} = max(M_lower, M̂_k)` with the ratio-based carry
   (thresholds 0.1/0.9, factors 2 and 1/2, no shrink on reduction iterations),
 * acceptance tests (5a)–(5c),
-* success = KKT residual ≤ 1e-4 and feasibility ≤ 1e-5 (CUTEst) or the shared
-  KKT residual ≤ 1e-4 (QCQP).
+* stopping criterion = KKT residual ≤ 1e-4 and feasibility ≤ 1e-5, in all
+  three experiments (QCQP uses the shared fixed-point residual, and its
+  success flag tests that residual alone, since the feasibility test never
+  binds on that family).
 
 Per-experiment settings: all three experiments use `M_lower=0.1`,
 `beta=1e-3` and `theta=500`. QCQP additionally sets

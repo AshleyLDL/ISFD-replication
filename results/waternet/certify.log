@@ -22,10 +22,10 @@ iterations               = 6
 r_fp(w,1,lambda_hat_E)   = 2.192e+08   (eq. 10, shared residual)
 
 [IPOPT default]
-status                   = Error_In_Step_Computation
-iterations               = 27
-||lambda_E||_inf (mult_g)= 1.218e+04
-||y||_inf (incl. bounds) = 1.218e+04
-|h1 - h1*|               = 1.152e-04
-||c+(w)||_2              = 4.255e-10
-r_fp(w,1,lambda_hat_E)   = 3.055e-04   (eq. 10, shared residual)
+status                   = Solve_Succeeded
+iterations               = 19
+||lambda_E||_inf (mult_g)= 4.958e+11
+||y||_inf (incl. bounds) = 4.958e+11
+|h1 - h1*|               = 1.157e-04
+||c+(w)||_2              = 3.838e-10
+r_fp(w,1,lambda_hat_E)   = 2.873e-01   (eq. 10, shared residual)

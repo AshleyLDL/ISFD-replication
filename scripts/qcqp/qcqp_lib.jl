@@ -118,7 +118,7 @@ end
 # feas <= ε, else run to max_iter (or stagnation, rel <= 1e-9). Also record
 # where the native relative-change stop of [Boob2025] would have fired
 # (iters_rel), for context.
-function lcpg_clarabel(Q, b, c, α; max_iter=1000, ε=1e-4, rel_tol=ε, traj_every=0,
+function lcpg_clarabel(Q, b, c, α; max_iter=1000, ε=1e-4, eps_feas=1e-5, rel_tol=ε, traj_every=0,
                        subtol=nothing)  # Clarabel tol_gap_abs/rel; nothing = solver default (~1e-8), 1e-10 = ISMFD's setting
     m = length(Q) - 1; d = length(b[1])
     L = [abs(_lmax(Q[i])) for i in 1:m+1]
@@ -168,7 +168,7 @@ function lcpg_clarabel(Q, b, c, α; max_iter=1000, ε=1e-4, rel_tol=ε, traj_eve
         end
         psi_old = psi
         (traj_every > 0 && (k % traj_every == 0)) && push!(traj, (k + 1, res.kkt))
-        if res.kkt <= ε && res.feas <= ε
+        if res.kkt <= ε && res.feas <= eps_feas
             stop = "kkt"; kfin = k + 1; break
         elseif rel <= 1e-9
             stop = "stagnated"; kfin = k + 1; break
@@ -226,7 +226,7 @@ function _warmup!()
     end
     try
         sw = ISMFDSolver(QCQPModel(Qw, bw, cw, zeros(d)); psi0=L1Psi0(1.0),
-                         max_iter=3, ε=1e-4, termination=:kkt,
+                         max_iter=3, eps_stat=1e-4, eps_feas=1e-5, termination=:kkt,
                          subproblem_solver=ClarabelSolver(),
                          reduction_solver=ProximalGradientSolver(),
                          M_lower=1e-1, β=1e-3, θ=500.0, feas_slack=1e-7,
@@ -237,7 +237,7 @@ function _warmup!()
     return nothing
 end
 
-function run_cell(Q, b, c, α; ε=1e-4, ismfd_maxit=1000, lcpg_maxit=1000,
+function run_cell(Q, b, c, α; ε=1e-4, eps_feas=1e-5, ismfd_maxit=1000, lcpg_maxit=1000,
                   lcpg_subtol=1e-10)
     m = length(Q) - 1; n = length(b[1]); x0 = zeros(n)
 
@@ -247,7 +247,7 @@ function run_cell(Q, b, c, α; ε=1e-4, ismfd_maxit=1000, lcpg_maxit=1000,
     # times are steady-state and comparable.
     _warmup!()
 
-    t = @elapsed lc = lcpg_clarabel(Q, b, c, α; max_iter=lcpg_maxit, ε=ε,
+    t = @elapsed lc = lcpg_clarabel(Q, b, c, α; max_iter=lcpg_maxit, ε=ε, eps_feas=eps_feas,
                                     subtol=lcpg_subtol)
     lk = shared_residual(Q, b, c, α, lc.x, lc.λ)
     lcpg = (obj=qcqp_obj(Q,b,c,lc.x,α), kkt=lk.kkt, R1=lk.R1, comp=lk.comp, feas=lk.feas,
@@ -256,7 +256,7 @@ function run_cell(Q, b, c, α; ε=1e-4, ismfd_maxit=1000, lcpg_maxit=1000,
 
     nlp = QCQPModel(Q, b, c, x0)
     t2 = @elapsed begin
-        sol = ISMFDSolver(nlp; psi0=L1Psi0(α), max_iter=ismfd_maxit, ε=ε, termination=:kkt,
+        sol = ISMFDSolver(nlp; psi0=L1Psi0(α), max_iter=ismfd_maxit, eps_stat=ε, eps_feas=eps_feas, termination=:kkt,
                           subproblem_solver=ClarabelSolver(), reduction_solver=ProximalGradientSolver(),
                           M_lower=1e-1, β=1e-3, θ=500.0, feas_slack=1e-7,   # numerical tolerance for the unscaled quadratic constraints; see the feasibility section of scripts/qcqp/README.md
                           verbose=false, print_iter_details=false)

@@ -45,7 +45,7 @@ conventions."
 function shared_rfp(v, y)
     nlp = waternet_nlp()
     sol = ISMFDSolver(nlp; verbose = false, print_iter_details = false,
-        max_iter = 1, ε = 1e-6, termination = :kkt,
+        max_iter = 1, eps_stat = 1e-4, eps_feas = 1e-5, termination = :kkt,
         subproblem_solver  = ClarabelSolver(),
         reduction_solver = ProxLinearSolver(),
         M_lower = 1e-1, adaptive_M = true, β = 1e-3, θ = 500.0)
@@ -58,7 +58,8 @@ function ipopt_cells(; perturb::Bool)
     set_optimizer(m, Ipopt.Optimizer)
     set_silent(m)
     set_optimizer_attribute(m, "max_iter", 5000)   # harmonized with ISMFD's cap; never active
-    set_optimizer_attribute(m, "tol", 1e-6)
+    set_optimizer_attribute(m, "tol", 1e-4)
+    set_optimizer_attribute(m, "constr_viol_tol", 1e-5)
     set_optimizer_attribute(m, "acceptable_iter", 99999)
     perturb || set_optimizer_attribute(m, "bound_relax_factor", 0.0)
     try

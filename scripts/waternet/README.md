@@ -24,17 +24,22 @@ of `waternet.jl`.
 
 ## Stopping tolerances and budgets
 
-ISMFD runs with ε_stat = ε_feas = 10⁻⁶ and an iteration cap of 5000
-(it stops at 3). The reported row uses the **ProxLin** reduction with
+ISMFD runs with ε_stat = 10⁻⁴ and ε_feas = 10⁻⁵, the tolerances of the
+CUTEst benchmark, so the three experiments of the paper share one stopping
+criterion. The iteration cap is 5000 (the reported run stops at 3). The
+reported row uses the **ProxLin** reduction with
 `M_lower = 0.1`, `β = 1e-3`, `θ = 500` (`recorders.jl`, `certify.jl`).
 `M_lower` is load-bearing for the reported dual: the primal trajectory is
 M-independent here, but the degenerate dual face at d ≈ 0 shifts with the
 M·I scaling, and `M_lower = 0.1` is what gives the ≈ 0.585 multiplier norm.
 `reduction_comparison.jl` runs the same configuration with PG and GN.
 
-Ipopt runs with `tol = 1e-6`, `max_iter = 5000` (harmonized with ISMFD's
-cap, and never reached), and `acceptable_iter = 99999`, so its looser
-"acceptable" exit is disabled. The original authors used `max_iter = 300`.
+Ipopt runs with `tol = 1e-4` and `constr_viol_tol = 1e-5`, the
+counterparts of ISMFD's two tolerances in Ipopt's termination test, with
+`max_iter = 5000` (harmonized with ISMFD's cap, and never reached) and
+`acceptable_iter = 99999`, so its looser "acceptable" exit is disabled.
+The original authors ran Ipopt at `tol = 1e-6` with `max_iter = 300`, and
+an earlier version of these files used `tol = 1e-6` for both solvers.
 The dual-trajectory recorder additionally re-solves Ipopt with caps
 k = 0, ..., 60.
 
@@ -49,17 +54,17 @@ shared starting point is visible in the code rather than implied. With a
 lower bound of 0 on every variable and Ipopt's default
 `bound_push = 10⁻²`, an unset start of 0 is lifted to exactly 10⁻², which
 is the same point. A run of both conventions on the campaign platform
-(PACE, x86_64-linux-gnu, job 13679282) gives, for the two reported rows:
+(PACE, x86_64-linux-gnu, job 13761278, at the tolerances above) gives,
+for the two reported rows:
 
 | row | start unset (0, lifted) | start set to 10⁻² |
 |---|---|---|
-| `bound_relax_factor = 0` | 6 it, ‖y‖∞ = 2.981552e14 | identical in every digit |
-| default | 27 it, ‖y‖∞ = 1.217871e4 | 27 it, ‖y‖∞ = 1.217874e4 |
+| `bound_relax_factor = 0` | 6 it, ‖y‖∞ = 2.981552e14, r_fp = 2.19e8 | identical in every digit |
+| default | 19 it, ‖y‖∞ = 4.958029e11, r_fp = 0.287 | identical in every digit |
 
-The default row differs in the seventh significant figure, from the
-`bound_relax_factor` arithmetic. Everything the table reports, status,
-iteration count, |h₁ − h₁\*|, ‖c⁺(w)‖₂ and r_fp, is unchanged, and both
-values print as 1.2e4.
+At the earlier tolerance of 1e-6 (job 13679282) the default row differed
+in the seventh significant figure of ‖y‖∞, from the `bound_relax_factor`
+arithmetic, with every printed value unchanged.
 
 ## Initialization (paper: ISMFD at w⁰ = 10⁻²·1₆, Ipopt shifted there by bound_push)
 

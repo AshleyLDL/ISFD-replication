@@ -84,7 +84,7 @@ function run_one(flag::Bool, x0::Vector{Float64})
         verbose = false,
         print_iter_details = false,
         max_iter = 5000,
-        ε = 1e-6,
+        eps_stat = 1e-4, eps_feas = 1e-5,
         termination = :kkt,
         subproblem_solver = ClarabelSolver(),
         reduction_solver = ProxLinearSolver(),

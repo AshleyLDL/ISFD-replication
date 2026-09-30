@@ -24,14 +24,14 @@ const H1STAR = WATERNET_XSTAR[4]          # analytic optimum h1* = 0.5^THETA
 # better of the two sign conventions.
 function shared_rfp(v, y)
     sol = ISMFDSolver(waternet_nlp(); verbose = false, print_iter_details = false,
-        max_iter = 1, ε = 1e-6, termination = :kkt,
+        max_iter = 1, eps_stat = 1e-4, eps_feas = 1e-5, termination = :kkt,
         subproblem_solver  = ClarabelSolver(),
         reduction_solver = ProxLinearSolver(),
         M_lower = 1e-1, adaptive_M = true, β = 1e-3, θ = 500.0)
     return minimum(s -> ISMFD.raw_residual(sol, v, 1.0, Float64[], s .* y), (1.0, -1.0))
 end
 
-function run_one(reduction; eps_feas = 1e-6, eps_stat = 1e-6, max_iter = 5000)
+function run_one(reduction; eps_feas = 1e-5, eps_stat = 1e-4, max_iter = 5000)
     nlp = waternet_nlp()
     solver = ISMFDSolver(nlp;
         verbose = false, print_iter_details = false,
@@ -60,7 +60,7 @@ function main()
     open(out, "w") do io
         println(io, "reduction,eps_feas,status,iterations,lambda_hat_E_inf,h1_err,",
                     "infeas,r_fp,lambda0_bar,reduction_calls,reduction_steps")
-        for eps_feas in (1e-6, 1e-5), (name, red) in routines
+        for eps_feas in (1e-5, 1e-6), (name, red) in routines
             r = run_one(red; eps_feas = eps_feas)
             @printf(io, "%s,%.0e,%s,%d,%.6e,%.6e,%.6e,%.6e,%.6f,%d,%d\n",
                     name, eps_feas, r.status, r.iters, r.ynorm, r.h1err,

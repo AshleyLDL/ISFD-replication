@@ -1,4 +1,4 @@
 solver,iterations,max_dual
 ISMFD,3,0.585241
 Ipopt w/o perturb,61,2.98155e+14
-Ipopt w/ perturb,61,12178.7
+Ipopt w/ perturb,61,4.95803e+11

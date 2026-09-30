@@ -18,8 +18,19 @@ with the same `shared_residual`, so nothing about the setup can differ
 between them.
 
 **Stopping criterion**: both methods stop when the shared fixed-point KKT
-residual is at most 1e-4, and both solve their Clarabel subproblems at
-tolerance 1e-10.
+residual is at most 1e-4 and their constraint violation at most 1e-5 (the
+same pair of tolerances as the CUTEst and drinking-water experiments), and
+both solve their Clarabel subproblems at
+tolerance 1e-10. The feasibility test never binds on this family: the
+largest infeasibility along any ISMFD trajectory is 2.2e-7
+(`results/qcqp/reduction_trigger_paper.csv`), LCPG's iterates are strictly
+feasible by construction, and the two n = 4000, seed 3 cells re-run with
+the tighter value (PACE jobs 13761237 and 13761238) reproduce the archived
+cells exactly in every field the algorithms determine. The reference
+implementation of [Boob2025] stops LCPG when
+max(relative step, |Δψ|) falls below its `tol = 1e-4`, within the same
+1000-iteration cap, so the threshold and the cap are theirs, applied here
+to the shared residual instead of to their relative-change measure.
 
 **Budget per cell**: 1000 iterations for both methods (the optional MAXIT
 argument; the campaign uses the default).

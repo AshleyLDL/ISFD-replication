@@ -15,11 +15,11 @@ duals here even though the primal trajectory is
 M-independent (JE is square nonsingular, so the Step-1 QP returns d≈0 and
 reduction does the primal work; the degenerate dual face at d≈0 shifts with
 the M·I scaling). M_lower=1e-1 reproduces the paper's ≈0.58 max dual."
-function record_ismfd(; max_iter = 5000, eps = 1e-6)
+function record_ismfd(; max_iter = 5000, eps_stat = 1e-4, eps_feas = 1e-5)
     nlp = waternet_nlp()
     solver = ISMFDSolver(nlp;
         verbose = false, print_iter_details = false,
-        max_iter = max_iter, ε = eps, termination = :kkt,
+        max_iter = max_iter, eps_stat = eps_stat, eps_feas = eps_feas, termination = :kkt,
         subproblem_solver  = ClarabelSolver(),
         reduction_solver = ProxLinearSolver(),
         M_lower = 1e-1, adaptive_M = true, β = 1e-3, θ = 500.0)
@@ -40,6 +40,8 @@ using JuMP, Ipopt
 # Authors' options: tol=1e-6, max_iter=300, acceptable_iter=99999 (acceptable
 # termination disabled), and for "w/o perturb" bound_relax_factor = 0.0;
 # "w/ perturb" leaves IPOPT's default (1e-8). No scaling override, no start point.
+# This repository runs Ipopt at tol = 1e-4 and constr_viol_tol = 1e-5, the same
+# stationarity and feasibility tolerances ISMFD uses here and on CUTEst.
 function record_ipopt(; perturb::Bool, max_iter::Int = 60)
     iters = Int[]; ynorm = Float64[]
     for k in 0:max_iter
@@ -47,7 +49,8 @@ function record_ipopt(; perturb::Bool, max_iter::Int = 60)
         set_optimizer(m, Ipopt.Optimizer)
         set_silent(m)
         set_optimizer_attribute(m, "max_iter", k)
-        set_optimizer_attribute(m, "tol", 1e-6)
+        set_optimizer_attribute(m, "tol", 1e-4)
+        set_optimizer_attribute(m, "constr_viol_tol", 1e-5)
         set_optimizer_attribute(m, "acceptable_iter", 99999)
         perturb || set_optimizer_attribute(m, "bound_relax_factor", 0.0)
         try
