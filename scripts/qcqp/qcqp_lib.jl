@@ -115,7 +115,7 @@ function _lmax(Q)
     end
 end
 # Termination (the shared stopping criterion): stop when KKT <= ε and
-# feas <= ε, else run to max_iter (or stagnation, rel <= 1e-9). Also record
+# feas <= eps_feas, else run to max_iter (or stagnation, rel <= 1e-9). Also record
 # where the native relative-change stop of [Boob2025] would have fired
 # (iters_rel), for context.
 function lcpg_clarabel(Q, b, c, α; max_iter=1000, ε=1e-4, eps_feas=1e-5, rel_tol=ε, traj_every=0,
