@@ -52,7 +52,7 @@ docs/       paper-to-code mapping, multiplier note, references
   verified under Python 3.9). The aggregation scripts use only the
   standard library.
 * The Ipopt comparison rows (drinking-water experiment) use JuMP with
-  `Ipopt.jl`. `NLPModelsIpopt` is used by the degenerate-families suite.
+  `Ipopt.jl`.
 
 ## Replicating the paper's tables and figures
 

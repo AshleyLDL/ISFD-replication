@@ -154,12 +154,3 @@ labels, the analytic cross-check): `results/waternet/README.md`.
   | `h1_err` | $`\lvert h_1 - h_1^\ast\rvert`$, distance to the analytic optimum |
   | `infeas_final` | final infeasibility |
   | `fallbacks` | reselection fallbacks to the original duals (`-1` if the counter is unavailable) |
-
-## `degenerate/`
-
-The full degenerate test suite behind the paper's appendix theorem on the
-maximum-λ̄₀ selection (the paper itself presents only the water network).
-**Start with `degenerate/README.md`** — it organizes the 61 problems into
-the theorem's 2×2 taxonomy (multiplier existence × uniform surjectivity)
-with one worked representative per cell. `theorem_check/` holds the
-per-instance verification of the assumption.

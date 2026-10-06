@@ -1,2 +1,0 @@
-iter,obj,feas,stat,comp,cons_mult_norm,bound_mult_norm,lambda0_bar,kkt_rescaled_norm,act_rank,act_nullity,sigmas,pl_ratio
-14,4.8947253312e-14,1.5329826297e-10,7.5576755686e-07,7.2359269562e-11,2.7635217074e-01,NaN,5.8547174398e-01,4.7201623919e-01,2,0,4.4721e+00;5.9365e-07,4.0000000006e+00
