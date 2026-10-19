@@ -1,4 +1,4 @@
-# Per-iteration dual-norm recorders for the three runs (ISMFD, and IPOPT with
+# Per-iteration dual-norm recorders for the three runs (ISFD, and IPOPT with
 # and without bound relaxation). Each returns (iters, ynorm, extra) so
 # run_all.jl can put all three on one axis, in the figure style of
 # [HaeserHinderYe2021].
@@ -6,25 +6,25 @@
 using LinearAlgebra
 include(joinpath(@__DIR__, "waternet.jl"))
 
-# ---------------------------------------------------------------- ISMFD ----------
-using ISMFD
+# ---------------------------------------------------------------- ISFD ----------
+using ISFD
 
-"Run ISMFD on the ADNLPModel and return its per-iteration dual trajectory.
+"Run ISFD on the ADNLPModel and return its per-iteration dual trajectory.
 Config = the paper's waternet run. NOTE: M_lower matters for the REPORTED
 duals here even though the primal trajectory is
 M-independent (JE is square nonsingular, so the Step-1 QP returns d≈0 and
 reduction does the primal work; the degenerate dual face at d≈0 shifts with
 the M·I scaling). M_lower=1e-1 reproduces the paper's ≈0.58 max dual."
-function record_ismfd(; max_iter = 5000, eps_stat = 1e-4, eps_feas = 1e-5)
+function record_isfd(; max_iter = 5000, eps_stat = 1e-4, eps_feas = 1e-5)
     nlp = waternet_nlp()
-    solver = ISMFDSolver(nlp;
+    solver = ISFDSolver(nlp;
         verbose = false, print_iter_details = false,
         max_iter = max_iter, eps_stat = eps_stat, eps_feas = eps_feas, termination = :kkt,
         subproblem_solver  = ClarabelSolver(),
         reduction_solver = ProxLinearSolver(),
         M_lower = 1e-1, adaptive_M = true, β = 1e-3, θ = 500.0)
     res = solve!(solver)
-    iters, ynorm, lambda0 = ismfd_dual_trajectory(res)
+    iters, ynorm, lambda0 = isfd_dual_trajectory(res)
     return iters, ynorm, (result = res, lambda0 = lambda0)
 end
 
@@ -41,7 +41,7 @@ using JuMP, Ipopt
 # termination disabled), and for "w/o perturb" bound_relax_factor = 0.0;
 # "w/ perturb" leaves IPOPT's default (1e-8). No scaling override, no start point.
 # This repository runs Ipopt at tol = 1e-4 and constr_viol_tol = 1e-5, the same
-# stationarity and feasibility tolerances ISMFD uses here and on CUTEst.
+# stationarity and feasibility tolerances ISFD uses here and on CUTEst.
 function record_ipopt(; perturb::Bool, max_iter::Int = 60)
     iters = Int[]; ynorm = Float64[]
     for k in 0:max_iter

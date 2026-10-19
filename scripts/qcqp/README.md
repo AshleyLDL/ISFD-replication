@@ -1,16 +1,16 @@
-# QCQP comparison: ISMFD vs LCPG
+# QCQP comparison: ISFD vs LCPG
 
 | script | role |
 |---|---|
-| `run_qcqp.jl` | solve one instance cell: runs ISMFD (the `src/` package) and LCPG (`lcpg_clarabel` from `qcqp_lib.jl`) on the same `.mat` instance → one two-row cell CSV |
+| `run_qcqp.jl` | solve one instance cell: runs ISFD (the `src/` package) and LCPG (`lcpg_clarabel` from `qcqp_lib.jl`) on the same `.mat` instance → one two-row cell CSV |
 | `qcqp_lib.jl` | common code loaded by the scripts above, not run directly: instance loading, the shared fixed-point residual (`shared_residual`), and LCPG (a Julia translation of the Python reference implementation of [Boob2025]) |
 | `dump_paper_exact_instances.py` | generate the paper-setting instances bit-exactly (numpy seed 111) |
 | `check_lmax.jl` | verify LCPG's ARPACK-estimated gradient Lipschitz constants `L_i` against exact spectral norms |
 | `aggregate.py` | all cells → `results/qcqp/qcqp_summary.csv` |
 | `make_tables.py` | paper-setting cells → `results/qcqp/tables.tex` (`--code` builds the code-setting tables) |
 
-ISMFD itself is not implemented in this folder: `run_qcqp.jl` constructs an
-`ISMFDSolver` from the `src/` package — the same solver the CUTEst and
+ISFD itself is not implemented in this folder: `run_qcqp.jl` constructs an
+`ISFDSolver` from the `src/` package — the same solver the CUTEst and
 drinking-water experiments use — and calls `solve!`. LCPG *is* implemented
 here, as `lcpg_clarabel` in `qcqp_lib.jl`. The driver runs the two methods
 back to back on the same loaded instance and grades both terminal points
@@ -22,7 +22,7 @@ residual is at most 1e-4 and their constraint violation at most 1e-5 (the
 same pair of tolerances as the CUTEst and drinking-water experiments), and
 both solve their Clarabel subproblems at
 tolerance 1e-10. The feasibility test never binds on this family: the
-largest infeasibility along any ISMFD trajectory is 2.2e-7
+largest infeasibility along any ISFD trajectory is 2.2e-7
 (`results/qcqp/reduction_trigger_paper.csv`), LCPG's iterates are strictly
 feasible by construction, and the two n = 4000, seed 3 cells re-run with
 the tighter value (PACE jobs 13761237 and 13761238) reproduce the archived
@@ -54,7 +54,7 @@ do not, for the reasons given in the feasibility section below.
 compared over all 50 cells on PACE (jobs 13686997-13687006). Objectives
 agree to within 1.7e-10, every success count agrees, and there is one
 capped run under each. Iteration counts move in both directions, from -32%
-to +100%, and ISMFD's total wall time over the grid falls by about 15%
+to +100%, and ISFD's total wall time over the grid falls by about 15%
 under 0.1. The cell that pays is the nonconvex instance at n = 500, whose
 median rises from 243 to 485.
 
@@ -108,7 +108,7 @@ generator of [Boob2025] (obtained from the authors on request). Results:
 ## Feasibility and the acceptance-test tolerance (paper: "remain feasible")
 
 Both methods start at the strictly feasible point x⁰ = 0. LCPG maintains
-feasibility by construction. ISMFD runs the acceptance test (5b) with a
+feasibility by construction. ISFD runs the acceptance test (5b) with a
 numerical tolerance `feas_slack = 1e-7` — the test accepts
 `c_i(x+d) ≤ c_i(x)⁺ + 1e-7` — which absorbs the subproblem solver's
 finite-precision error on these unscaled quadratic constraints. Measured

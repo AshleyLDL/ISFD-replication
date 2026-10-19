@@ -1,4 +1,4 @@
-name = "ISMFD"
+name = "ISFD"
 uuid = "8b5e3d2a-1234-5678-9abc-def012345678"
 version = "0.1.0"
 authors = ["Danlin Li <dli620@gatech.edu>", "Johannes Milz <Johannes.Milz@gatech.edu>"]

@@ -5,7 +5,7 @@
 # "anchor cells reproduce".
 # READING6 (PG, scalar):  campaign record = 808 iterations, kkt 9.943276e-05.
 # TRO3X3  (PL, curvature): campaign record = 608 iterations, kkt 9.868784e-05.
-using CUTEst, NLPModels, ISMFD, Printf
+using CUTEst, NLPModels, ISFD, Printf
 
 const EXPECTED = Dict("READING6" => (true, 808), "TRO3X3" => (true, 608))
 function run_anchor(name, rest, arm; maxit=50000, tlim=3600.0)
@@ -14,7 +14,7 @@ function run_anchor(name, rest, arm; maxit=50000, tlim=3600.0)
         reduction = rest == "PG" ? ProximalGradientSolver(max_iter=100) :
                       rest == "GN" ? GaussNewtonSolver(max_iter=100) :
                                      ProxLinearSolver(max_iter=100)
-        solver = ISMFDSolver(nlp;
+        solver = ISFDSolver(nlp;
             verbose=false, max_iter=maxit, eps_feas=1e-5, eps_stat=1e-4,
             termination=:kkt, M_lower=1e-1, β=1e-3, θ=500.0, adaptive_M=true, feas_slack=0.0, time_limit_seconds=tlim,
             subproblem_solver=ClarabelSolver(), reduction_solver=reduction,

@@ -1,5 +1,5 @@
 # QCQP comparison with LCPG (paper: Tables "Convex QCQP comparison" and
-# "Nonconvex QCQP comparison"). Runs one instance cell: both ISMFD and LCPG
+# "Nonconvex QCQP comparison"). Runs one instance cell: both ISFD and LCPG
 # on the same Boob-style instance with the shared KKT residual, and writes a
 # per-cell CSV. Instances are the .mat files under data/qcqp_instances/
 # (generated following [Boob2025], Section 8.1; see data/README.md).
@@ -35,10 +35,10 @@ function main()
     c = vec(vars["c"])
     α = 1.0
 
-    res = run_cell(Q, b, c, α; ε=1e-4, ismfd_maxit=maxit, lcpg_maxit=maxit)
+    res = run_cell(Q, b, c, α; ε=1e-4, isfd_maxit=maxit, lcpg_maxit=maxit)
     open(outfile, "w") do io
         println(io, "setting,n,seed,method,obj,kkt,iters,time,certified")
-        for (m, r) in (("ISMFD", res.ismfd), ("LCPG", res.lcpg))
+        for (m, r) in (("ISFD", res.isfd), ("LCPG", res.lcpg))
             @printf(io, "%s,%d,%d,%s,%.10e,%.6e,%d,%.1f,%s\n",
                 setting, n, seed, m, r.obj, r.kkt, r.iters, r.time,
                 r.kkt <= 1e-4)

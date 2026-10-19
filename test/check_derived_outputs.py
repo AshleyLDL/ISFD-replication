@@ -60,11 +60,11 @@ with tempfile.TemporaryDirectory() as tmp:
 # Paper-setting campaign (paper-text instances, settings pcvx/pncvx)
 pcells = glob.glob("results/qcqp/cells_paper/*.csv")
 check("QCQP paper: 50 instance cells", len(pcells) == 50, f"found {len(pcells)}")
-p_ismfd_cert = sum(
+p_isfd_cert = sum(
     1 for f in pcells for r in csv.DictReader(open(f))
-    if r["method"] == "ISMFD" and float(r["kkt"]) <= 1e-4)
-check("QCQP paper: ISMFD certifies 49 of 50 instances", p_ismfd_cert == 49,
-      f"got {p_ismfd_cert}")
+    if r["method"] in ("ISFD", "ISMFD") and float(r["kkt"]) <= 1e-4)
+check("QCQP paper: ISFD certifies 49 of 50 instances", p_isfd_cert == 49,
+      f"got {p_isfd_cert}")
 
 # Code-setting campaign (instances from the generator of [Boob2025], settings cvx/ncvx)
 cells = glob.glob("results/qcqp/cells_code/*.csv")
@@ -73,17 +73,17 @@ check("QCQP code setting: 50 instance cells", len(cells) == 50, f"found {len(cel
 methods, dims = set(), set()
 for f in cells:
     for r in csv.DictReader(open(f)):
-        methods.add(r["method"])
+        methods.add("ISFD" if r["method"] == "ISMFD" else r["method"])
         dims.add((r["setting"], int(r["n"])))
-check("QCQP: both methods in every cell", methods == {"ISMFD", "LCPG"},
+check("QCQP: both methods in every cell", methods == {"ISFD", "LCPG"},
       f"found {methods}")
 check("QCQP: 2 settings x 5 dimensions", len(dims) == 10, f"found {len(dims)}")
 
-ismfd_certified = sum(
+isfd_certified = sum(
     1 for f in cells for r in csv.DictReader(open(f))
-    if r["method"] == "ISMFD" and float(r["kkt"]) <= 1e-4)
-check("QCQP code setting: ISMFD passes all 50 instances", ismfd_certified == 50,
-      f"got {ismfd_certified}")
+    if r["method"] in ("ISFD", "ISMFD") and float(r["kkt"]) <= 1e-4)
+check("QCQP code setting: ISFD passes all 50 instances", isfd_certified == 50,
+      f"got {isfd_certified}")
 
 out = subprocess.run([sys.executable, "scripts/qcqp/make_tables.py",
                       "results/qcqp"], check=True, capture_output=True, text=True)
@@ -91,15 +91,16 @@ committed = open("results/qcqp/tables.tex").read()
 check("results/qcqp/tables.tex matches the cells", out.stdout == committed)
 
 # --------------------------------------------------------------- waternet ---
-summary = {r["solver"]: r for r in
+# Result files produced before the method was renamed label it ISMFD. Read both names as ISFD.
+summary = {("ISFD" if r["solver"] == "ISMFD" else r["solver"]): r for r in
            csv.DictReader(open("results/waternet/summary.csv"))}
-ismfd = summary.get("ISMFD")
-check("waternet: ISMFD solves in 3 iterations",
-      ismfd is not None and int(ismfd["iterations"]) == 3,
-      f"got {ismfd and ismfd['iterations']}")
-check("waternet: ISMFD keeps the multipliers bounded",
-      ismfd is not None and float(ismfd["max_dual"]) < 1.0,
-      f"got {ismfd and ismfd['max_dual']}")
+isfd = summary.get("ISFD")
+check("waternet: ISFD solves in 3 iterations",
+      isfd is not None and int(isfd["iterations"]) == 3,
+      f"got {isfd and isfd['iterations']}")
+check("waternet: ISFD keeps the multipliers bounded",
+      isfd is not None and float(isfd["max_dual"]) < 1.0,
+      f"got {isfd and isfd['max_dual']}")
 check("waternet: Ipopt without bound relaxation blows up",
       float(summary["Ipopt w/o perturb"]["max_dual"]) > 1e6)
 
@@ -109,10 +110,10 @@ with open("results/waternet/dual_trajectories.csv") as fh:
     traj = list(csv.DictReader(fh, fieldnames=header.split(",")))
 check("waternet: trajectory column is lambda_hat_E_inf",
       header == "solver,iter,lambda_hat_E_inf", f"got {header}")
-ism_tail = [float(r["lambda_hat_E_inf"]) for r in traj if r["solver"] == "ISMFD"]
-check("waternet: ISMFD trajectory ends at the certified multiplier norm",
-      ism_tail and abs(ism_tail[-1] - float(summary["ISMFD"]["max_dual"])) < 1e-6,
-      f"traj end {ism_tail and ism_tail[-1]}, summary {summary['ISMFD']['max_dual']}")
+ism_tail = [float(r["lambda_hat_E_inf"]) for r in traj if r["solver"] in ("ISFD", "ISMFD")]
+check("waternet: ISFD trajectory ends at the certified multiplier norm",
+      ism_tail and abs(ism_tail[-1] - float(summary["ISFD"]["max_dual"])) < 1e-6,
+      f"traj end {ism_tail and ism_tail[-1]}, summary {summary['ISFD']['max_dual']}")
 
 # certify.log uses the paper's residual notation, not retired names
 log = open("results/waternet/certify.log").read()
@@ -154,11 +155,11 @@ check("the benchmark cells cover the same problems",
 # Every file in src/ must actually be loaded by the module; an orphan is dead
 # code that no test can reach.
 included = set()
-for line in open("src/ISMFD.jl"):
+for line in open("src/ISFD.jl"):
     m = re.match(r'\s*include\("([^"]+)"\)', line)
     if m:
         included.add(m.group(1))
-included.add("ISMFD.jl")
+included.add("ISFD.jl")
 on_disk = {os.path.basename(f) for f in glob.glob("src/*.jl")}
 check("every src/ file is included by the module", on_disk <= included,
       f"orphans: {sorted(on_disk - included)}")

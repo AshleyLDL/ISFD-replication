@@ -1,4 +1,4 @@
-# Test suite for the ISMFD replication package.
+# Test suite for the ISFD replication package.
 #
 # Everything here is self-contained and runs in a couple of minutes: the
 # problems are built in code, so the tests need neither the CUTEst collection
@@ -14,19 +14,19 @@ using Test
 using LinearAlgebra
 using ADNLPModels
 using NLPModels
-using ISMFD
+using ISFD
 
 const EPS = 1e-6
 
 "Standard configuration of the paper's small experiments."
-solver_for(nlp; kwargs...) = ISMFDSolver(nlp;
+solver_for(nlp; kwargs...) = ISFDSolver(nlp;
     verbose = false, print_iter_details = false,
     max_iter = 2000, ε = EPS, termination = :kkt,
     subproblem_solver = ClarabelSolver(),
     reduction_solver = ProxLinearSolver(),
     M_lower = 1e-1, β = 1e-3, θ = 500.0, kwargs...)
 
-@testset "ISMFD" begin
+@testset "ISFD" begin
 
 @testset "psi0: prox and value" begin
     # NoPsi0: prox is the identity, value is zero
@@ -71,7 +71,7 @@ end
     # => soft-threshold of b: x* = (2.5, 0)
     b = [3.0, 0.1]
     nlp = ADNLPModel(x -> 0.5 * sum(abs2, x .- b), [0.0, 0.0])
-    solver = ISMFDSolver(nlp; psi0 = L1Psi0(0.5), verbose = false,
+    solver = ISFDSolver(nlp; psi0 = L1Psi0(0.5), verbose = false,
         print_iter_details = false, max_iter = 2000, ε = EPS,
         termination = :kkt, subproblem_solver = ClarabelSolver(),
         reduction_solver = ProxLinearSolver(),
@@ -205,7 +205,7 @@ end
 
 @testset "drinking-water problem reproduces the paper's row" begin
     # The degenerate instance of the paper: MFCQ fails, the multiplier set is
-    # unbounded, and ISMFD must still return bounded multipliers in 3 steps.
+    # unbounded, and ISFD must still return bounded multipliers in 3 steps.
     θ = 1.8
     ploss(t) = sign(t) * abs(t)^θ
     f(v) = v[4]
@@ -214,7 +214,7 @@ end
             ploss(v[3]) - v[5] + v[6]]
     nlp = ADNLPModel(f, fill(1e-2, 6), zeros(6), fill(Inf, 6),
                      c, zeros(6), zeros(6))
-    res = solve!(ISMFDSolver(nlp; verbose = false, print_iter_details = false,
+    res = solve!(ISFDSolver(nlp; verbose = false, print_iter_details = false,
         max_iter = 5000, ε = 1e-6, termination = :kkt,
         subproblem_solver = ClarabelSolver(),
         reduction_solver = ProxLinearSolver(),
@@ -237,7 +237,7 @@ end
     f(x) = x[1]^2 + x[2]
     c(x) = [-x[1] - x[2]^5, x[1] + x[2]^2 + x[3]^2]
     nlp = ADNLPModel(f, [-2.0, 1.2, 0.0], c, fill(-Inf, 2), zeros(2))
-    res = solve!(ISMFDSolver(nlp; verbose = false, print_iter_details = false,
+    res = solve!(ISFDSolver(nlp; verbose = false, print_iter_details = false,
         max_iter = 500, ε = 1e-8, termination = :kkt,
         subproblem_solver = ClarabelSolver(),
         reduction_solver = ProxLinearSolver(),
@@ -255,7 +255,7 @@ end
     f(x) = x[1]^2 + x[2] + x[3]^2
     c(x) = [x[1] + 5x[3]^2, -x[1] - x[2]^5]
     nlp = ADNLPModel(f, [-1.0, 2.0, 0.0], c, fill(-Inf, 2), zeros(2))
-    res = solve!(ISMFDSolver(nlp; verbose = false, print_iter_details = false,
+    res = solve!(ISFDSolver(nlp; verbose = false, print_iter_details = false,
         max_iter = 300, ε = 1e-8, termination = :kkt,
         subproblem_solver = ClarabelSolver(),
         reduction_solver = ProxLinearSolver(),
@@ -273,12 +273,12 @@ end
     f(x) = x[1]^2 + x[2]^2
     c(x) = [x[1] + x[2] - 1.0]
     nlp = ADNLPModel(f, [0.3, 0.3], c, [-Inf], [0.0])
-    a = ISMFDSolver(nlp; β = 0.01, θ = 250.0, τ = 2.0, γτ = 3.0, ε = 1e-7)
-    b = ISMFDSolver(nlp; beta = 0.01, theta = 250.0, tau = 2.0,
+    a = ISFDSolver(nlp; β = 0.01, θ = 250.0, τ = 2.0, γτ = 3.0, ε = 1e-7)
+    b = ISFDSolver(nlp; beta = 0.01, theta = 250.0, tau = 2.0,
                     gamma_tau = 3.0, epsilon = 1e-7)
     @test a.β == b.β && a.θ == b.θ && a.τ == b.τ && a.γτ == b.γτ
     @test a.eps_feas == b.eps_feas && a.eps_stat == b.eps_stat
     # ASCII wins when both spellings are passed
-    m = ISMFDSolver(nlp; β = 0.5, beta = 0.01)
+    m = ISFDSolver(nlp; β = 0.5, beta = 0.01)
     @test m.β == 0.01
 end

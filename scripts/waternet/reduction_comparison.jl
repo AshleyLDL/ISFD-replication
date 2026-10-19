@@ -12,7 +12,7 @@
 #
 # Run:  julia --project=scripts scripts/waternet/reduction_comparison.jl
 include(joinpath(@__DIR__, "waternet.jl"))
-using ISMFD, NLPModels, LinearAlgebra, Printf
+using ISFD, NLPModels, LinearAlgebra, Printf
 
 const RESULTS = joinpath(@__DIR__, "..", "..", "results", "waternet")
 mkpath(RESULTS)
@@ -23,17 +23,17 @@ const H1STAR = WATERNET_XSTAR[4]          # analytic optimum h1* = 0.5^THETA
 # solver's own machinery at lambda0 = 1 and the returned equality multipliers,
 # better of the two sign conventions.
 function shared_rfp(v, y)
-    sol = ISMFDSolver(waternet_nlp(); verbose = false, print_iter_details = false,
+    sol = ISFDSolver(waternet_nlp(); verbose = false, print_iter_details = false,
         max_iter = 1, eps_stat = 1e-4, eps_feas = 1e-5, termination = :kkt,
         subproblem_solver  = ClarabelSolver(),
         reduction_solver = ProxLinearSolver(),
         M_lower = 1e-1, adaptive_M = true, β = 1e-3, θ = 500.0)
-    return minimum(s -> ISMFD.raw_residual(sol, v, 1.0, Float64[], s .* y), (1.0, -1.0))
+    return minimum(s -> ISFD.raw_residual(sol, v, 1.0, Float64[], s .* y), (1.0, -1.0))
 end
 
 function run_one(reduction; eps_feas = 1e-5, eps_stat = 1e-4, max_iter = 5000)
     nlp = waternet_nlp()
-    solver = ISMFDSolver(nlp;
+    solver = ISFDSolver(nlp;
         verbose = false, print_iter_details = false,
         max_iter = max_iter, eps_stat = eps_stat, eps_feas = eps_feas,
         termination = :kkt,

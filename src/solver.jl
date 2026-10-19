@@ -57,7 +57,7 @@ function safe_ratio(num, denom; floor=STAT_FLOOR)
 end
 
 """
-    ISMFDSolver
+    ISFDSolver
 
 Infeasible Sequential Method for Feasible Descent (IS-MFD).
 
@@ -79,7 +79,7 @@ feasibility vector
 
     c(x) = [cI_+(x); cE(x)].
 """
-mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionSolver}
+mutable struct ISFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionSolver}
     nlp::AbstractNLPModel{T, Vector{T}}
     subproblem_solver::S
     reduction_solver::R
@@ -119,7 +119,7 @@ mutable struct ISMFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionS
     require_SO_better::Bool
     reselect_multipliers::Bool   # opt-in, REPORTING-ONLY: certify with the max-λ0̄ dual on the subproblem's dual optimal face
 
-    function ISMFDSolver(
+    function ISFDSolver(
         nlp::AbstractNLPModel{T, Vector{T}};
         subproblem_solver::S=ClarabelSolver(),
         reduction_solver::R=GaussNewtonSolver(),
@@ -232,7 +232,7 @@ function reset_sodiag!(on::Bool=true)
 end
 
 # Composite objective  F(x) = f(x) + ψ₀(x)  used by the descent test (5a) and merit.
-F_value(solver::ISMFDSolver, x::AbstractVector; on_error::Symbol=:throw) =
+F_value(solver::ISFDSolver, x::AbstractVector; on_error::Symbol=:throw) =
     obj(solver.nlp, x) + psi0_value(solver.psi0, x)
 
 
@@ -482,7 +482,7 @@ end
 
 # ψ₀-aware merit:  Θ_τ(x) = F(x) + τ ||c^+(x)||_2  with F = f + ψ₀.
 function merit_theta(
-    solver::ISMFDSolver,
+    solver::ISFDSolver,
     x::AbstractVector,
     τ::Float64;
     on_error::Symbol = :throw,
@@ -550,7 +550,7 @@ coordinate is clipped. The two vanish at exactly the same points, which is what
 the stopping test relies on.
 """
 function raw_residual(
-    solver::ISMFDSolver,
+    solver::ISFDSolver,
     x::AbstractVector,
     λ0::Float64,
     λI::AbstractVector,
@@ -561,7 +561,7 @@ function raw_residual(
 end
 
 function residual_components(
-    solver::ISMFDSolver,
+    solver::ISFDSolver,
     x::AbstractVector,
     λ0::Float64,
     λI::AbstractVector,
@@ -668,7 +668,7 @@ components and the normalization data rather than just `r`, and rejects
 non-finite multiplier inputs.
 """
 function normalized_fj_residual(
-    solver::ISMFDSolver,
+    solver::ISFDSolver,
     x::AbstractVector,
     λ0::Float64,
     λI::AbstractVector,
@@ -708,7 +708,7 @@ alongside this residual to certify a KKT point. Returns `+Inf` when λ0 collapse
 point.
 """
 function compute_kkt_residual(
-    solver::ISMFDSolver,
+    solver::ISFDSolver,
     x::AbstractVector,
     λ0::Float64,
     λI::AbstractVector,
@@ -758,7 +758,7 @@ function variable_bound_violation_inf(x::AbstractVector, lvar::AbstractVector, u
 end
 
 function ipopt_like_kkt_components(
-    solver::ISMFDSolver,
+    solver::ISFDSolver,
     x::AbstractVector,
     λ0::Float64,
     λI::AbstractVector,
@@ -841,7 +841,7 @@ and supports the keyword
 for the tangential equality condition JE * d = 0.
 """
 function find_M_and_solve_subproblem!(
-    solver::ISMFDSolver,
+    solver::ISFDSolver,
     x::AbstractVector
 )
     nlp = solver.nlp
@@ -1049,7 +1049,7 @@ function find_M_and_solve_subproblem!(
 end
 
 function update_tau_for_merit_acceptance!(
-    solver::ISMFDSolver,
+    solver::ISFDSolver,
     x_trial::AbstractVector,
     xbar_next::AbstractVector,
 )
@@ -1104,7 +1104,7 @@ function numeric_rank_qr(J; rtol::Float64 = 1e-10)
     return count(>(tol), d)
 end
 function compute_r_components(
-    solver::ISMFDSolver,
+    solver::ISFDSolver,
     x::AbstractVector,
     λ0::Float64,
     λI::AbstractVector,
@@ -1150,7 +1150,7 @@ end
 # --- Main solver interface ------------------------------------------------------
 
 """
-    solve!(solver::ISMFDSolver)
+    solve!(solver::ISFDSolver)
 
 Solve the optimization problem.
 
@@ -1165,7 +1165,7 @@ Returns a NamedTuple containing:
 - failure_reason: Empty on success, otherwise the stopping/failure reason
 - history: Vector of iteration data
 """
-function solve!(solver::ISMFDSolver)
+function solve!(solver::ISFDSolver)
     nlp = solver.nlp
     start_time = time()
 

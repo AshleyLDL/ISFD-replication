@@ -182,7 +182,7 @@ git-tree-sha1 = "fc6236b7fbc40bc283e0dc5a84ead1169a6d7dda"
 uuid = "14197337-ba66-59df-a3e3-ca00e7dcff7a"
 version = "0.3.19"
 
-[[deps.ISMFD]]
+[[deps.ISFD]]
 deps = ["ADNLPModels", "Clarabel", "Convex", "LinearAlgebra", "NLPModels", "Printf", "SCS", "SparseArrays"]
 path = "."
 uuid = "8b5e3d2a-1234-5678-9abc-def012345678"

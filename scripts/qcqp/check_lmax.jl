@@ -2,12 +2,12 @@
 # tol=1e-3, |largest-magnitude Ritz value|) vs exact spectral norm from a dense
 # symmetric eigendecomposition, over ALL 550 matrices of one frozen QCQP
 # instance set (2 variants x 5 sizes x 5 seeds x 11 matrices).
-# ISMFD_LMAX_SET=paper checks the paper-text instances (pcvx/pncvx) ->
+# ISFD_LMAX_SET=paper checks the paper-text instances (pcvx/pncvx) ->
 # lmax_check_paper.csv; unset or "code" checks the code-setting instances
 # (cvx/ncvx, the generator of [Boob2025]) -> lmax_check_code.csv.
 using LinearAlgebra, SparseArrays, Arpack, MAT, Printf
 
-instset = get(ENV, "ISMFD_LMAX_SET", "code")
+instset = get(ENV, "ISFD_LMAX_SET", "code")
 sets = instset == "paper" ?
     (("pcvx", "instances_paper_cvx"), ("pncvx", "instances_paper_ncvx")) :
     (("cvx", "instances_boob"), ("ncvx", "instances_boob_ncvx"))

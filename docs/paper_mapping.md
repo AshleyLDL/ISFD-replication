@@ -41,7 +41,7 @@ Concretely, `tau_func` is the closure `x -> reduction_residual(nlp, x)`
 that the solver passes to `solve_reduction`, and `tau_jac` returns the
 stacked Jacobian $`[J_{\mathcal I}; J_{\mathcal E}; -J_{\mathcal E}]`$.
 
-## Solver constructor (`ISMFDSolver`, `src/solver.jl`)
+## Solver constructor (`ISFDSolver`, `src/solver.jl`)
 
 | Paper symbol | Constructor keyword | Paper role |
 |---|---|---|
@@ -108,7 +108,7 @@ the CUTEst driver hands the solver the raw `CUTEstModel`, and the reported
 KKT residual, feasibility and objective values all refer to that problem.
 
 (`src/scaled_nlp.jl` keeps an opt-in Ipopt-style rescaling wrapper, driver
-env `ISMFD_GMAX`, for experimentation only. No reported run uses it, and the
+env `ISFD_GMAX`, for experimentation only. No reported run uses it, and the
 guard in `compute_kkt_residual` converts any opted-in run's residual back to
 the problem as given.)
 
@@ -200,8 +200,8 @@ $c^+$ is unchanged.
 | Paper section | Driver | What is compared |
 |---|---|---|
 | CUTEst benchmark | `scripts/cutest/` | the six variants of the method itself, {PG, GN, ProxLin} × {scalar-regularized formulation, curvature-enhanced variant}, on 344 problems |
-| QCQP | `scripts/qcqp/` | ISMFD against LCPG [Boob2025] on the QCQP instances of that paper |
-| Drinking-water network | `scripts/waternet/` | ISMFD against Ipopt on the degenerate instance of [HaeserHinderYe2021] |
+| QCQP | `scripts/qcqp/` | ISFD against LCPG [Boob2025] on the QCQP instances of that paper |
+| Drinking-water network | `scripts/waternet/` | ISFD against Ipopt on the degenerate instance of [HaeserHinderYe2021] |
 
 ### LCPG as implemented here
 

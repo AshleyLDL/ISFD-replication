@@ -31,10 +31,10 @@ which is not publicly released (obtained on request). See `data/README.md` for t
 
 ## Files
 
-Each `cell_<setting>_n<N>_s<SEED>.csv` is one instance: two rows (ISMFD and
+Each `cell_<setting>_n<N>_s<SEED>.csv` is one instance: two rows (ISFD and
 LCPG on the same instance) with final objective, the shared fixed-point KKT
 residual, iterations, wall time, and pass/fail at the 1e-4 stopping
-criterion. The ISMFD rows of the two n = 4000, seed 3 cells come from a rerun
+criterion. The ISFD rows of the two n = 4000, seed 3 cells come from a rerun
 with the PG reduction routine, see the section below.
 
 Aggregates over the cells:
@@ -49,7 +49,7 @@ Aggregates over the cells:
   exact spectral norm (`scripts/qcqp/check_lmax.jl`). Worst relative gap
   across all matrices: about 5e-10, so LCPG's step sizes were sound.
 * `reduction_trigger_paper.csv` — one row per paper-setting cell from a
-  50-cell check run on PACE on 2026-09-19 (job 13344962): ISMFD's reduction
+  50-cell check run on PACE on 2026-09-19 (job 13344962): ISFD's reduction
   calls and steps, iteration count and residual under ProxLin and under PG,
   whether the two agree, and the largest infeasibility along the
   trajectory. It is an iteration record, not a timing record (that job had
@@ -66,7 +66,7 @@ share `M_lower = 0.1`, `beta = 1e-3` and `theta = 500`. A 50-cell comparison
 of the two values (PACE jobs 13686997-13687006) found every objective equal
 to within 1.7e-10, every success count equal, and one capped run under each.
 Iterations move in both directions, from -32% to +100%, and the total wall
-time of ISMFD across the grid falls by about 15%. The one cell that pays is
+time of ISFD across the grid falls by about 15%. The one cell that pays is
 the nonconvex instance at n = 500, whose median goes from 243 to 485.
 
 `theta = 500` replaces `1000`, which was the implementation default rather
@@ -93,7 +93,7 @@ ranges, consistent with the manuscript aggregation rule, so a range ending
 at 1000 contains at least one capped run. Times are wall-clock seconds
 rounded to the precision shown.
 
-| family, n | ISMFD iterations | ISMFD time (s) | LCPG iterations | LCPG time (s) |
+| family, n | ISFD iterations | ISFD time (s) | LCPG iterations | LCPG time (s) |
 |---|---|---|---|---|
 | convex, 500 | 107--377 | 2.6--7.6 | 445--1000 | 93--200 |
 | convex, 1000 | 89--148 | 7.5--11.6 | 558--635 | 240--275 |

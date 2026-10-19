@@ -1,4 +1,4 @@
-# lambda0_sweep.jl -- 56-start ISMFD sweep on the drinking-water problem,
+# lambda0_sweep.jl -- 56-start ISFD sweep on the drinking-water problem,
 # reselect_multipliers OFF vs ON (112 solves total).
 #
 # Per-run CSV row:
@@ -10,7 +10,7 @@
 #                    ||lambda_hat_E||_inf;
 # lambda_hat_E_2   = Euclidean norm of the same KKT-scaled equality-multiplier
 #                    vector (same 1e-12 guard).
-# fallbacks   = delta of ISMFD.RESELECT_FALLBACK_COUNT[] across the run (-1 if
+# fallbacks   = delta of ISFD.RESELECT_FALLBACK_COUNT[] across the run (-1 if
 #               the counter is not accessible).
 
 using Printf
@@ -18,7 +18,7 @@ using Random
 using LinearAlgebra
 using NLPModels
 using ADNLPModels
-using ISMFD
+using ISFD
 
 const RESULT_DIR = joinpath(@__DIR__, "..", "..", "results", "waternet")
 mkpath(RESULT_DIR)
@@ -75,12 +75,12 @@ push!(starts, ("wrong_pipe", [0.0, 0.0, 5.0, 0.0, 0.0, 0.0]))
 
 const H1_STAR = 0.5^1.8
 
-fallback_count() = isdefined(ISMFD, :RESELECT_FALLBACK_COUNT) ?
-                   ISMFD.RESELECT_FALLBACK_COUNT[] : nothing
+fallback_count() = isdefined(ISFD, :RESELECT_FALLBACK_COUNT) ?
+                   ISFD.RESELECT_FALLBACK_COUNT[] : nothing
 
 function run_one(flag::Bool, x0::Vector{Float64})
     nlp = waternet_nlp(x0 = copy(x0))
-    solver = ISMFDSolver(nlp;
+    solver = ISFDSolver(nlp;
         verbose = false,
         print_iter_details = false,
         max_iter = 5000,

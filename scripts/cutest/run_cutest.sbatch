@@ -9,7 +9,7 @@
 # Add your cluster's accounting flags if required, e.g.:
 #   #SBATCH --account=<account>
 #   #SBATCH --qos=<qos>
-#SBATCH --job-name=ismfd-cutest
+#SBATCH --job-name=isfd-cutest
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=8G
 #SBATCH --time=01:30:00

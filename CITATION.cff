@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software or data, please cite the accompanying paper."
-title: "ISMFD replication package"
+title: "ISFD replication package"
 authors:
   - family-names: Li
     given-names: Danlin

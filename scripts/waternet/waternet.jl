@@ -5,7 +5,7 @@
 # 3-node, 3-pipe toy where MFCQ fails at the (physically meaningful) optimum, so
 # the Lagrange-multiplier set is unbounded and IPMs that reduce primal feasibility
 # too fast let ||y||_inf blow up. Used to compare the dual trajectories of
-# ISMFD and IPOPT.
+# ISFD and IPOPT.
 #
 # IMPORTANT -- we reproduce the AUTHORS' CODE instance (build_drink() in
 # github.com/ohinder/lagrange-multipliers-behavior, results/results.jl), NOT the
@@ -43,7 +43,7 @@ ploss(x) = sign(x) * abs(x)^THETA
 "Analytic optimum, for validation. Order [x1,x2,x3,h1,h2,h3]."
 const WATERNET_XSTAR = [0.5, 0.5, 0.0, 0.5^THETA, 0.0, 0.0]
 
-"Build the drinking-water problem as an ADNLPModel (feeds ISMFD).
+"Build the drinking-water problem as an ADNLPModel (feeds ISFD).
 Both solvers start from the same point, w0 = 1e-2 * ones(6): this default and
 the `start` values of `waternet_jump` below."
 function waternet_nlp(; x0 = fill(1e-2, 6))
@@ -64,7 +64,7 @@ end
 
 "Build the identical instance as a JuMP model (feeds IPOPT). Fresh each call so
 the max_iter sweep starts clean.
-The `start` values give Ipopt the same w0 = 1e-2 * ones(6) that ISMFD is given.
+The `start` values give Ipopt the same w0 = 1e-2 * ones(6) that ISFD is given.
 They are numerically inert: with a lower bound of 0 and the default
 bound_push = 1e-2, Ipopt lifts an unset start of 0 to exactly 1e-2, so the run
 is the one the earlier versions of this file produced. Verified on the campaign
@@ -84,16 +84,16 @@ function waternet_jump()
 end
 
 """
-    ismfd_dual_trajectory(result) -> (iters, ynorm, lambda0)
+    isfd_dual_trajectory(result) -> (iters, ynorm, lambda0)
 
-Per-iteration max Lagrange multiplier `||y_k||_inf` from an ISMFD `solve!` result,
+Per-iteration max Lagrange multiplier `||y_k||_inf` from an ISFD `solve!` result,
 where `y_k = [lambdaI_bar; lambdaE_bar] / lambda0_bar` -- all six waternet
 constraints are equalities, so their multipliers live in `lambdaE_bar`
 (`lambdaI_bar` covers inequality rows and is empty here).
 `lambda0` (the Fritz-John objective multiplier) is returned too: if it drifts to 0
 the iterate heads to an FJ (not KKT) point, which inflates ||y||.
 """
-function ismfd_dual_trajectory(result)
+function isfd_dual_trajectory(result)
     h = result.history
     iters   = [it.iter       for it in h]
     lambda0 = [it.lambda0_bar for it in h]

@@ -1,9 +1,9 @@
 # Degenerate drinking-water network experiment (Haeser-Hinder-Ye instance;
 # paper: Table "drinking-water" and the dual-trajectory discussion). MFCQ fails
 # at the optimum, the multiplier set is unbounded, and interior-point methods
-# let ||y||_inf blow up; ISMFD keeps bounded multipliers.
+# let ||y||_inf blow up; ISFD keeps bounded multipliers.
 #
-# Runs ISMFD and IPOPT (with and without bound relaxation).
+# Runs ISFD and IPOPT (with and without bound relaxation).
 #
 # Writes (repo-level):
 #   results/waternet/dual_trajectories.csv   (one row per solver and iteration; lambda_hat_E_inf = ||lambda_hat_E||_inf)
@@ -24,15 +24,15 @@ tail_max(ynorm) = isempty(ynorm) ? NaN :
 function main()
     runs = Tuple{String, Vector{Int}, Vector{Float64}}[]
 
-    println("[1] ISMFD ...")
-    i_it, i_y, i_extra = record_ismfd()
-    push!(runs, ("ISMFD", i_it, i_y))
+    println("[1] ISFD ...")
+    i_it, i_y, i_extra = record_isfd()
+    push!(runs, ("ISFD", i_it, i_y))
     res = i_extra.result
     @printf("    status=%s  iters=%d  h1=%.10f  lambda0_bar=%.4f  tail-max ||y||=%.4f\n",
             res.status, length(i_it), res.x[4], i_extra.lambda0[end], tail_max(i_y))
     # sanity anchor against the analytic optimum h1* = 0.5^1.8
     h1err = abs(res.x[4] - 0.5^1.8)
-    h1err <= 1e-4 || @warn "ISMFD h1 deviates from analytic optimum" h1err
+    h1err <= 1e-4 || @warn "ISFD h1 deviates from analytic optimum" h1err
 
     println("[2] IPOPT (w/o perturb) ...")
     p0_it, p0_y, _ = record_ipopt(perturb = false)

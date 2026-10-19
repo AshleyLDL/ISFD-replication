@@ -3,7 +3,7 @@
 ## `certify.log` — the paper's table
 
 Every cell of the paper's water-network table, from single uncapped solves:
-ISMFD (3 iterations, stopping criterion met, fixed-point residual
+ISFD (3 iterations, stopping criterion met, fixed-point residual
 1.6e-7) and two Ipopt runs, each row including the original-problem
 constraint violation ||c+(w)||_2 at the returned point. Both solvers use
 ε_stat = 10⁻⁴ and ε_feas = 10⁻⁵ (Ipopt: `tol = 1e-4`, `constr_viol_tol = 1e-5`).
@@ -21,7 +21,7 @@ stationary in the unscaled sense. The primal point is feasible to 3.8e-10
 and within 1.2e-4 of the optimal objective. What the status says nothing
 about is the multiplier estimate.
 
-The extra ISMFD lines are an independent check against the analytic
+The extra ISFD lines are an independent check against the analytic
 optimum: the problem is small enough to solve by hand ($`h_1^\ast = 0.5^{1.8}`$),
 and the log verifies the returned point against the hand-derived
 optimality system (the equations in the parenthesis) to about 1e-11.
@@ -48,7 +48,7 @@ The "perturb" wording follows the code of [HaeserHinderYe2021].
 Column `lambda_hat_E_inf` is the equality-multiplier norm at each recorded
 step. The two solver types are recorded differently:
 
-* **ISMFD rows**: the per-iteration history of one run — it stops at
+* **ISFD rows**: the per-iteration history of one run — it stops at
   iteration 3 with the norm at 0.585.
 * **Ipopt rows**: Ipopt does not expose per-iteration multipliers, so row
   `iter = k` is a *separate fresh solve capped at* `max_iter = k`, for
@@ -64,7 +64,7 @@ step. The two solver types are recorded differently:
 The wild swings across adjacent caps in the `Ipopt w/o perturb` rows
 (0 → 1.8e4 → 4.8e8 → 3.0e14 → 3.0e14 → 0 → 44.8 → 3.0e14) are the
 finding, not noise: the multiplier set is unbounded, and where a capped
-interior-point run lands on it is uncontrolled. ISMFD's three rows climb
+interior-point run lands on it is uncontrolled. ISFD's three rows climb
 monotonically to the bounded value 0.585.
 
 ## `summary.csv` — roll-up of the trajectory run
@@ -74,7 +74,7 @@ above (61 for the Ipopt arms — not their own termination counts, which are
 in `certify.log`), and `max_dual` is the maximum of `lambda_hat_E_inf`
 over the last 20% of recorded points.
 
-## `lambda0_sweep.csv` — ISMFD from 56 different starting points
+## `lambda0_sweep.csv` — ISFD from 56 different starting points
 
 The same problem and the same solver configuration, re-run from 56
 different initial points x⁰ (50 random, 6 structured), each with the

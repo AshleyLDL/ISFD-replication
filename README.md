@@ -1,4 +1,4 @@
-# Replication package: ISMFD — A Feasible-Direction-Type Method for Nonconvex Optimization with Infeasible Starts
+# Replication package: ISFD — A Feasible-Direction-Type Method for Nonconvex Optimization with Infeasible Starts
 
 [![CI](https://github.com/AshleyLDL/ISMFD-replication/actions/workflows/CI.yml/badge.svg)](https://github.com/AshleyLDL/ISMFD-replication/actions/workflows/CI.yml)
 
@@ -12,7 +12,7 @@ accompanying the paper
 > Georgia Institute of Technology, Atlanta, Georgia 30332
 > (dli620@gatech.edu, Johannes.Milz@isye.gatech.edu)
 
-The solver implements the ISMFD algorithm: three feasibility-reduction
+The solver implements the ISFD algorithm: three feasibility-reduction
 mechanisms (proximal gradient, regularized Gauss–Newton, prox-linear)
 sharing one reduction line search, and the optional curvature-enhanced
 variant (second-order subproblem with the matching acceptance tests).
@@ -22,7 +22,7 @@ Fritz–John and KKT normalizations (see `docs/paper_mapping.md`).
 ## Layout
 
 ```
-src/        Julia package (module ISMFD)
+src/        Julia package (module ISFD)
 scripts/    experiment drivers, one subdirectory per paper experiment
 data/       CUTEst problem list and QCQP instance files (see data/README.md)
 results/    raw outputs behind every table and figure of the paper
@@ -136,7 +136,7 @@ warm-up of both solvers so no reported time includes Julia's first-call
 compilation. See `results/README.md`.
 
 Problems are passed to the solver exactly as given — no objective or
-constraint rescaling. (`ISMFD_GMAX` in `scripts/cutest/run_cutest.jl` opts
+constraint rescaling. (`ISFD_GMAX` in `scripts/cutest/run_cutest.jl` opts
 back into Ipopt-style gradient rescaling for experimentation only, and the
 campaign does not use it.)
 

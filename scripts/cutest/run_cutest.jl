@@ -8,7 +8,7 @@
 #
 # Usage:  ARM=fo|sob julia --project=scripts scripts/cutest/run_cutest.jl NAME REST OUTFILE [MAXIT] [TLIM]
 # Batch:  sbatch scripts/cutest/run_cutest.sbatch   (SLURM array over data/tasks_cutest_344.txt)
-using CUTEst, NLPModels, ISMFD, Printf
+using CUTEst, NLPModels, ISFD, Printf
 
 function main()
     name    = ARGS[1]
@@ -22,16 +22,16 @@ function main()
     try
         nlp = CUTEstModel{Float64}(name; decode=false)
         # The problem is passed to the solver exactly as given -- no
-        # objective rescaling. Setting the env var ISMFD_GMAX opts into
+        # objective rescaling. Setting the env var ISFD_GMAX opts into
         # Ipopt-style gradient rescaling for experimentation. Even then,
         # the reported residual refers to the problem as given
         # (see src/scaled_nlp.jl).
-        gmax = parse(Float64, get(ENV, "ISMFD_GMAX", "Inf"))
+        gmax = parse(Float64, get(ENV, "ISFD_GMAX", "Inf"))
         model = isinf(gmax) ? nlp : ScaledNLPModel(nlp; gmax=gmax)
         reduction = rest == "GN" ? GaussNewtonSolver(max_iter=100) :
                       rest == "PG" ? ProximalGradientSolver(max_iter=100) :
                                      ProxLinearSolver(max_iter=100)
-        solver = ISMFDSolver(
+        solver = ISFDSolver(
             model;
             verbose=false, max_iter=maxit, eps_feas=1e-5, eps_stat=1e-4,
             termination=:kkt, M_lower=1e-1, β=1e-3, θ=500.0, adaptive_M=true, feas_slack=0.0, time_limit_seconds=tlim,

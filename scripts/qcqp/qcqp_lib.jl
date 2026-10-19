@@ -1,5 +1,5 @@
-# Shared library for the ISMFD-vs-LCPG QCQP comparison ([Boob2025], problem 8.1).
-using ISMFD, NLPModels
+# Shared library for the ISFD-vs-LCPG QCQP comparison ([Boob2025], problem 8.1).
+using ISFD, NLPModels
 using LinearAlgebra
 using Arpack, SparseArrays, Random, Printf
 using JuMP
@@ -98,10 +98,10 @@ end
 # implementation (qp_utils.eig_lead): the leading eigenvalue in MAGNITUDE via
 # ARPACK with tol = 1e-3, absolute value taken. scipy.sparse.linalg.eigs and
 # Arpack.jl call the same ARPACK library with the same parameters, so this is
-# their L_i, not a re-derived one. `ISMFD_LMAX=exact` switches to a dense
+# their L_i, not a re-derived one. `ISFD_LMAX=exact` switches to a dense
 # eigendecomposition (used only for the a-posteriori check that L_i >= ||Q_i||_2).
 function _lmax(Q)
-    if get(ENV, "ISMFD_LMAX", "arpack") == "exact"
+    if get(ENV, "ISFD_LMAX", "arpack") == "exact"
         S = Symmetric(Matrix(Q))
         return max(abs(eigmax(S)), abs(eigmin(S)))
     end
@@ -119,7 +119,7 @@ end
 # where the native relative-change stop of [Boob2025] would have fired
 # (iters_rel), for context.
 function lcpg_clarabel(Q, b, c, α; max_iter=1000, ε=1e-4, eps_feas=1e-5, rel_tol=ε, traj_every=0,
-                       subtol=nothing)  # Clarabel tol_gap_abs/rel; nothing = solver default (~1e-8), 1e-10 = ISMFD's setting
+                       subtol=1e-10)    # Clarabel tol_gap_abs/rel, ISFD's setting. `nothing` = Clarabel's default (~1e-8)
     m = length(Q) - 1; d = length(b[1])
     L = [abs(_lmax(Q[i])) for i in 1:m+1]
     x = zeros(d); y = zeros(m)
@@ -188,6 +188,8 @@ function best_fit_kkt(Q, b, c, α, x; act_tol=1e-4)
     Jr = [Q[i+1] * x + b[i+1] for i in 1:m]
     cv = [0.5 * dot(x, Q[i+1] * x) + dot(b[i+1], x) + c[i+1] for i in 1:m]
     mdl = Model(Clarabel.Optimizer); set_silent(mdl)
+    set_optimizer_attribute(mdl, "tol_gap_abs", 1e-10)
+    set_optimizer_attribute(mdl, "tol_gap_rel", 1e-10)
     @variable(mdl, λ[1:m] >= 0)
     for i in 1:m
         abs(cv[i]) < act_tol || @constraint(mdl, λ[i] == 0)        # complementarity
@@ -206,7 +208,7 @@ end
 
 # ---------------------------------------------- run both methods on one instance
 # `lcpg_subtol` is the Clarabel tolerance of LCPG's level subproblems. It
-# defaults to 1e-10, the value ISMFD uses for its own model subproblems, so the
+# defaults to 1e-10, the value ISFD uses for its own model subproblems, so the
 # two methods are compared under IDENTICAL subproblem accuracy. Pass `nothing`
 # to fall back to Clarabel's default (~1e-8) for a sensitivity check.
 
@@ -225,7 +227,7 @@ function _warmup!()
     catch
     end
     try
-        sw = ISMFDSolver(QCQPModel(Qw, bw, cw, zeros(d)); psi0=L1Psi0(1.0),
+        sw = ISFDSolver(QCQPModel(Qw, bw, cw, zeros(d)); psi0=L1Psi0(1.0),
                          max_iter=3, eps_stat=1e-4, eps_feas=1e-5, termination=:kkt,
                          subproblem_solver=ClarabelSolver(),
                          reduction_solver=ProximalGradientSolver(),
@@ -237,7 +239,7 @@ function _warmup!()
     return nothing
 end
 
-function run_cell(Q, b, c, α; ε=1e-4, eps_feas=1e-5, ismfd_maxit=1000, lcpg_maxit=1000,
+function run_cell(Q, b, c, α; ε=1e-4, eps_feas=1e-5, isfd_maxit=1000, lcpg_maxit=1000,
                   lcpg_subtol=1e-10)
     m = length(Q) - 1; n = length(b[1]); x0 = zeros(n)
 
@@ -256,7 +258,7 @@ function run_cell(Q, b, c, α; ε=1e-4, eps_feas=1e-5, ismfd_maxit=1000, lcpg_ma
 
     nlp = QCQPModel(Q, b, c, x0)
     t2 = @elapsed begin
-        sol = ISMFDSolver(nlp; psi0=L1Psi0(α), max_iter=ismfd_maxit, eps_stat=ε, eps_feas=eps_feas, termination=:kkt,
+        sol = ISFDSolver(nlp; psi0=L1Psi0(α), max_iter=isfd_maxit, eps_stat=ε, eps_feas=eps_feas, termination=:kkt,
                           subproblem_solver=ClarabelSolver(), reduction_solver=ProximalGradientSolver(),
                           M_lower=1e-1, β=1e-3, θ=500.0, feas_slack=1e-7,   # numerical tolerance for the unscaled quadratic constraints; see the feasibility section of scripts/qcqp/README.md
                           verbose=false, print_iter_details=false)
@@ -265,8 +267,8 @@ function run_cell(Q, b, c, α; ε=1e-4, eps_feas=1e-5, ismfd_maxit=1000, lcpg_ma
     hL = res.history[end]
     λ_is = hL.lambda0_bar > 1e-12 ? (hL.lambdaI_bar ./ hL.lambda0_bar) : fill(Inf, m)
     ik = shared_residual(Q, b, c, α, res.x, λ_is)
-    ismfd = (obj=qcqp_obj(Q,b,c,res.x,α), kkt=ik.kkt, R1=ik.R1, comp=ik.comp, feas=ik.feas,
+    isfd = (obj=qcqp_obj(Q,b,c,res.x,α), kkt=ik.kkt, R1=ik.R1, comp=ik.comp, feas=ik.feas,
              fj=hL.r_fj, iters=res.iterations, grad=res.iterations, status=res.status, time=t2)
 
-    return (lcpg=lcpg, ismfd=ismfd)
+    return (lcpg=lcpg, isfd=isfd)
 end

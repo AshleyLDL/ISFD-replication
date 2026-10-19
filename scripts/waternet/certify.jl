@@ -1,7 +1,7 @@
 # Regenerate every cell of the paper's drinking-water table from a
-# fresh ISMFD run (paper config, see recorders.jl): iterations, max dual,
+# fresh ISFD run (paper config, see recorders.jl): iterations, max dual,
 # |h1 - h1*|, the shared fixed-point residual r_fp(w, 1, lambda_hat_E) of
-# eq. (10), plus ISMFD diagnostics (recovered bound multipliers,
+# eq. (10), plus ISFD diagnostics (recovered bound multipliers,
 # analytic optimality-system residuals, complementarity, strict
 # complementarity). Also regenerates the two IPOPT rows of the table
 # (default and bound_relax_factor=0) from single uncapped solves, so every
@@ -40,16 +40,16 @@ end
 evaluated with the SOLVER'S OWN residual machinery (prox-based stationarity,
 so the nonnegativity bounds are handled by the projection --- no bound
 multipliers are reconstructed). y = equality multipliers as returned
-(ISMFD: KKT-rescaled; IPOPT: its mult_g), better of the two sign
+(ISFD: KKT-rescaled; IPOPT: its mult_g), better of the two sign
 conventions."
 function shared_rfp(v, y)
     nlp = waternet_nlp()
-    sol = ISMFDSolver(nlp; verbose = false, print_iter_details = false,
+    sol = ISFDSolver(nlp; verbose = false, print_iter_details = false,
         max_iter = 1, eps_stat = 1e-4, eps_feas = 1e-5, termination = :kkt,
         subproblem_solver  = ClarabelSolver(),
         reduction_solver = ProxLinearSolver(),
         M_lower = 1e-1, adaptive_M = true, β = 1e-3, θ = 500.0)
-    return minimum(s -> ISMFD.raw_residual(sol, v, 1.0, Float64[], s .* y),
+    return minimum(s -> ISFD.raw_residual(sol, v, 1.0, Float64[], s .* y),
                    (1.0, -1.0))
 end
 
@@ -57,7 +57,7 @@ function ipopt_cells(; perturb::Bool)
     m = waternet_jump()
     set_optimizer(m, Ipopt.Optimizer)
     set_silent(m)
-    set_optimizer_attribute(m, "max_iter", 5000)   # harmonized with ISMFD's cap; never active
+    set_optimizer_attribute(m, "max_iter", 5000)   # harmonized with ISFD's cap; never active
     set_optimizer_attribute(m, "tol", 1e-4)
     set_optimizer_attribute(m, "constr_viol_tol", 1e-5)
     set_optimizer_attribute(m, "acceptable_iter", 99999)
@@ -73,7 +73,7 @@ function ipopt_cells(; perturb::Bool)
     zL = collect(inner.mult_x_L)
     zU = collect(inner.mult_x_U)
     # Table cell: equality multipliers (mult_g) only -- the same block the
-    # ISMFD row reports. The max over (mult_g, z_L, z_U) stays as a diagnostic.
+    # ISFD row reports. The max over (mult_g, z_L, z_U) stays as a diagnostic.
     ynorm  = maximum(abs, y)
     ynormB = max(ynorm, maximum(abs, zL), maximum(abs, zU))
     return (status = raw_status(m),
@@ -86,7 +86,7 @@ function ipopt_cells(; perturb::Bool)
 end
 
 function main()
-    it, ynorm, extra = record_ismfd()
+    it, ynorm, extra = record_isfd()
     res = extra.result
     v = res.x
     h = res.history[end]
@@ -128,7 +128,7 @@ function main()
     open(OUT, "w") do io
         for o in (stdout, io)
             # Platform stamp: IPOPT's terminal behavior on this MFCQ-degenerate
-            # problem is floating-point-environment sensitive (the ISMFD cells are
+            # problem is floating-point-environment sensitive (the ISFD cells are
             # not); the paper's IPOPT rows are the Linux x86_64 values.
             @printf(o, "platform: %s  julia %s  Ipopt.jl %s\n\n",
                     Sys.MACHINE, string(VERSION),

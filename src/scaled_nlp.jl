@@ -10,7 +10,7 @@ Rescale the objective of `nlp` by the constant
 
 Ipopt's rule for `nlp_scaling_method = gradient-based` with
 `nlp_scaling_max_gradient = gmax` (Ipopt's default gmax is 100). Opt-in only,
-via the driver env var ISMFD_GMAX; no reported experiment uses it -- see
+via the driver env var ISFD_GMAX; no reported experiment uses it -- see
 "No objective rescaling" in docs/paper_mapping.md. Constraints and bounds are
 untouched, so the feasible set and x* are those of the original problem.
 

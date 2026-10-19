@@ -1,5 +1,5 @@
 # ============================================================================
-#  Curvature-enhanced variant of the ISMFD solver (`second_order = true`).
+#  Curvature-enhanced variant of the ISFD solver (`second_order = true`).
 #
 #  The scalar-regularized formulation solves, at x_k, the regularized
 #  max-model subproblem
@@ -29,7 +29,7 @@
 #  curvature-enhanced subproblem, not a scalar-regularized one. Only the first
 #  step is scalar, since B is absent until a step has been accepted.
 #
-#  This file is `include`d by src/ISMFD.jl AFTER solver.jl, so it shares the ISMFD
+#  This file is `include`d by src/ISFD.jl AFTER solver.jl, so it shares the ISFD
 #  module scope: `solve_subproblem`, `split_constraint_values`, `is_equality_bound`,
 #  `F_value` and the solver fields are all directly visible.
 # ============================================================================
