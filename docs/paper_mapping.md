@@ -52,6 +52,7 @@ stacked Jacobian $`[J_{\mathcal I}; J_{\mathcal E}; -J_{\mathcal E}]`$.
 | — | `termination` | `:fj` normalized Fritz–John residual, `:kkt` KKT residual, `:both` |
 | — | `second_order` | `false` = scalar-regularized formulation, `true` = curvature-enhanced variant (second-order subproblem and the matching acceptance tests (5a)/(5c)) |
 | — | `reselect_multipliers` | opt-in, reporting-only: re-pick the reported dual vector as the point of the subproblem's dual optimal face maximizing $\overline{\lambda}_0$ (used by the drinking-water $\lambda_0$ sweep — the trajectory is bit-for-bit unchanged) |
+| — | `stop_callback` | opt-in: a function of the iteration state that replaces the stopping test selected by `termination`. `nothing` (default) keeps that test. Used only by the QCQP examples, see `scripts/qcqp/README.md` |
 
 Every unicode keyword has an ASCII alias: `beta`, `theta`, `tau`,
 `gamma_tau`, `epsilon`. If both spellings are passed, the ASCII name

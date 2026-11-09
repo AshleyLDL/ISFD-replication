@@ -8,6 +8,7 @@
 | `check_lmax.jl` | verify LCPG's ARPACK-estimated gradient Lipschitz constants `L_i` against exact spectral norms |
 | `aggregate.py` | all cells → `results/qcqp/qcqp_summary.csv` |
 | `make_tables.py` | paper-setting cells → `results/qcqp/tables.tex` (`--code` builds the code-setting tables) |
+| `custom_stopping_example.jl` | run one instance with the paper's stopping rule and with a rule of your choice (see "Trying another stopping rule") |
 
 ISFD itself is not implemented in this folder: `run_qcqp.jl` constructs an
 `ISFDSolver` from the `src/` package — the same solver the CUTEst and
@@ -94,6 +95,51 @@ python3 scripts/qcqp/make_tables.py > results/qcqp/tables.tex
 Settings: `pcvx`/`pncvx` (paper setting), `cvx`/`ncvx` (code setting).
 The full campaign runs settings × n in {500, 1000, 2000, 3000, 4000} ×
 seeds 1..5.
+
+## Trying another stopping rule
+
+The tables use the stopping rule of the paper: a method stops once
+r_fp(x, 1, λ̂) ≤ 1e-4 and ‖c⁺(x)‖₂ ≤ 1e-5. To try a different rule, pass a
+function to `run_cell` as `stop_callback`. The function replaces the paper's
+rule for both methods and the run stops when it returns `true`. Without it,
+both methods use the paper's rule exactly as in the tables.
+
+After every iteration, both methods call the function with the same NamedTuple:
+
+| Field | Meaning |
+|---|---|
+| `method` | `"ISFD"` or `"LCPG"` |
+| `iter` | iteration count |
+| `x` | current point |
+| `lambda` | inequality multipliers (for ISFD, bar λ_I / bar λ_0) |
+| `kkt`, `R1`, `comp` | `shared_residual` at (`x`, `lambda`): the residual r_fp and its stationarity and complementarity parts |
+| `feas` | ‖c⁺(x)‖₂ |
+| `obj` | objective value, without the constant |
+| `native_stop` | whether the paper's rule would stop at this iteration |
+| `boob_resi` | LCPG only: the quantity of the native stopping rule of [Boob2025] |
+
+Examples:
+
+```julia
+include("scripts/qcqp/qcqp_lib.jl")
+run_cell(Q, b, c, 1.0; stop_callback = st -> st.kkt <= 1e-6 && st.feas <= 1e-5)   # tighter residual
+run_cell(Q, b, c, 1.0; stop_callback = st -> st.native_stop || st.iter >= 200)      # the paper's rule, at most 200 iterations
+run_cell(Q, b, c, 1.0; stop_callback = st -> st.method == "LCPG" ? st.boob_resi <= 1e-4 : st.native_stop)
+```
+
+`custom_stopping_example.jl` runs one instance with the paper's rule and with
+a rule of your choice and prints both results:
+
+```
+julia --project=scripts scripts/qcqp/custom_stopping_example.jl pcvx 500 1
+```
+
+The rule is called with the method's current state, so a rule that uses a
+field that is not in the table above raises an error at the first iteration.
+LCPG's step-size constants come from ARPACK, whose start vector changes on
+each call within one Julia session. A second LCPG run in the same session can
+therefore differ slightly from a first run. To reproduce a table row exactly,
+use a fresh session per run, as `run_qcqp.jl` does.
 
 ## Instances
 

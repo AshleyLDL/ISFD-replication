@@ -118,8 +118,14 @@ end
 # feas <= eps_feas, else run to max_iter (or stagnation, rel <= 1e-9). Also record
 # where the native relative-change stop of [Boob2025] would have fired
 # (iters_rel), for context.
+#
+# `stop_callback`: nothing (default) keeps the stopping rule above. A function
+# replaces it: it is called after every iteration with the NamedTuple described
+# at `run_cell` (method = "LCPG", plus `boob_resi`, the quantity of the native
+# rule of [Boob2025]), and the run stops when it returns `true`.
 function lcpg_clarabel(Q, b, c, α; max_iter=1000, ε=1e-4, eps_feas=1e-5, rel_tol=ε, traj_every=0,
-                       subtol=1e-10)    # Clarabel tol_gap_abs/rel, ISFD's setting. `nothing` = Clarabel's default (~1e-8)
+                       subtol=1e-10,    # Clarabel tol_gap_abs/rel, ISFD's setting. `nothing` = Clarabel's default (~1e-8)
+                       stop_callback=nothing)
     m = length(Q) - 1; d = length(b[1])
     L = [abs(_lmax(Q[i])) for i in 1:m+1]
     x = zeros(d); y = zeros(m)
@@ -168,10 +174,18 @@ function lcpg_clarabel(Q, b, c, α; max_iter=1000, ε=1e-4, eps_feas=1e-5, rel_t
         end
         psi_old = psi
         (traj_every > 0 && (k % traj_every == 0)) && push!(traj, (k + 1, res.kkt))
-        if res.kkt <= ε && res.feas <= eps_feas
-            stop = "kkt"; kfin = k + 1; break
-        elseif rel <= 1e-9
-            stop = "stagnated"; kfin = k + 1; break
+        if stop_callback === nothing
+            if res.kkt <= ε && res.feas <= eps_feas
+                stop = "kkt"; kfin = k + 1; break
+            elseif rel <= 1e-9
+                stop = "stagnated"; kfin = k + 1; break
+            end
+        elseif stop_callback((method = "LCPG", iter = k + 1, x = xnew, lambda = ynew,
+                              kkt = res.kkt, R1 = res.R1, comp = res.comp, feas = res.feas,
+                              obj = qcqp_obj(Q, b, c, xnew, α),
+                              native_stop = (res.kkt <= ε && res.feas <= eps_feas) || rel <= 1e-9,
+                              boob_resi = resi_nat)) === true
+            stop = "callback"; kfin = k + 1; break
         end
     end
     return (x=x, λ=y, ngrad=ngrad, iters=kfin, stop=stop, iters_rel=iters_rel,
@@ -239,8 +253,22 @@ function _warmup!()
     return nothing
 end
 
+# `stop_callback`: nothing (default) runs both methods with the stopping rule of
+# the paper. A function `f` replaces that rule for BOTH methods. After every
+# iteration each method calls f(st) with the same NamedTuple:
+#   method       "ISFD" or "LCPG"
+#   iter         iteration count
+#   x            current point
+#   lambda       inequality multipliers (ISFD: bar lambda_I / bar lambda_0)
+#   kkt, R1, comp, feas   shared_residual(Q, b, c, alpha, x, lambda): the
+#                residual r_fp, its stationarity and complementarity parts, and
+#                ||c^+(x)||_2, the quantities the paper's rule uses
+#   obj          objective value, without the constant (qcqp_obj)
+#   native_stop  whether the paper's rule would stop here
+# LCPG also passes `boob_resi`, the quantity of its native rule in [Boob2025].
+# The method stops when f returns `true`. See scripts/qcqp/README.md.
 function run_cell(Q, b, c, α; ε=1e-4, eps_feas=1e-5, isfd_maxit=1000, lcpg_maxit=1000,
-                  lcpg_subtol=1e-10)
+                  lcpg_subtol=1e-10, stop_callback=nothing)
     m = length(Q) - 1; n = length(b[1]); x0 = zeros(n)
 
     # Warm-up: Julia compiles a method on its first call, and whichever solver
@@ -250,18 +278,33 @@ function run_cell(Q, b, c, α; ε=1e-4, eps_feas=1e-5, isfd_maxit=1000, lcpg_max
     _warmup!()
 
     t = @elapsed lc = lcpg_clarabel(Q, b, c, α; max_iter=lcpg_maxit, ε=ε, eps_feas=eps_feas,
-                                    subtol=lcpg_subtol)
+                                    subtol=lcpg_subtol, stop_callback=stop_callback)
     lk = shared_residual(Q, b, c, α, lc.x, lc.λ)
     lcpg = (obj=qcqp_obj(Q,b,c,lc.x,α), kkt=lk.kkt, R1=lk.R1, comp=lk.comp, feas=lk.feas,
             iters=lc.iters, grad=lc.ngrad, stop=lc.stop, iters_rel=lc.iters_rel, time=t,
             nat_obj=lc.nat_obj, nat_kkt=lc.nat_kkt)   # snapshot at LCPG's native relative-change stop
+
+    # ISFD reports Fritz-John multipliers. Convert them to the shared form
+    # before calling the reader's rule, so both methods are judged alike.
+    isfd_callback = stop_callback === nothing ? nothing : function (st)
+        if st.lambda0_bar > 1e-12
+            λ̂ = st.lambdaI_bar ./ st.lambda0_bar
+            r = shared_residual(Q, b, c, α, st.x, λ̂)
+            kkt, R1, comp, feas = r.kkt, r.R1, r.comp, r.feas
+        else
+            λ̂ = fill(Inf, m); kkt = R1 = comp = Inf; feas = st.feas
+        end
+        return stop_callback((method = "ISFD", iter = st.iter, x = st.x, lambda = λ̂,
+                              kkt = kkt, R1 = R1, comp = comp, feas = feas,
+                              obj = qcqp_obj(Q, b, c, st.x, α), native_stop = st.native_stop))
+    end
 
     nlp = QCQPModel(Q, b, c, x0)
     t2 = @elapsed begin
         sol = ISFDSolver(nlp; psi0=L1Psi0(α), max_iter=isfd_maxit, eps_stat=ε, eps_feas=eps_feas, termination=:kkt,
                           subproblem_solver=ClarabelSolver(), reduction_solver=ProximalGradientSolver(),
                           M_lower=1e-1, β=1e-3, θ=500.0, feas_slack=1e-7,   # numerical tolerance for the unscaled quadratic constraints; see the feasibility section of scripts/qcqp/README.md
-                          verbose=false, print_iter_details=false)
+                          verbose=false, print_iter_details=false, stop_callback=isfd_callback)
         res = solve!(sol)
     end
     hL = res.history[end]

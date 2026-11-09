@@ -118,6 +118,7 @@ mutable struct ISFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionSo
     curvature_normalize::Symbol
     require_SO_better::Bool
     reselect_multipliers::Bool   # opt-in, REPORTING-ONLY: certify with the max-λ0̄ dual on the subproblem's dual optimal face
+    stop_callback::Union{Nothing,Function}   # nothing = the built-in stopping test (see `termination`)
 
     function ISFDSolver(
         nlp::AbstractNLPModel{T, Vector{T}};
@@ -181,7 +182,16 @@ mutable struct ISFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionSo
         # trajectory, FJ residual, acceptance and M updates are
         # bit-for-bit those of the original duals. Falls back to the
         # original duals if reselection fails.
-        reselect_multipliers::Bool=false
+        reselect_multipliers::Bool=false,
+        # stop_callback: nothing (default) keeps the built-in stopping test
+        # selected by `termination`. A function f replaces that test: at
+        # every iteration f(state) is called with a NamedTuple describing the
+        # trial point x^{k+1}, and the run stops when it returns `true`.
+        # Fields: iter, x, lambda0_bar, lambdaI_bar, lambdaE_bar, kkt
+        # (KKT residual), fj (normalized Fritz-John residual), feas
+        # (||c^+(x)||_2), M, and native_stop (the built-in test's decision),
+        # so `st -> st.native_stop || ...` extends the built-in rule.
+        stop_callback::Union{Nothing,Function}=nothing
     ) where {T, S<:AbstractSubproblemSolver, R<:AbstractReductionSolver}
         @assert τ > 0.0
         @assert γτ > 1.0
@@ -216,7 +226,7 @@ mutable struct ISFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionSo
             psi0, slack_abs, slack_rel, feas_slack, NaN,
             feas_slack_quad, third_test, c3_rel, c3_abs, second_order, 0.0, Vector{T}(), Vector{T}(), false,
             eta_F, eig_floor, curvature_normalize, require_SO_better,
-            reselect_multipliers
+            reselect_multipliers, stop_callback
         )
     end
 end
@@ -1335,6 +1345,15 @@ function solve!(solver::ISFDSolver)
         else
             stop_now = fj_stop
             success_status = "FJ_success"
+        end
+        if solver.stop_callback !== nothing
+            stop_now = solver.stop_callback((
+                iter = k + 1, x = x_trial,
+                lambda0_bar = nfj_report.λ0_bar, lambdaI_bar = nfj_report.λI_bar, lambdaE_bar = nfj_report.λE_bar,
+                kkt = kkt_residual_trial, fj = r_trial, feas = infeas_trial, M = M_k,
+                native_stop = stop_now,
+            )) === true
+            success_status = "CALLBACK_stop"
         end
         if stop_now
             f_val = obj(nlp, x_trial)
