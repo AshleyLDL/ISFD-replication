@@ -122,21 +122,6 @@ check("waternet: certify.log uses r_fp(w,1,lambda_hat_E)",
 check("waternet: certify.log has no retired R_stat rows",
       "R_stat" not in log)
 
-# lambda0 sweep: paper-notation header, and an era detector -- under the
-# 1-norm normalization of eq. (6) the successful lambda0_final values sit
-# well below the ~0.53 the retired 2-norm normalization produced here
-with open("results/waternet/lambda0_sweep.csv") as fh:
-    sweep_header = fh.readline().strip()
-    sweep = list(csv.DictReader(fh, fieldnames=sweep_header.split(",")))
-check("waternet sweep: columns use paper notation",
-      "lambda_hat_E_inf" in sweep_header and "ynorm_final" not in sweep_header,
-      f"got {sweep_header}")
-l0 = [float(r["lambda0_final"]) for r in sweep
-      if r["flag"] == "off" and r["status"] == "KKT_success"]
-check("waternet sweep: lambda0 values are 1-norm era (all < 0.45)",
-      len(l0) == 56 and max(l0) < 0.45,
-      f"n={len(l0)}, max={max(l0) if l0 else 'NA'}")
-
 # ----------------------------------------------------------------- problems --
 names = [l.strip() for l in open("data/tasks_cutest_344.txt") if l.strip()]
 meta = list(csv.DictReader(open("data/cutest_problems.csv")))

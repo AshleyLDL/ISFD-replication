@@ -19,7 +19,6 @@ of `waternet.jl`.
 | `recorders.jl` | per-iteration dual-trajectory recorder for each solver |
 | `run_all.jl` | runs ISFD and Ipopt (with and without bound relaxation) → `results/waternet/` |
 | `certify.jl` | the residual and multiplier cells of the paper's table, checked against the analytic optimum → `results/waternet/certify.log` |
-| `lambda0_sweep.jl` | 56 starting points × {reselection off, on}, showing the conclusions do not depend on x⁰ |
 | `reduction_comparison.jl` | the same run with each of the three reduction routines → `results/waternet/reduction_comparison.csv` |
 
 ## Stopping tolerances and budgets
@@ -83,7 +82,6 @@ same for both methods. By design there is no `set_start_value` call in
 ```
 julia --project=scripts scripts/waternet/run_all.jl
 julia --project=scripts scripts/waternet/certify.jl
-julia --project=scripts scripts/waternet/lambda0_sweep.jl
 ```
 
 The OnePhase solver of Hinder and Ye, which the original comparison also

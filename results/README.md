@@ -144,18 +144,3 @@ labels, the analytic cross-check): `results/waternet/README.md`.
   returned points. The IPOPT dual-norm cell is the equality-multiplier norm
   `||mult_g||_inf`. The max including bound multipliers is logged as a
   diagnostic.
-* `lambda0_sweep.csv` — `scripts/waternet/lambda0_sweep.jl`, 56 starting
-  points × {reselection off, on}. Columns, in the paper's notation:
-
-  | column | meaning |
-  |---|---|
-  | `flag` | reselection `off` or `on` |
-  | `start_label` | starting point (50 random draws + 6 structured) |
-  | `iterations`, `status` | ISFD termination |
-  | `lambda0_final` | $`\overline{\lambda}_0`$ at the final iterate |
-  | `lambda0_min` | minimum $`\overline{\lambda}_0`$ along the run |
-  | `lambda_hat_E_inf` | $`\Vert\widehat\lambda_{\mathcal E}\Vert_\infty`$ at the final iterate |
-  | `lambda_hat_E_2` | $`\Vert\widehat\lambda_{\mathcal E}\Vert_2`$ at the final iterate |
-  | `h1_err` | $`\lvert h_1 - h_1^\ast\rvert`$, distance to the analytic optimum |
-  | `infeas_final` | final infeasibility |
-  | `fallbacks` | reselection fallbacks to the original duals (`-1` if the counter is unavailable) |

@@ -117,7 +117,6 @@ mutable struct ISFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionSo
     eig_floor::Float64
     curvature_normalize::Symbol
     require_SO_better::Bool
-    reselect_multipliers::Bool   # opt-in, REPORTING-ONLY: certify with the max-λ0̄ dual on the subproblem's dual optimal face
     stop_callback::Union{Nothing,Function}   # nothing = the built-in stopping test (see `termination`)
 
     function ISFDSolver(
@@ -174,15 +173,6 @@ mutable struct ISFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionSo
         eig_floor::Float64=1e-8,                 # raise M until λ_min(M I + B) >= eig_floor so the second-order QP stays convex
         curvature_normalize::Symbol=:fritzjohn,  # B_k multipliers: :fritzjohn (λ0,λI,λE as returned, λ0+ΣλI=1) or :kkt (divide by λ0)
         require_SO_better::Bool=false,           # also require F(x+d_SO) <= F(x+d_L) before accepting the SO step
-        # reselect_multipliers: opt-in, reporting-only (ClarabelSolver).
-        # Re-picks the reported dual vector on the subproblem's dual
-        # optimal face (stage 1: max lambda0; stage 2: min ||lambdaE||).
-        # Changes only kkt_residual and the reported lambda0_bar/
-        # lambdaI_bar/lambdaE_bar (and thereby the :kkt/:both stop); the
-        # trajectory, FJ residual, acceptance and M updates are
-        # bit-for-bit those of the original duals. Falls back to the
-        # original duals if reselection fails.
-        reselect_multipliers::Bool=false,
         # stop_callback: nothing (default) keeps the built-in stopping test
         # selected by `termination`. A function f replaces that test: at
         # every iteration f(state) is called with a NamedTuple describing the
@@ -226,7 +216,7 @@ mutable struct ISFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionSo
             psi0, slack_abs, slack_rel, feas_slack, NaN,
             feas_slack_quad, third_test, c3_rel, c3_abs, second_order, 0.0, Vector{T}(), Vector{T}(), false,
             eta_F, eig_floor, curvature_normalize, require_SO_better,
-            reselect_multipliers, stop_callback
+            stop_callback
         )
     end
 end
@@ -668,9 +658,7 @@ Dividing by κ removes the dependence on unbounded raw equality multipliers. At
 an exact solution of the Step-1 subproblem the raw duals satisfy
 `λ0 + ||λI||₁ = 1` with `λE` free in sign, so the normalized multipliers satisfy
 `λ0_bar + ||λI_bar||₁ + ||λE_bar||₁ = 1`. The subproblem is solved to a finite
-gap tolerance, so in practice both hold only to that accuracy, and the duals
-passed in may instead be the reselected ones, whose face equations are relaxed
-row by row.
+gap tolerance, so in practice both hold only to that accuracy.
 
 This routine and `raw_residual` share the same underlying residual components.
 `normalized_fj_residual` additionally normalizes the multipliers, returns the
@@ -836,16 +824,10 @@ end
 Backtrack on M_k until the Step-1 conditions hold.
 
 Returns:
-    (x_tilde, d, M, λ0, λI, λE, msg, resel)
-
-where `resel` is `nothing` unless `solver.reselect_multipliers` is set, in
-which case it is the reporting-only reselected dual certificate from
-`reselect_max_lambda0` for the returned subproblem solve (`resel.ok == false`
-means reselection fell back and the original duals stand).
+    (x_tilde, d, M, λ0, λI, λE, msg)
 
 Assumes the updated subproblem solver returns
     (x_new, d, λ0, λI, λE)
-(plus a trailing `resel` element when called with `reselect = true`)
 and supports the keyword
     JE = JE
 for the tangential equality condition JE * d = 0.
@@ -913,7 +895,6 @@ function find_M_and_solve_subproblem!(
     λ0 = 1.0
     λI = zeros(eltype(x), length(cI_vals))
     λE = zeros(eltype(x), length(cE_vals))
-    resel = nothing   # reporting-only reselected certificate (reselect_multipliers)
 
     for _ in 1:20
         sub_ret = solve_subproblem(
@@ -925,10 +906,8 @@ function find_M_and_solve_subproblem!(
             linearize_cE = false,
             psi0 = solver.psi0,
             B = B_prev,
-            reselect = solver.reselect_multipliers,
         )
         x_tilde, d, λ0, λI, λE = sub_ret
-        resel = length(sub_ret) >= 6 ? sub_ret[6] : nothing
 
         d_eff = x_tilde .- x
 
@@ -1024,7 +1003,7 @@ function find_M_and_solve_subproblem!(
                     solver.so_prev_λE = copy(λE)
                     solver.so_have_prev = true
                 end
-                return x_tilde, d_eff, M, λ0, λI, λE, "", resel
+                return x_tilde, d_eff, M, λ0, λI, λE, ""
             end
 
         catch e
@@ -1055,7 +1034,7 @@ function find_M_and_solve_subproblem!(
         M_cap = solver.M_upper === nothing ? 1e12 : solver.M_upper
         solver.M_prev = clamp(M, solver.M_lower, M_cap)   # struggled -> stay conservative
     end
-    return x_tilde, d, M, λ0, λI, λE, "warn", resel
+    return x_tilde, d, M, λ0, λI, λE, "warn"
 end
 
 function update_tau_for_merit_acceptance!(
@@ -1242,7 +1221,7 @@ function solve!(solver::ISFDSolver)
         # Note: if the subproblem solver calls an external solver that hangs,
         # Julia cannot always interrupt it cleanly from this same thread.  In
         # that case, the wall-clock limit is enforced as soon as the call returns.
-        x_trial, d, M_k, λ0, λI, λE, msg, resel = find_M_and_solve_subproblem!(solver, xbar)
+        x_trial, d, M_k, λ0, λI, λE, msg = find_M_and_solve_subproblem!(solver, xbar)
         # solver.M_prev is now carried/updated inside find_M_and_solve_subproblem!
         # (warm-start carry); do not reset it here.
 
@@ -1273,27 +1252,6 @@ function solve!(solver::ISFDSolver)
             nfj_trial.λI_bar,
             nfj_trial.λE_bar,
         )
-        # Reporting-only max-λ0 reselection: when enabled and the dual-face
-        # reselection succeeded, the CERTIFICATE -- kkt_residual (hence the
-        # :kkt/:both certified stop) and the normalized multipliers stored in
-        # history -- comes from the reselected duals. Everything algorithmic
-        # (r_trial, acceptance, reduction trigger, M carry) stays on the
-        # original Step-1 duals, so the trajectory is unchanged.
-        nfj_report = nfj_trial
-        if solver.reselect_multipliers && resel !== nothing && resel.ok
-            try
-                nfj_report = normalized_fj_residual(solver, x_trial, resel.λ0, resel.λI, resel.λE)
-                kkt_residual_trial = compute_kkt_residual(
-                    solver,
-                    x_trial,
-                    nfj_report.λ0_bar,
-                    nfj_report.λI_bar,
-                    nfj_report.λE_bar,
-                )
-            catch
-                nfj_report = nfj_trial   # reselection must never break a run
-            end
-        end
         ipopt_kkt_trial = ipopt_like_kkt_components(
             solver,
             x_trial,
@@ -1349,7 +1307,7 @@ function solve!(solver::ISFDSolver)
         if solver.stop_callback !== nothing
             stop_now = solver.stop_callback((
                 iter = k + 1, x = x_trial,
-                lambda0_bar = nfj_report.λ0_bar, lambdaI_bar = nfj_report.λI_bar, lambdaE_bar = nfj_report.λE_bar,
+                lambda0_bar = nfj_trial.λ0_bar, lambdaI_bar = nfj_trial.λI_bar, lambdaE_bar = nfj_trial.λE_bar,
                 kkt = kkt_residual_trial, fj = r_trial, feas = infeas_trial, M = M_k,
                 native_stop = stop_now,
             )) === true
@@ -1397,9 +1355,9 @@ function solve!(solver::ISFDSolver)
                 lambda0_raw = λ0,
                 lambdaI_raw = copy(λI),
                 lambdaE_raw = copy(λE),
-                lambda0_bar = nfj_report.λ0_bar,
-                lambdaI_bar = copy(nfj_report.λI_bar),
-                lambdaE_bar = copy(nfj_report.λE_bar),
+                lambda0_bar = nfj_trial.λ0_bar,
+                lambdaI_bar = copy(nfj_trial.λI_bar),
+                lambdaE_bar = copy(nfj_trial.λE_bar),
                 theta_trial = theta_trial,
                 theta_tilde = theta_trial,
                 tau = solver.τ,
@@ -1558,9 +1516,9 @@ function solve!(solver::ISFDSolver)
             lambda0_raw = λ0,
             lambdaI_raw = copy(λI),
             lambdaE_raw = copy(λE),
-            lambda0_bar = nfj_report.λ0_bar,
-            lambdaI_bar = copy(nfj_report.λI_bar),
-            lambdaE_bar = copy(nfj_report.λE_bar),
+            lambda0_bar = nfj_trial.λ0_bar,
+            lambdaI_bar = copy(nfj_trial.λI_bar),
+            lambdaE_bar = copy(nfj_trial.λE_bar),
             theta_trial = theta_trial,
             theta_tilde = theta_bar_next,
             tau = solver.τ,

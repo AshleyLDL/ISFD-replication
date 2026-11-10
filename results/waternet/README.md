@@ -74,16 +74,8 @@ above (61 for the Ipopt arms — not their own termination counts, which are
 in `certify.log`), and `max_dual` is the maximum of `lambda_hat_E_inf`
 over the last 20% of recorded points.
 
-## `lambda0_sweep.csv` — ISFD from 56 different starting points
-
-The same problem and the same solver configuration, re-run from 56
-different initial points x⁰ (50 random, 6 structured), each with the
-reselection flag off and on — showing the paper's one-run results do not
-depend on the starting point. Column legend: `results/README.md`,
-waternet section.
-
 These files are written by `scripts/waternet/run_all.jl`, `certify.jl`,
-`lambda0_sweep.jl`, and `reduction_comparison.jl`.
+and `reduction_comparison.jl`.
 
 ## `reduction_comparison.csv` — does the result depend on the reduction routine?
 

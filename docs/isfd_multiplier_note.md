@@ -38,7 +38,7 @@ where $g(x, \lambda_0, \lambda) = \lambda_0 \nabla f(x) + \sum_i \lambda_i \nabl
 
 ## 4. Which FJ vector is returned
 
-ISFD does not minimize any norm of the multipliers. The subproblem's dual face at the terminal iterate determines which FJ vector is returned. The paper's appendix theorem gives sufficient conditions under which the selection maximizing $\overline{\lambda}_0$ over that face is provably bounded away from zero.
+ISFD does not minimize any norm of the multipliers. The subproblem's dual face at the terminal iterate determines which FJ vector is returned.
 
 ## 5. Numerical evidence
 

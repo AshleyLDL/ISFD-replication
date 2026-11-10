@@ -62,13 +62,9 @@ function solve_subproblem(
     cE_vals=nothing,
     linearize_cE::Bool=false,
     psi0::AbstractPsi0=NoPsi0(),
-    reselect::Bool=false,
 )
     n = length(grad_f)
     m = length(cI_vals)
-    if reselect
-        error("FrankWolfeSolver does not support multiplier reselection; use ClarabelSolver instead.")
-    end
     if any(isfinite.(lvar)) || any(isfinite.(uvar))
         error("FrankWolfeSolver does not support variable bounds; use ClarabelSolver instead.")
     end
@@ -180,7 +176,6 @@ function solve_subproblem(
     linearize_cE::Bool=false,
     psi0::AbstractPsi0=NoPsi0(),
     B=nothing,
-    reselect::Bool=false,
 )
 
     n = length(grad_f)
@@ -358,162 +353,7 @@ function solve_subproblem(
         λE .= zdual[(num_ineq_rows + 1):(num_ineq_rows + p)]
     end
 
-    if !reselect
-        return x_new, d_feas, λ0, λI, λE
-    end
-
-    # REPORTING-ONLY dual reselection: re-pick the certificate on the dual
-    # optimal face of the QP just solved (max λ0, then min ‖λE‖) instead of
-    # whatever interior point Clarabel happened to return. The primal step and
-    # the original duals above are untouched; on any failure the caller keeps
-    # the original duals (reselection must never break a run).
-    resel = reselect_max_lambda0(
-        P, q, A, b, solution.x, zdual, m, p, num_ineq_rows,
-        max(solver.tol_gap_abs, solver.tol_gap_rel),
-    )
-    if !resel.ok
-        RESELECT_FALLBACK_COUNT[] += 1
-        @warn "Multiplier reselection fell back to the original duals ($(resel.reason))." maxlog=3
-        resel = (ok = false, λ0 = λ0, λI = copy(λI), λE = copy(λE), reason = resel.reason)
-    end
-
-    return x_new, d_feas, λ0, λI, λE, resel
-end
-
-# --- Reporting-only dual reselection (max-λ0 certificate) -----------------------
-
-"Count of reselection fallbacks (diagnostic only; a fallback is never fatal)."
-const RESELECT_FALLBACK_COUNT = Ref(0)
-
-"""
-    reselect_max_lambda0(P, q, A, b, zstar, ydual, m, p, num_ineq_rows, tol_gap)
-
-REPORTING-ONLY reselection of the Step-1 dual certificate. Given the solved
-subproblem in Clarabel form (min ½z'Pz + q'z s.t. Az + s = b, s in
-Nonnegative(num_ineq_rows) × Zero(p)) with primal optimum `zstar` and dual
-optimum `ydual`, the dual optimal face is characterized against `zstar` as
-
-    D = { y : A'y = -(Sym(P) zstar + q),           (stationarity, incl. the
-                                                    t-row  λ0 + ΣλI = 1)
-          y_i >= 0 on inequality rows,             (cone signs; λE rows free)
-          y_i  = 0 on inequality rows whose slack b_i - (A zstar)_i exceeds
-                 the active tolerance }            (complementarity)
-
-and the reported multipliers are re-picked to maximize the normalized
-Fritz-John weight λ0_bar = λ0 / (1 + ‖λE‖₁), in two stages:
-
-  Stage 1 (LP): maximize λ0 (the objective-row dual) over D.
-  Stage 2 (QP): minimize ‖λE‖₂² over D ∩ { λ0 >= λ0_max - 1e-9 }
-  (a smooth face-selection heuristic; the REPORTED normalization uses ‖λE‖₁).
-
-Both stages are solved with Clarabel over the KEPT duals only (active
-inequality rows + all equality rows); the stationarity equalities are relaxed
-row-wise just enough that the original duals are feasible, so a face
-misidentification cannot manufacture an infeasible stage. If the objective row
-is inactive, λ0 = 0 is forced (an honest FJ certificate -- never clamped up).
-
-Returns `(ok, λ0, λI, λE, reason)`. On ANY failure (solver error, bad status)
-`ok = false` and the caller must keep the original duals. The result is never
-used in an algorithmic decision -- trajectory is identical with or without it.
-"""
-function reselect_max_lambda0(P, q, A, b, zstar, ydual, m, p, num_ineq_rows, tol_gap)
-    fail(reason) = (ok = false, λ0 = 0.0, λI = zeros(m), λE = zeros(p), reason = reason)
-    try
-        total_rows, nz = size(A)
-        (length(ydual) == total_rows && length(zstar) == nz) || return fail("dimension_mismatch")
-
-        # Stationarity RHS: A'y = -(Sym(P) zstar + q). P carries only the upper
-        # triangle (Clarabel convention), so symmetrize for the matvec.
-        rhs = -(Symmetric(P, :U) * zstar .+ q)
-
-        # Complementarity via active sets: keep an inequality-row dual iff the
-        # row is active at zstar (slack <= tol, scaled per row); equality-row
-        # duals (λE) are always kept. Dropped duals are fixed to zero.
-        slack = b .- A * zstar
-        act_base = max(1e-8, 10 * tol_gap)
-        keep = Int[]
-        for i in 1:num_ineq_rows
-            slack[i] <= act_base * (1 + abs(b[i])) && push!(keep, i)
-        end
-        n_ineq_keep = length(keep)
-        append!(keep, (num_ineq_rows + 1):total_rows)
-        K = length(keep)
-        K == 0 && return fail("empty_face")
-        # Position of λ0 among the kept duals; 0 => objective row inactive, so
-        # complementarity forces λ0 = 0 on the whole face.
-        obj_pos = (n_ineq_keep >= 1 && keep[1] == 1) ? 1 : 0
-
-        G = copy(transpose(A[keep, :]))          # nz × K, stationarity columns
-        w0 = Float64.(ydual[keep])               # original duals, restricted
-
-        # Relax stationarity to |Gw - rhs| <= eps_stat row-wise. The original
-        # duals only satisfy the face equations to solver tolerance (plus the
-        # mass of the dropped inactive-row duals), so eps_stat is floored at
-        # twice their residual: w0 is feasible by construction and an active-set
-        # misidentification degrades to a fallback, never a crash.
-        r0 = G * w0 .- rhs
-        eps_stat = max.(act_base .* (1 .+ abs.(rhs)), 2 .* abs.(r0))
-
-        # Shared feasible set: [G; -G; -I_ineq] w <= [rhs+eps; -rhs+eps; 0].
-        S = sparse(1:n_ineq_keep, 1:n_ineq_keep, fill(-1.0, n_ineq_keep), n_ineq_keep, K)
-        A_face = vcat(G, -G, S)
-        b_face = vcat(rhs .+ eps_stat, .-rhs .+ eps_stat, zeros(n_ineq_keep))
-        face_cones(extra::Int) = Clarabel.SupportedCone[
-            Clarabel.NonnegativeConeT(size(A_face, 1) + extra)]
-        settings = Clarabel.Settings(
-            verbose=false, max_iter=200, tol_gap_abs=1e-10, tol_gap_rel=1e-10)
-        good(st) = st == Clarabel.SOLVED || st == Clarabel.ALMOST_SOLVED
-
-        # Stage 1 (LP): maximize λ0 over the face (skipped when λ0 is forced 0).
-        λ0_max = 0.0
-        w_stage1 = w0
-        if obj_pos > 0
-            q1 = zeros(K); q1[obj_pos] = -1.0
-            s1 = Clarabel.Solver()
-            Clarabel.setup!(s1, spzeros(K, K), q1, A_face, b_face, face_cones(0), settings)
-            sol1 = Clarabel.solve!(s1)
-            good(sol1.status) || return fail("stage1_status_$(sol1.status)")
-            w_stage1 = sol1.x
-            λ0_max = max(w_stage1[obj_pos], 0.0)
-        end
-
-        # Stage 2 (QP): minimize ‖λE‖² over the face with λ0 held at its max.
-        # Without equalities the objective is vacuous, so stage 1 already
-        # selected the certificate (w0 if λ0 is forced 0 and nothing to pick).
-        w_final = w_stage1
-        if p > 0
-            P2 = sparse(collect((n_ineq_keep + 1):K), collect((n_ineq_keep + 1):K),
-                        fill(1.0, p), K, K)
-            if obj_pos > 0
-                lam_row = sparse([1], [obj_pos], [-1.0], 1, K)
-                A2 = vcat(A_face, lam_row)
-                b2 = vcat(b_face, -(λ0_max - 1e-9))
-            else
-                A2 = A_face
-                b2 = b_face
-            end
-            s2 = Clarabel.Solver()
-            Clarabel.setup!(s2, P2, zeros(K), A2, b2, face_cones(obj_pos > 0 ? 1 : 0), settings)
-            sol2 = Clarabel.solve!(s2)
-            good(sol2.status) || return fail("stage2_status_$(sol2.status)")
-            w_final = sol2.x
-        end
-
-        all(isfinite, w_final) || return fail("nonfinite_reselected_duals")
-        λ0_sel = obj_pos > 0 ? max(w_final[obj_pos], 0.0) : 0.0
-        λI_sel = zeros(m)
-        @inbounds for j in 1:n_ineq_keep
-            i = keep[j]
-            if 2 <= i <= m + 1
-                λI_sel[i - 1] = max(w_final[j], 0.0)
-            end
-        end
-        λE_sel = Float64.(w_final[(n_ineq_keep + 1):K])
-
-        return (ok = true, λ0 = λ0_sel, λI = λI_sel, λE = λE_sel, reason = "")
-    catch e
-        return fail("exception_$(typeof(e))")
-    end
+    return x_new, d_feas, λ0, λI, λE
 end
 
 """
@@ -537,7 +377,6 @@ function solve_subproblem(
     cE_vals=nothing,
     linearize_cE::Bool=false,
     psi0::AbstractPsi0=NoPsi0(),
-    reselect::Bool=false,
 )
     error("ConvexSolver requires JuMP which is not yet implemented. Use FrankWolfeSolver instead.")
 end

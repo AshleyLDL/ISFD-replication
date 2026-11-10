@@ -58,7 +58,7 @@ docs/       paper-to-code mapping, multiplier note, references
 
 | Paper item | Command |
 |---|---|
-| Table: degenerate drinking-water problem (Haeser–Hinder–Ye) | `julia --project=scripts scripts/waternet/run_all.jl`. Table cells: `scripts/waternet/certify.jl` (→ `results/waternet/certify.log`). λ₀ sweep: `scripts/waternet/lambda0_sweep.jl` |
+| Table: degenerate drinking-water problem (Haeser–Hinder–Ye) | `julia --project=scripts scripts/waternet/run_all.jl`. Table cells: `scripts/waternet/certify.jl` (→ `results/waternet/certify.log`) |
 | Table: CUTEst benchmark (6 variants × 344 problems) | submit `scripts/cutest/run_cutest.sbatch` for each `(REST, ARM)` in `{PG,GN,PL}×{fo,sob}` (`fo` = scalar-regularized, `sob` = curvature-enhanced, `PL` = the paper's ProxLin, see the header of that file). Then aggregate the per-problem CSVs under `results/cutest/raw_*` |
 | Figures: iterations scatter and ratio histograms (scalar vs curvature-enhanced) | `python3 scripts/cutest/make_scatter_split.py` (reads `results/cutest/scalar_vs_curvature_iterations_*.csv`) |
 | Tables: convex / nonconvex QCQP vs LCPG | `julia --project=scripts scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{pcvx,pncvx} × {500,1000,2000,3000,4000} × {1..5}` (the paper setting, see `results/qcqp/README.md`), then `python3 scripts/qcqp/make_tables.py`. Code setting: `{cvx,ncvx}` and `--code` |
@@ -82,11 +82,10 @@ ARM=fo julia --project=scripts scripts/cutest/run_cutest.jl READING6 PG /tmp/r6.
 After the SLURM campaign, `python3 scripts/cutest/aggregate.py` prints the
 per-variant success counts of the benchmark table.
 
-Two further checks that back up claims in the text rather than a table:
+A further check that backs up a claim in the text rather than a table:
 
 ```
 julia --project=scripts scripts/cutest/anchors.jl      # two campaign rows (see note above; also run by CI on every push)
-julia --project=scripts scripts/waternet/lambda0_sweep.jl   # 56 starts, reselection sweep
 ```
 
 `results/` already contains the raw outputs used in the paper, so every table
