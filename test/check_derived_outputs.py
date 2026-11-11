@@ -57,33 +57,27 @@ with tempfile.TemporaryDirectory() as tmp:
               filecmp.cmp(a, b, shallow=False))
 
 # ------------------------------------------------------------------ QCQP ----
-# Paper-setting campaign (paper-text instances, settings pcvx/pncvx)
+# Convex (pcvx) and nonconvex (pncvx) instances, one cell per instance
 pcells = glob.glob("results/qcqp/cells_paper/*.csv")
 check("QCQP paper: 50 instance cells", len(pcells) == 50, f"found {len(pcells)}")
-p_isfd_cert = sum(
+
+# The raw files label the method ISMFD. Read that label as ISFD.
+missing, dims = [], set()
+for f in pcells:
+    rows = list(csv.DictReader(open(f)))
+    if sorted("ISFD" if r["method"] == "ISMFD" else r["method"] for r in rows) != ["ISFD", "LCPG"]:
+        missing.append(os.path.basename(f))
+    dims.update((r["setting"], int(r["n"])) for r in rows)
+check("QCQP: both methods in every cell", not missing, f"bad cells {sorted(missing)}")
+check("QCQP: 2 settings x 5 dimensions",
+      dims == {(s, n) for s in ("pcvx", "pncvx") for n in (500, 1000, 2000, 3000, 4000)},
+      f"found {sorted(dims)}")
+
+p_isfd_pass = sum(
     1 for f in pcells for r in csv.DictReader(open(f))
     if r["method"] in ("ISFD", "ISMFD") and float(r["kkt"]) <= 1e-4)
-check("QCQP paper: ISFD certifies 49 of 50 instances", p_isfd_cert == 49,
-      f"got {p_isfd_cert}")
-
-# Code-setting campaign (instances from the generator of [Boob2025], settings cvx/ncvx)
-cells = glob.glob("results/qcqp/cells_code/*.csv")
-check("QCQP code setting: 50 instance cells", len(cells) == 50, f"found {len(cells)}")
-
-methods, dims = set(), set()
-for f in cells:
-    for r in csv.DictReader(open(f)):
-        methods.add("ISFD" if r["method"] == "ISMFD" else r["method"])
-        dims.add((r["setting"], int(r["n"])))
-check("QCQP: both methods in every cell", methods == {"ISFD", "LCPG"},
-      f"found {methods}")
-check("QCQP: 2 settings x 5 dimensions", len(dims) == 10, f"found {len(dims)}")
-
-isfd_certified = sum(
-    1 for f in cells for r in csv.DictReader(open(f))
-    if r["method"] in ("ISFD", "ISMFD") and float(r["kkt"]) <= 1e-4)
-check("QCQP code setting: ISFD passes all 50 instances", isfd_certified == 50,
-      f"got {isfd_certified}")
+check("QCQP paper: ISFD passes 49 of 50 instances", p_isfd_pass == 49,
+      f"got {p_isfd_pass}")
 
 out = subprocess.run([sys.executable, "scripts/qcqp/make_tables.py",
                       "results/qcqp"], check=True, capture_output=True, text=True)
@@ -91,7 +85,7 @@ committed = open("results/qcqp/tables.tex").read()
 check("results/qcqp/tables.tex matches the cells", out.stdout == committed)
 
 # --------------------------------------------------------------- waternet ---
-# Result files produced before the method was renamed label it ISMFD. Read both names as ISFD.
+# The raw files label the method ISMFD. Read that label as ISFD.
 summary = {("ISFD" if r["solver"] == "ISMFD" else r["solver"]): r for r in
            csv.DictReader(open("results/waternet/summary.csv"))}
 isfd = summary.get("ISFD")
@@ -111,7 +105,7 @@ with open("results/waternet/dual_trajectories.csv") as fh:
 check("waternet: trajectory column is lambda_hat_E_inf",
       header == "solver,iter,lambda_hat_E_inf", f"got {header}")
 ism_tail = [float(r["lambda_hat_E_inf"]) for r in traj if r["solver"] in ("ISFD", "ISMFD")]
-check("waternet: ISFD trajectory ends at the certified multiplier norm",
+check("waternet: ISFD trajectory ends at the reported multiplier norm",
       ism_tail and abs(ism_tail[-1] - float(summary["ISFD"]["max_dual"])) < 1e-6,
       f"traj end {ism_tail and ism_tail[-1]}, summary {summary['ISFD']['max_dual']}")
 
@@ -137,7 +131,7 @@ check("the benchmark cells cover the same problems",
              for f in glob.glob("results/cutest/raw_PG_scalar/*.csv")) == sorted(names))
 
 # ------------------------------------------------------------- dead source --
-# Every file in src/ must actually be loaded by the module; an orphan is dead
+# Every file in src/ must actually be loaded by the module. An orphan is dead
 # code that no test can reach.
 included = set()
 for line in open("src/ISFD.jl"):

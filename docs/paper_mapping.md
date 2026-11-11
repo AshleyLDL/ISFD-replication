@@ -50,7 +50,7 @@ stacked Jacobian $`[J_{\mathcal I}; J_{\mathcal E}; -J_{\mathcal E}]`$.
 | $\theta$ | `θ` | reduction step-size cap factor |
 | $\varepsilon$ ($\varepsilon_{\mathrm{feas}}, \varepsilon_{\mathrm{stat}}$) | `ε` or `eps_feas`/`eps_stat` | stopping tolerances |
 | — | `termination` | `:fj` normalized Fritz–John residual, `:kkt` KKT residual, `:both` |
-| — | `second_order` | `false` = scalar-regularized formulation, `true` = curvature-enhanced variant (second-order subproblem and the matching acceptance tests (5a)/(5c)) |
+| — | `second_order` | `false` = scalar-regularized formulation, `true` = curvature-enhanced variant (second-order subproblem and the matching descent and equality acceptance tests) |
 | — | `stop_callback` | opt-in: a function of the iteration state that replaces the stopping test selected by `termination`. `nothing` (default) keeps that test. Used only by the QCQP examples, see `scripts/qcqp/README.md` |
 
 Every unicode keyword has an ASCII alias: `beta`, `theta`, `tau`,
@@ -96,10 +96,7 @@ is routed through the Step-3 feasibility reduction whatever its Fritz John
 residual would otherwise allow.
 
 Because the flag forces reduction entry, any run that never enters the
-reduction never took this path. In the QCQP campaign that covers 48 of the
-50 cells (`results/qcqp/reduction_trigger_paper.csv`). For the other two,
-the archived records show that the reduction was entered but not which of
-the two conditions entered it.
+reduction never took this path.
 
 ## No objective rescaling
 
@@ -214,9 +211,7 @@ algorithmic choices:
 * level initialization `η⁰_i = 10⁻³ c_i(x⁰)` and the summable schedule
   `δ_{k,i} = −η⁰_i/((k+1)(k+2))`, i.e. `η^k_i = η⁰_i/(k+1) → 0`.
 
-Both methods use the same stopping criterion — the fixed-point KKT residual
-at 1e-4 — and solve their Clarabel subproblems at the same 1e-10 tolerance.
-See `results/README.md`.
+Comparison setup: `scripts/qcqp/README.md`.
 
 ## References for the reproduced test problems
 
@@ -232,8 +227,7 @@ Full entries in `docs/references.bib`.
   methods for function constrained optimization*, Mathematical Programming
   209 (2025) 1--61.
   Source of the QCQP instances (Section 8.1) and of the LCPG method the QCQP
-  experiment compares against. `scripts/qcqp/qcqp_lib.jl` is a Julia
-  translation of their Python reference implementation.
+  experiment compares against.
 * **[GouldOrbanToint2015]** N. I. M. Gould, D. Orban, Ph. L. Toint, *CUTEst:
   a constrained and unconstrained testing environment with safe threads for
   mathematical optimization*, Computational Optimization and Applications 60

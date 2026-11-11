@@ -24,7 +24,7 @@ Fritz–John and KKT normalizations (see `docs/paper_mapping.md`).
 ```
 src/        Julia package (module ISFD)
 scripts/    experiment drivers, one subdirectory per paper experiment
-data/       CUTEst problem list and QCQP instance files (see data/README.md)
+data/       CUTEst problem list, QCQP instance notes (see data/README.md)
 results/    raw outputs behind every table and figure of the paper
 docs/       paper-to-code mapping, multiplier note, references
 ```
@@ -48,7 +48,7 @@ docs/       paper-to-code mapping, multiplier note, references
   Decode a problem once before using the drivers (they pass `decode=false`),
   e.g. `julia --project=scripts -e 'using CUTEst; finalize(CUTEstModel{Float64}("READING6"))'`.
 * Python 3 with `matplotlib` (figures) and `numpy` + `scipy` (QCQP
-  instance regeneration; versions pinned in `scripts/qcqp/requirements.txt`,
+  instance regeneration, versions pinned in `scripts/qcqp/requirements.txt`,
   verified under Python 3.9). The aggregation scripts use only the
   standard library.
 * The Ipopt comparison rows (drinking-water experiment) use JuMP with
@@ -61,7 +61,7 @@ docs/       paper-to-code mapping, multiplier note, references
 | Table: degenerate drinking-water problem (Haeser–Hinder–Ye) | `julia --project=scripts scripts/waternet/run_all.jl`. Table cells: `scripts/waternet/certify.jl` (→ `results/waternet/certify.log`) |
 | Table: CUTEst benchmark (6 variants × 344 problems) | submit `scripts/cutest/run_cutest.sbatch` for each `(REST, ARM)` in `{PG,GN,PL}×{fo,sob}` (`fo` = scalar-regularized, `sob` = curvature-enhanced, `PL` = the paper's ProxLin, see the header of that file). Then aggregate the per-problem CSVs under `results/cutest/raw_*` |
 | Figures: iterations scatter and ratio histograms (scalar vs curvature-enhanced) | `python3 scripts/cutest/make_scatter_split.py` (reads `results/cutest/scalar_vs_curvature_iterations_*.csv`) |
-| Tables: convex / nonconvex QCQP vs LCPG | `julia --project=scripts scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{pcvx,pncvx} × {500,1000,2000,3000,4000} × {1..5}` (the paper setting, see `results/qcqp/README.md`), then `python3 scripts/qcqp/make_tables.py`. Code setting: `{cvx,ncvx}` and `--code` |
+| Table: QCQP vs LCPG | `julia --project=scripts scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{pcvx,pncvx} × {500,1000,2000,3000,4000} × {1..5}`, then `python3 scripts/qcqp/make_tables.py > results/qcqp/tables.tex` (see `scripts/qcqp/README.md`) |
 
 To reproduce everything that fits on a workstation in one command
 (drinking-water, one QCQP cell, one CUTEst anchor problem):
@@ -117,22 +117,16 @@ drivers):
 
 * warm start `M_{k,0} = max(M_lower, M̂_k)` with the ratio-based carry
   (thresholds 0.1/0.9, factors 2 and 1/2, no shrink on reduction iterations),
-* acceptance tests (5a)–(5c),
+* the three acceptance tests of the main step,
 * stopping criterion = KKT residual ≤ 1e-4 and feasibility ≤ 1e-5, in all
-  three experiments (QCQP uses the shared fixed-point residual, and its
-  success flag tests that residual alone, since the feasibility test never
-  binds on that family).
+  three experiments.
 
 Per-experiment settings: all three experiments use `M_lower=0.1`,
-`beta=1e-3` and `theta=500`. QCQP additionally sets
-`psi0 = alpha*||x||_1` and `feas_slack=1e-7` (see `scripts/qcqp/README.md`).
-CUTEst runs the exact acceptance test (5b) with `feas_slack=0`.
+`beta=1e-3` and `theta=500`. QCQP sets `psi0 = alpha*||x||_1`, the l1 term
+of its objective. CUTEst runs the exact feasibility acceptance test with
+`feas_slack=0`, and the other two keep the default `feas_slack=1e-7`.
 
-In the QCQP comparison both methods are held to identical conditions: the same
-shared fixed-point KKT residual at 1e-4, the same Clarabel subproblem tolerance
-1e-10, LCPG's stepsize constants from the ARPACK routine of [Boob2025], and a
-warm-up of both solvers so no reported time includes Julia's first-call
-compilation. See `results/README.md`.
+The setup of the QCQP comparison with LCPG is in `scripts/qcqp/README.md`.
 
 Problems are passed to the solver exactly as given — no objective or
 constraint rescaling. (`ISFD_GMAX` in `scripts/cutest/run_cutest.jl` opts

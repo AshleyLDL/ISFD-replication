@@ -48,18 +48,15 @@ jobs:
         run: python3 test/check_derived_outputs.py
       - name: Benchmark table reproduces from the raw cells
         run: python3 scripts/cutest/aggregate.py results/cutest
-      - name: QCQP summary reproduces from the cells
-        run: python3 scripts/qcqp/aggregate.py results/qcqp
       - name: Paper figures regenerate
         run: python3 scripts/cutest/make_scatter_split.py
       - name: No derived file drifted from its source
         run: |
           git diff --stat --exit-code -- results/cutest/scalar_vs_curvature_iterations_*.csv \
-                                          results/qcqp/tables.tex \
-                                          results/qcqp/qcqp_summary.csv
+                                          results/qcqp/tables.tex
 
   # Experiment env (CUTEst, Ipopt, JuMP, MAT, Arpack) is separate from the
-  # package; slow, does not gate the solver tests.
+  # package. It is slow and does not gate the solver tests.
   scripts-environment:
     name: scripts environment resolves
     runs-on: ubuntu-latest
@@ -81,7 +78,7 @@ jobs:
 
   # Two campaign cells re-run end to end: proves the environment can decode
   # CUTEst problems and the solver reproduces the shipped rows (iterations
-  # and verdict; residual digits are platform-dependent).
+  # and verdict. Residual digits are platform-dependent).
   anchors:
     name: anchor cells reproduce
     runs-on: ubuntu-latest

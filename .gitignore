@@ -1,5 +1,5 @@
-# QCQP instance files (~19 GB, exceeds GitHub limits). Regenerate per
-# data/README.md or obtain from the authors' archive.
+# QCQP instance files (~10 GB, exceeds GitHub limits).
+# Regenerate per data/README.md.
 data/qcqp_instances/
 
 .DS_Store

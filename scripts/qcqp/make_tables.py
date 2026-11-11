@@ -1,30 +1,27 @@
 #!/usr/bin/env python3
-"""Build the paper's QCQP comparison tables from the instance cells.
+"""Build the paper's QCQP table (tab:qcqp) from results/qcqp/cells_paper.
 
-Default: the paper's Section-5.4 tables from results/qcqp/cells_paper
-(settings pcvx/pncvx -- instances generated per the TEXT of Boob et al.,
-Section 8.1, by scripts/qcqp/dump_paper_exact_instances.py).
-`--code`: the code-setting tables from results/qcqp/cells_code (settings
-cvx/ncvx -- instances from the generator of [Boob2025]).
+The table puts the convex instances (setting pcvx) and the nonconvex
+instances (setting pncvx) side by side. data/README.md describes how the
+instances are built.
 
 Reporting convention, per dimension (five instances):
   * objective value  -> MEAN   (both methods reach the same value)
   * iterations, time, residual -> MEDIAN (robust to the occasional outlier)
   * "(k/5)"          -> how many instances met the shared residual 1e-4
+  * asterisk         -> the median run stopped at the iteration cap
 
-Usage: python3 scripts/qcqp/make_tables.py [results/qcqp] [--code] > tables.tex
+Usage: python3 scripts/qcqp/make_tables.py [results/qcqp] > results/qcqp/tables.tex
 """
 import csv, glob, os, statistics, sys
 
-args = [a for a in sys.argv[1:] if a != "--code"]
-code_setting = "--code" in sys.argv[1:]
-base = args[0] if args else "results/qcqp"
-sub = "cells_code" if code_setting else "cells_paper"
-settings = ("cvx", "ncvx") if code_setting else ("pcvx", "pncvx")
+base = sys.argv[1] if len(sys.argv) > 1 else "results/qcqp"
+sub = "cells_paper"
+settings = ("pcvx", "pncvx")
 CAP = 1000
 
 cells = {}
-# Result files produced before the method was renamed label it ISMFD. Read both names as ISFD.
+# The raw files label the method ISMFD. Read that label as ISFD.
 for f in sorted(glob.glob(os.path.join(base, sub, "*.csv"))):
     for r in csv.DictReader(open(f)):
         m = "ISFD" if r["method"] == "ISMFD" else r["method"]
@@ -41,72 +38,61 @@ def sci(v):
     return f"${m}\\times10^{{{int(e)}}}$"
 
 
-def pad(v, width):
-    """right-align an integer with \\phantom{0}s so columns line up"""
-    s = str(int(round(v)))
-    return "\\phantom{" + "0" * (width - len(s)) + "}" + s if len(s) < width else s
+def entries(rs):
+    """The five columns of one method on one setting at one dimension."""
+    if not rs:
+        return " & & & & &"
+    it = statistics.median(int(r["iters"]) for r in rs)
+    tm = statistics.median(float(r["time"]) for r in rs)
+    kkt = statistics.median(float(r["kkt"]) for r in rs)
+    obj = statistics.mean(float(r["obj"]) for r in rs)   # mean, see the docstring
+    ok = sum(float(r["kkt"]) <= 1e-4 for r in rs)
+    star = "\\rlap{$^{*}$}" if it >= CAP else ""
+    return (f" & ${obj:.2f}$ & {int(round(it))} & {int(round(tm))}\\,s & "
+            f"{sci(kkt)}{star} & ({ok}/{len(rs)})")
 
 
-HEADER = ("$n$ & method & obj   &iters / time / "
-          "$r_{\\mathrm{fp}}(x,1,\\widehat\\lambda_{\\mathcal{I}})$ (successes) \\\\")
+HEAD = r"""\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{QCQP comparison using five instances per dimension. Objectives are
+means, while iterations, times, and residuals are medians. Successes count
+instances satisfying both stationarity and feasibility tolerances within the
+$1000$-iteration cap. An asterisk marks a residual reported at the iteration cap.}
+\label{tab:qcqp}
+\begin{tabular}{rl rrrr c rrrr c}
+\toprule
+ & & \multicolumn{5}{c}{convex} & \multicolumn{5}{c}{nonconvex} \\
+\cmidrule(lr){3-7}\cmidrule(lr){8-12}
+$n$ & method & obj & iters & time & $r_{\mathrm{prox}}$ & (succ.)
+              & obj & iters & time & $r_{\mathrm{prox}}$ & (succ.) \\
+\midrule"""
+
+TAIL = r"""\bottomrule
+\end{tabular}
+\end{table}"""
 
 
-def block(setting, title, label, placement):
-    rows = [(n, cells[(setting, n)]) for (s, n) in sorted(cells) if s == setting]
-    out = [
-        f"\\begin{{table}}[{placement}]", "\\centering",
-        f"\\caption{{{title}}}", f"\\label{{{label}}}",
-        "\\begin{tabular}{rlrl}", "\\toprule",
-        HEADER,
-        "\\midrule",
-    ]
-    for k, (n, per) in enumerate(rows):
+def table():
+    out = [HEAD]
+    dims = sorted({n for (s, n) in cells if s in settings})
+    for k, n in enumerate(dims):
         if k:
             out.append("\\addlinespace")
-        out.append(f"\\multirow{{2}}{{*}}{{{n}}}")
+        first = True
         for meth, macro in (("ISFD", "\\ISMFD{}"), ("LCPG", "\\LCPG{}")):
-            rs = per.get(meth, [])
-            if not rs:
+            per = [cells.get((s, n), {}).get(meth, []) for s in settings]
+            if not any(per):
                 continue
-            it = statistics.median(int(r["iters"]) for r in rs)
-            tm = statistics.median(float(r["time"]) for r in rs)
-            kkt = statistics.median(float(r["kkt"]) for r in rs)
-            obj = statistics.mean(float(r["obj"]) for r in rs)   # mean, see header
-            ok = sum(float(r["kkt"]) <= 1e-4 for r in rs)
-            star = "\\rlap{$^{*}$}" if it >= CAP else ""
-            out.append(f"  & {macro} & ${obj:.2f}$ & {pad(it,4)} / {pad(tm,4)}\\,s / "
-                       f"{sci(kkt)}{star} \\hfill ({ok}/{len(rs)}) \\\\")
-    out += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+            lead = f"  \\multirow{{2}}{{*}}{{{n}}} " if first else "   "
+            first = False
+            out.append(lead + "& " + macro + "".join(entries(rs) for rs in per) + " \\\\")
+    out.append(TAIL)
     return "\n".join(out)
 
 
-src = os.path.join(base, sub)
-setting_note = ("code setting (cvx/ncvx): instances from the generator of [Boob2025]"
-                if code_setting else
-                "paper setting (pcvx/pncvx): instances per the text of [Boob2025], Section 8.1")
-print(f"% Generated by scripts/qcqp/make_tables.py from {src}/.")
-print(f"% {setting_note}.")
-print("% Objective values are means over the five instances; iterations, times")
-print("% and residuals are medians. ISFD and LCPG are run with identical")
-print("% Clarabel subproblem tolerances and graded by the same shared")
-print("% fixed-point residual at 1e-4.\n")
-if code_setting:
-    cvx_cap = ("Convex QCQP comparison on instances from the "
-               "generator of \\cite[Section~8.1]{Boob2025}, five instances "
-               "per dimension. An asterisk denotes the residual at the "
-               "iteration cap.")
-    ncvx_cap = ("Nonconvex QCQP comparison on instances from the "
-                "generator of \\cite[Section~8.1]{Boob2025}, five instances "
-                "per dimension. An asterisk denotes the residual at the "
-                "iteration cap.")
-    labels = ("tab:qcqp-cvx-code", "tab:qcqp-ncvx-code")
-else:
-    cvx_cap = ("Convex QCQP comparison using five instances per dimension. "
-               "An asterisk denotes the residual at the iteration cap.")
-    ncvx_cap = ("Nonconvex QCQP comparison using five instances per "
-                "dimension. An asterisk denotes the residual at the "
-                "iteration cap.")
-    labels = ("tab:qcqp-cvx", "tab:qcqp-ncvx")
-print(block(settings[0], cvx_cap, labels[0], "t"))
-print()
-print(block(settings[1], ncvx_cap, labels[1], "!ht"))
+print(f"% Generated by scripts/qcqp/make_tables.py from {os.path.join(base, sub)}/.")
+print("% The paper's QCQP table. Objectives are means over the five instances")
+print("% per dimension. Iterations, times and residuals are medians.\n")
+print(table())

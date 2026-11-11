@@ -1,21 +1,16 @@
 """
-Generate the paper-setting QCQP instances, following the text of [Boob2025]
-(Section 8.1, see docs/references.bib) exactly rather than the authors'
-implementation (obtained from the authors on request):
+Generate the paper-setting QCQP instances, following the text of Section 8.1
+of [Boob2025] (see docs/references.bib):
 
-  * m = 10 constraints for BOTH variants: 9 general quadratic + the ball
+  * m = 10 constraints for both variants: 9 general quadratic + the ball
     (each instance also carries the quadratic objective, so 11 matrices)
-  * D diagonal entries uniform on [0, 100] for BOTH variants
-    (convex:  Q_i = A^T D A, A sparse density 0.01, nonzeros U[0,1];
+  * D diagonal entries uniform on [0, 100] for both variants
+    (convex:  Q_i = A^T D A, A sparse density 0.01, nonzeros U[0,1],
      nonconvex: P_i by the same construction, then Q_i = P_i - 10 I for
-     the objective and the 9 general constraints; ball unshifted)
+     the objective and the 9 general constraints, ball unshifted)
   * b_i = randn + 10, c_i = -10, ball (I, 0, -10) => ||x|| <= sqrt(20)
 
-These instances back the paper's QCQP tables (results/qcqp/cells_paper).
-The authors' implementation instead uses m = 9 (convex; 10 nonconvex),
-D ~ U[0.001, 100] (convex) and D ~ U[1, 1000] (nonconvex); those instances
-live in instances_boob / instances_boob_ncvx and back the code-setting
-cells.
+These instances back the paper's QCQP table (results/qcqp/cells_paper).
 
 Reproducibility: numpy seed 111, re-seeded per (variant, dimension), the
 5 instances drawn sequentially -- reruns are bit-exact.
@@ -36,7 +31,7 @@ DENSITY = 0.01
 
 def gen_paper_cvx(d):
     """Convex variant, paper text: Q[0..M-1] by the sparse construction with
-    D ~ U[0,100]; Q[M] = ball."""
+    D ~ U[0,100], Q[M] = ball."""
     Q = [None] * (M + 1)
     b = [None] * (M + 1)
     c = np.zeros(M + 1)
@@ -63,13 +58,9 @@ def gen_paper_ncvx(d):
 
 
 def dump(outdir, gen, seed):
-    # Both variants use seed 111, mirroring the reference implementation
-    # (both of Boob's campaign scripts call np.random.seed(111)).  Since the
-    # paper-text D range is IDENTICAL for the two variants, the shared seed
-    # makes this a PAIRED design: each nonconvex instance is exactly the
-    # corresponding convex instance with 10 I subtracted from the objective
-    # and general-constraint matrices, so convex-vs-nonconvex differences
-    # are attributable to the -10 I shift alone.
+    # Seed 111 for both variants, as in the code of [Boob2025]. Each nonconvex
+    # instance is its convex counterpart with 10 I subtracted from every matrix
+    # except the ball.
     os.makedirs(outdir, exist_ok=True)
     for n in DIMS:
         np.random.seed(seed)               # per-dim
@@ -83,12 +74,7 @@ def dump(outdir, gen, seed):
               f"({M} constraints = 9 general + ball)", flush=True)
 
 
-import sys
-
 if __name__ == "__main__":
-    which = sys.argv[1] if len(sys.argv) > 1 else "both"
-    if which in ("both", "cvx"):
-        dump("instances_paper_cvx", gen_paper_cvx, 111)
-    if which in ("both", "ncvx"):
-        dump("instances_paper_ncvx", gen_paper_ncvx, 111)
+    dump("instances_paper_cvx", gen_paper_cvx, 111)
+    dump("instances_paper_ncvx", gen_paper_ncvx, 111)
     print("PAPER-EXACT-DUMP-DONE", flush=True)

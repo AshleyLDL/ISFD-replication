@@ -2,7 +2,7 @@
 
 julia_version = "1.12.5"
 manifest_format = "2.0"
-project_hash = "e982f674032abdac2e9cafcae842d7a3ec3fa95d"
+project_hash = "4011075598b8219debdbd914903d936c1dfd9b36"
 
 [[deps.ADNLPModels]]
 deps = ["ADTypes", "ForwardDiff", "LinearAlgebra", "NLPModels", "Requires", "ReverseDiff", "SparseArrays", "SparseConnectivityTracer", "SparseMatrixColorings"]
@@ -519,18 +519,6 @@ git-tree-sha1 = "5919b1be82ca6ebfc9754cb22ddfb54f56f1d9ac"
 uuid = "a4795742-8479-5a88-8948-cc11e1c8c1a6"
 version = "0.21.12"
 
-[[deps.NLPModelsIpopt]]
-deps = ["Ipopt", "NLPModels", "NLPModelsModifiers", "SolverCore"]
-git-tree-sha1 = "260a33809f49f7ccb011fdc1d9ebcf8879bc9757"
-uuid = "f4238b75-b362-5c4c-b852-0801c9a21d71"
-version = "0.11.3"
-
-[[deps.NLPModelsModifiers]]
-deps = ["FastClosures", "LinearAlgebra", "LinearOperators", "NLPModels", "Printf", "SparseArrays"]
-git-tree-sha1 = "3a6ec5add6f5a95d598648432ac06126157ba11c"
-uuid = "e01155f1-5c6f-4375-a9d8-616dd036575f"
-version = "0.8.0"
-
 [[deps.NaNMath]]
 deps = ["OpenLibm_jll"]
 git-tree-sha1 = "9b8215b1ee9e78a293f99797cd31375471b2bcae"
@@ -705,16 +693,6 @@ version = "1.0.3"
 [[deps.Sockets]]
 uuid = "6462fe0b-24de-5631-8697-dd941f90decc"
 version = "1.11.0"
-
-[[deps.SolverCore]]
-deps = ["Printf"]
-git-tree-sha1 = "2cf8acd56951482e9ab0c94102556c0b5ce387a1"
-uuid = "ff4d7338-4cf1-434d-91df-b86cb86fb843"
-version = "0.3.10"
-weakdeps = ["NLPModels"]
-
-    [deps.SolverCore.extensions]
-    SolverCoreNLPModelsExt = "NLPModels"
 
 [[deps.SparseArrays]]
 deps = ["Libdl", "LinearAlgebra", "Random", "Serialization", "SuiteSparse_jll"]

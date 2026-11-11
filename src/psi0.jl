@@ -8,7 +8,7 @@
 #
 # This file defines an abstract ψ₀ interface so any future structured term can be
 # plugged in. `NoPsi0` is ψ₀ ≡ 0 (beyond the box indicator). `L1Psi0(α)` is
-# ψ₀(x) = α‖x‖₁ (Boob et al. QCQP).
+# ψ₀(x) = α‖x‖₁ (the QCQP of [Boob2025]).
 #
 # To add a new ψ₀, implement three methods:
 #   psi0_value(ψ, x)            -> Float64                 (the value ψ₀(x))

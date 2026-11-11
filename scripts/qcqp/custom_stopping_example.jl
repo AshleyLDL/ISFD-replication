@@ -7,12 +7,12 @@
 # below, and prints both results. Nothing is written to results/.
 #
 # A rule is a function of one argument `st`, a NamedTuple that both methods
-# fill in after every iteration (see `run_cell` in qcqp_lib.jl and
-# scripts/qcqp/README.md). It returns `true` to stop. Some alternatives:
+# fill in after every iteration (fields listed under "Trying another stopping
+# rule" in scripts/qcqp/README.md). It returns `true` to stop. Some alternatives:
 #
 #   st -> st.kkt <= 1e-6 && st.feas <= 1e-5          tighter residual (neither method reaches it
 #                                                    within 1000 iterations on pcvx n = 500, seed 1)
-#   st -> st.native_stop || st.iter >= 200           the paper's rule, at most 200 iterations
+#   st -> st.native_stop || st.iter >= 200           each method's own rule, at most 200 iterations
 #   st -> st.method == "LCPG" ? st.boob_resi <= 1e-4 : st.native_stop
 #                                                    LCPG stops on its native rule of [Boob2025]
 include(joinpath(@__DIR__, "qcqp_lib.jl"))
@@ -23,8 +23,7 @@ my_rule = st -> st.kkt <= 1e-3 && st.feas <= 1e-5    # looser residual
 setting = length(ARGS) >= 1 ? ARGS[1] : "pcvx"
 n       = length(ARGS) >= 2 ? parse(Int, ARGS[2]) : 500
 seed    = length(ARGS) >= 3 ? parse(Int, ARGS[3]) : 1
-dirs = Dict("cvx" => "instances_boob", "ncvx" => "instances_boob_ncvx",
-            "pcvx" => "instances_paper_cvx", "pncvx" => "instances_paper_ncvx")
+dirs = Dict("pcvx" => "instances_paper_cvx", "pncvx" => "instances_paper_ncvx")
 vars = matread(joinpath(@__DIR__, "..", "..", "data", "qcqp_instances", dirs[setting], "inst_n$(n)_k$(seed-1).mat"))
 m = Int(vars["m"])
 Q = [vars["Q$(i)"] for i in 0:m]

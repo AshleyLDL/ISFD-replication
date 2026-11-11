@@ -1,14 +1,9 @@
-# QCQP comparison with LCPG (paper: Tables "Convex QCQP comparison" and
-# "Nonconvex QCQP comparison"). Runs one instance cell: both ISFD and LCPG
-# on the same Boob-style instance with the shared KKT residual, and writes a
-# per-cell CSV. Instances are the .mat files under data/qcqp_instances/
-# (generated following [Boob2025], Section 8.1; see data/README.md).
+# One cell of the paper's QCQP table: ISFD and LCPG on one instance, written as a two-row CSV.
 #
 # Usage: julia --project=scripts scripts/qcqp/run_qcqp.jl SETTING N SEED OUTFILE [MAXIT]
-#        SETTING in {cvx, ncvx, pcvx, pncvx}; N in {500,...,4000}; SEED in 1..5
-#        (pcvx/pncvx = paper-text instance settings, see below)
-#        MAXIT (optional, default 1000) caps BOTH solvers; used by the
-#        cap-5000 budget-sensitivity probe.
+#        SETTING is pcvx (convex) or pncvx (nonconvex), N in {500,...,4000}, SEED in 1..5,
+#        MAXIT (optional, default 1000) caps both methods.
+# Instances are read from data/qcqp_instances (see data/README.md).
 include(joinpath(@__DIR__, "qcqp_lib.jl"))
 using MAT, Printf
 
@@ -18,15 +13,9 @@ function main()
     seed    = parse(Int, ARGS[3])
     outfile = ARGS[4]
     maxit   = length(ARGS) >= 5 ? parse(Int, ARGS[5]) : 1000
-    # pcvx/pncvx = the PAPER tables: instances generated per the text of
-    # [Boob2025], Section 8.1 (m=10 both variants, D ~ U[0,100]) by
-    # scripts/qcqp/dump_paper_exact_instances.py in this repo.
-    # cvx/ncvx = code-setting instances from the generator of [Boob2025].
-    dirs = Dict("cvx"   => "instances_boob",
-                "ncvx"  => "instances_boob_ncvx",
-                "pcvx"  => "instances_paper_cvx",
+    dirs = Dict("pcvx"  => "instances_paper_cvx",
                 "pncvx" => "instances_paper_ncvx")
-    haskey(dirs, setting) || error("unknown setting $(setting); use cvx|ncvx|pcvx|pncvx")
+    haskey(dirs, setting) || error("unknown setting $(setting), use pcvx or pncvx")
     matdir = joinpath(@__DIR__, "..", "..", "data", "qcqp_instances", dirs[setting])
     vars = matread(joinpath(matdir, "inst_n$(n)_k$(seed-1).mat"))
     mm = Int(vars["m"])

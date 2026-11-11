@@ -150,11 +150,10 @@ mutable struct ISFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionSo
         psi0::AbstractPsi0=NoPsi0(),
         slack_abs::Float64=1e-6,                 # acceptance slack = slack_abs + slack_rel*(1+|F|)
         slack_rel::Float64=0.0,                  # default (1e-6, 0) == previous fixed 1e-6 behavior
-        # feas_slack: (5b) tolerance, accept cI_new <= cI_plus + feas_slack.
-        # Absorbs subproblem solve error on large unscaled constraints.
-        # CUTEst campaign: 0 (exact test). QCQP campaign: 1e-7 for
-        # cross-platform robustness at n >= 3000; the pass/fail outcomes do
-        # not depend on it (scripts/qcqp/README.md).
+        # feas_slack: tolerance of the feasibility acceptance test, accept
+        # cI_new <= cI_plus + feas_slack. Absorbs subproblem solve error on large
+        # unscaled constraints. CUTEst runs use 0 (the exact test), the QCQP and
+        # drinking-water runs keep 1e-7.
         feas_slack::Float64=1e-7,
         # feas_slack_quad: quadratic (5b) tolerance, accept
         # cI_new <= cI_plus + feas_slack + feas_slack_quad*||d||^2.
