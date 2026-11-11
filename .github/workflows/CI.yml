@@ -112,7 +112,7 @@ jobs:
       - name: Julia sources and drivers parse
         run: |
           for f in $(git ls-files '*.jl'); do
-            julia -e "Meta.parseall(read(\"$f\", String))" || exit 1
+            julia -e 'bad(e) = e isa Expr && (e.head in (:error, :incomplete) || any(bad, e.args)); bad(Meta.parseall(read(ARGS[1], String); filename=ARGS[1])) && exit(1)' "$f" || { echo "parse error in $f"; exit 1; }
           done
           echo "all Julia files parse"
       - name: Python scripts compile
