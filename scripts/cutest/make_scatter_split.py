@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the paper's two CUTEst comparison figures: per-problem iteration
-scatter panels (scalar-regularized formulation vs curvature-enhanced
-variant, one panel per reduction scheme) and iteration-ratio histograms.
+"""Build the paper's CUTEst figure, per-problem iteration scatter panels
+(scalar-regularized formulation vs curvature-enhanced variant, one panel per
+reduction scheme), and a supplementary figure of iteration-ratio histograms.
 
 Reads  results/cutest/scalar_vs_curvature_iterations_{PG,GN,PL}.csv
 Writes results/cutest/figures/ (PDF and PNG).
@@ -40,7 +40,7 @@ def load(v):
            if r["scalar_solved"] == "Y" and r["curvature_solved"] == "N"]
     return rows, both, resc, brk
 
-# ---------------- Figure 1: scatter panels ----------------
+# ---------------- Paper figure: scatter panels ----------------
 fig, axes = plt.subplots(1, 3, figsize=(6.3, 2.75), sharex=True, sharey=True,
                          gridspec_kw={"wspace": 0.12})
 for ax, v in zip(axes, VARIANTS):
@@ -92,7 +92,7 @@ for name in ("results/cutest/figures/scatter_scalar_vs_curvature.pdf", "results/
     fig.savefig(name, dpi=300, bbox_inches="tight")
 plt.close(fig)
 
-# ---------------- Figure 2: ratio histograms ----------------
+# ---------------- Supplementary figure: ratio histograms ----------------
 fig, haxes = plt.subplots(1, 3, figsize=(6.3, 1.55), sharex=True, sharey=True,
                           gridspec_kw={"wspace": 0.12})
 for hax, v in zip(haxes, VARIANTS):

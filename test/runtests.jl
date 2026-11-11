@@ -215,7 +215,7 @@ end
     nlp = ADNLPModel(f, fill(1e-2, 6), zeros(6), fill(Inf, 6),
                      c, zeros(6), zeros(6))
     res = solve!(ISFDSolver(nlp; verbose = false, print_iter_details = false,
-        max_iter = 5000, ε = 1e-6, termination = :kkt,
+        max_iter = 5000, eps_stat = 1e-4, eps_feas = 1e-5, termination = :kkt,
         subproblem_solver = ClarabelSolver(),
         reduction_solver = ProxLinearSolver(),
         M_lower = 1e-1, β = 1e-3, θ = 500.0))
@@ -225,8 +225,7 @@ end
     h = res.history[end]
     y = vcat(collect(h.lambdaI_bar), collect(h.lambdaE_bar)) ./ h.lambda0_bar
     @test maximum(abs, y) < 1.0                    # bounded multipliers (paper: 0.585)
-    @test h.lambda0_bar > 0.3                      # objective weight does not collapse
-    # (0.365 under kappa = 1 + ||lambdaE||_1, the paper's eq. (6))
+    @test h.lambda0_bar > 0.3                      # objective weight does not collapse (paper: 0.365)
 end
 
 @testset "reachable KKT point is certified" begin

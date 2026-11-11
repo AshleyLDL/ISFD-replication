@@ -1,9 +1,9 @@
 # Which feasibility-reduction routine drives the water-network result?
 #
-# The reported table uses ProxLin (see certify.jl and recorders.jl). This
-# script runs the same configuration with each of the three reduction
-# routines, so the reported multiplier bound can be checked against the
-# choice of routine. The problem starts infeasible (||c(w0)||_2 = 1.196),
+# The paper's table takes its ProxLin row from certify.jl and its PG and GN
+# rows from the eps_feas = 1e-5 rows written here. This script runs the same
+# configuration with each of the three reduction routines, at eps_feas = 1e-5
+# and 1e-6, so the multiplier bound can be checked against the choice of routine. The problem starts infeasible (||c(w0)||_2 = 1.196),
 # so unlike the QCQP family the reduction step does the primal work here
 # and the choice is not vacuous.
 #

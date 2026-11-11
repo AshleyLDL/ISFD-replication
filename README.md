@@ -58,9 +58,9 @@ docs/       paper-to-code mapping, multiplier note, references
 
 | Paper item | Command |
 |---|---|
-| Table: degenerate drinking-water problem (Haeser–Hinder–Ye) | `julia --project=scripts scripts/waternet/run_all.jl`. Table cells: `scripts/waternet/certify.jl` (→ `results/waternet/certify.log`) |
+| Table: degenerate drinking-water problem (Haeser–Hinder–Ye) | `julia --project=scripts scripts/waternet/run_all.jl`. Table cells: `scripts/waternet/certify.jl` (→ `results/waternet/certify.log`: the ISFD ProxLin row and the two Ipopt rows) and `scripts/waternet/reduction_comparison.jl` (→ `results/waternet/reduction_comparison.csv`, ε_feas = 1e-5 rows: the ISFD PG and GN rows) |
 | Table: CUTEst benchmark (6 variants × 344 problems) | submit `scripts/cutest/run_cutest.sbatch` for each `(REST, ARM)` in `{PG,GN,PL}×{fo,sob}` (`fo` = scalar-regularized, `sob` = curvature-enhanced, `PL` = the paper's ProxLin, see the header of that file). Then aggregate the per-problem CSVs under `results/cutest/raw_*` |
-| Figures: iterations scatter and ratio histograms (scalar vs curvature-enhanced) | `python3 scripts/cutest/make_scatter_split.py` (reads `results/cutest/scalar_vs_curvature_iterations_*.csv`) |
+| Figure: iteration scatter, scalar-regularized vs curvature-enhanced (`results/cutest/figures/scatter_scalar_vs_curvature.pdf`) | `python3 scripts/cutest/make_scatter_split.py` (reads `results/cutest/scalar_vs_curvature_iterations_*.csv`, also writes a supplementary histogram figure) |
 | Table: QCQP vs LCPG | `julia --project=scripts scripts/qcqp/run_qcqp.jl SETTING N SEED OUT.csv` over `{pcvx,pncvx} × {500,1000,2000,3000,4000} × {1..5}`, then `python3 scripts/qcqp/make_tables.py > results/qcqp/tables.tex` (see `scripts/qcqp/README.md`) |
 
 To reproduce everything that fits on a workstation in one command

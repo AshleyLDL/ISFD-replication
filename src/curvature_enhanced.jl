@@ -15,19 +15,23 @@
 #  SQP-like step. The nonsmooth psi0 is deliberately kept OUT of B_k (it stays
 #  in the existing model/prox structure). M_k I remains the safeguard: the
 #  warm-start M_k carries the eigenvalue floor max{M, eig_floor - lambda_min(B_k)}
-#  (solver.jl:893) so that Q_k stays positive definite.
+#  (applied at the start of find_M_and_solve_subproblem! in solver.jl) so that
+#  Q_k stays positive definite.
 #
 #  The acceptance tests are NOT the scalar ones. In this arm the quadratic term
-#  of tests (5a) and (5c) is d'Q_k(M)d = d'B_k d + M||d||^2 rather than M||d||^2
-#  (solver.jl:936-943 and :967-969), while test (5b) is arm-independent
-#  (solver.jl:956). A failed test doubles M and re-solves with the same B_k. There
-#  is no fallback to a scalar step.
+#  of the descent and equality tests is d'Q_k(M)d = d'B_k d + M||d||^2 rather
+#  than M||d||^2 (the `second_order` branches of those tests in
+#  find_M_and_solve_subproblem!), while the feasibility test is the same in both
+#  arms. A failed test doubles M and re-solves with the same B_k. There is no
+#  fallback to a scalar step.
 #
 #  B_k is built from the multipliers of the previous ACCEPTED main step
-#  (stored at solver.jl:1008-1013, consumed at :880-884). In this arm that step
-#  was itself solved with Q = M I + B, so the multipliers come from a
-#  curvature-enhanced subproblem, not a scalar-regularized one. Only the first
-#  step is scalar, since B is absent until a step has been accepted.
+#  (stored in solver.so_prev_λ0/λI/λE on acceptance, and turned into B_k by
+#  build_lagrangian_hessian at the start of find_M_and_solve_subproblem!).
+#  In this arm that step was itself solved with Q = M I + B, so the
+#  multipliers come from a curvature-enhanced subproblem, not a
+#  scalar-regularized one. Only the first step is scalar, since B is absent
+#  until a step has been accepted.
 #
 #  This file is `include`d by src/ISFD.jl AFTER solver.jl, so it shares the ISFD
 #  module scope: `solve_subproblem`, `split_constraint_values`, `is_equality_bound`,

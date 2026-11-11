@@ -48,7 +48,7 @@ jobs:
         run: python3 test/check_derived_outputs.py
       - name: Benchmark table reproduces from the raw cells
         run: python3 scripts/cutest/aggregate.py results/cutest
-      - name: Paper figures regenerate
+      - name: Paper figure and supplementary figure regenerate
         run: python3 scripts/cutest/make_scatter_split.py
       - name: No derived file drifted from its source
         run: |

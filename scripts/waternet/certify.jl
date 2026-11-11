@@ -1,12 +1,12 @@
-# Regenerate every cell of the paper's drinking-water table from a
+# Regenerate the ISFD ProxLin row of the paper's drinking-water table from a
 # fresh ISFD run (paper config, see recorders.jl): iterations, max dual,
 # |h1 - h1*|, the shared KKT proximal residual r_prox(w, 1, lambda_hat_E),
 # plus ISFD diagnostics (recovered bound multipliers,
 # analytic optimality-system residuals, complementarity, strict
 # complementarity). Also regenerates the two IPOPT rows of the table
-# (default and bound_relax_factor=0) from single uncapped solves, so every
-# cell of the paper table comes from this one script. Writes a provenance log
-# next to the CSVs.
+# (default and bound_relax_factor=0) from single uncapped solves. The ISFD PG
+# and GN rows come from reduction_comparison.jl. Writes a provenance log next
+# to the CSVs.
 #
 # Run:  julia --project=scripts scripts/waternet/certify.jl
 include(joinpath(@__DIR__, "recorders.jl"))

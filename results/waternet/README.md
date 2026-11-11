@@ -1,8 +1,10 @@
 # Drinking-water network results: how to read these files
 
-## `certify.log` — the paper's table
+## `certify.log` — the ProxLin and Ipopt rows of the paper's table
 
-Every cell of the paper's water-network table, from single uncapped solves:
+The ISFD ProxLin row and the two Ipopt rows of the paper's water-network
+table, from single uncapped solves. The ISFD PG and GN rows are the
+ε_feas = 1e-5 rows of `reduction_comparison.csv` (below). The log holds
 ISFD (3 iterations, stopping criterion met, KKT proximal residual
 1.6e-7) and two Ipopt runs, each row including the original-problem
 constraint violation ||c+(w)||_2 at the returned point. Both solvers use
@@ -79,8 +81,9 @@ and `reduction_comparison.jl`.
 
 ## `reduction_comparison.csv` — does the result depend on the reduction routine?
 
-The reported table uses the ProxLin reduction. This file runs the same
-configuration with all three routines, at the reported feasibility
+The paper's table reports all three routines at ε_feas = 1e-5. Its ProxLin
+row comes from `certify.log`, and its PG and GN rows are the ε_feas = 1e-5
+rows of this file. This file runs the same configuration with all three routines, at the reported feasibility
 tolerance ε_feas = 1e-5 and at the tighter 1e-6, with ε_stat = 1e-4
 throughout, produced by `scripts/waternet/reduction_comparison.jl`. The shipped
 `certify.log` and `reduction_comparison.csv` label the residual `r_fp` (see

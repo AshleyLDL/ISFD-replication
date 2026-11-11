@@ -92,28 +92,28 @@ The same tolerances apply to the curvature-enhanced variant.
 
 ## Step-1 regularization search when it does not accept
 
-The doubling search of Step 1 is capped at 20 trials (`for _ in 1:20`,
-`src/solver.jl:908`). The analysis needs no cap, since some finite M is
-acceptable, but the implementation solves each trial subproblem in finite
-precision and needs a definite exit.
+The doubling search of Step 1 is capped at 20 trials (the `for _ in 1:20`
+loop in `find_M_and_solve_subproblem!`, `src/solver.jl`). The analysis needs
+no cap, since some finite M is acceptable, but the implementation solves each
+trial subproblem in finite precision and needs a definite exit.
 
-If no trial is accepted, the routine returns its last candidate together
-with the flag `"warn"` in place of a status message
-(`src/solver.jl:1048`), and carries the reached M forward clamped to
-`[M_lower, M_upper]`, defaulting to `1e12` when no upper bound is set
-(`src/solver.jl:1045-1046`), so the next iteration starts conservative
-rather than from the value that struggled.
+If no trial is accepted, the routine returns the candidate of its last trial
+together with the flag `"warn"` in place of a status message, and reports
+$`M = 2^{20} M_{k,0}`$, one doubling beyond that trial (no driver sets
+`M_upper`, which would cap this value). `solve!` then sets the next
+warm start from this M by the usual carry rule, with the ratio of the most
+recent accepted step. The clamped warm start that the routine stores before
+returning is overwritten there.
 
 The flagged candidate is treated as follows. It is stop-tested like any
-other trial point (`src/solver.jl:1324`): if it satisfies the feasibility
-and residual tolerances, the run stops successfully there. If it does
-not, the flag suppresses acceptance without reduction
-(`src/solver.jl:1440`, `msg != "warn"` in the conjunction), so the point
-is routed through the Step-3 feasibility reduction whatever its Fritz John
-residual would otherwise allow.
+other trial point: if it satisfies the feasibility and residual tolerances,
+the run stops successfully there. If it does not, the flag suppresses
+acceptance without reduction (`msg != "warn"` in the Step-3 test of
+`solve!`), so the point is routed through the feasibility reduction whatever
+its Fritz John residual would otherwise allow.
 
-Because the flag forces reduction entry, any run that never enters the
-reduction never took this path.
+So a run that never enters the reduction took this path at most once, at its
+last iteration.
 
 ## No objective rescaling
 

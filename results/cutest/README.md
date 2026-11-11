@@ -40,10 +40,12 @@ rebuilt from the raw cells by
 | `curvature_iters`, `curvature_solved` | the same for the curvature-enhanced run |
 | `speedup_scalar_over_curvature` | scalar iterations ÷ curvature iterations, blank unless both runs solved |
 
-## `figures/` — the paper's two figures
+## `figures/` — the paper's figure and a supplementary one
 
-Scatter panels and iteration-ratio histograms, regenerated from the CSVs
-above by `python3 scripts/cutest/make_scatter_split.py`.
+`scatter_scalar_vs_curvature.pdf` is the paper's CUTEst figure.
+`iteration_ratio_histograms.pdf` is supplementary and not in the paper. Both
+are regenerated from the CSVs above by
+`python3 scripts/cutest/make_scatter_split.py`.
 
 Platform and reproducibility caveats (TIME_LIMIT cells, last-digit
 differences of the curvature arms across CPU generations, the one

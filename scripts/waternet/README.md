@@ -18,20 +18,20 @@ of `waternet.jl`.
 | `waternet.jl` | the problem, as an `ADNLPModel` (ISFD) and a JuMP model (Ipopt) |
 | `recorders.jl` | per-iteration dual-trajectory recorder for each solver |
 | `run_all.jl` | runs ISFD and Ipopt (with and without bound relaxation) → `results/waternet/` |
-| `certify.jl` | the residual and multiplier cells of the paper's table, checked against the analytic optimum → `results/waternet/certify.log` |
+| `certify.jl` | the ISFD ProxLin row and the two Ipopt rows of the paper's table, checked against the analytic optimum → `results/waternet/certify.log` |
 | `reduction_comparison.jl` | the same run with each of the three reduction routines → `results/waternet/reduction_comparison.csv` |
 
 ## Stopping tolerances and budgets
 
 ISFD runs with ε_stat = 10⁻⁴ and ε_feas = 10⁻⁵, the tolerances of the
 CUTEst benchmark, so the three experiments of the paper share one stopping
-criterion. The iteration cap is 5000 (the reported run stops at 3). The
-reported row uses the **ProxLin** reduction with
+criterion. The iteration cap is 5000 (the ProxLin run stops at 3). The
+ProxLin row uses
 `M_lower = 0.1`, `β = 1e-3`, `θ = 500` (`recorders.jl`, `certify.jl`).
 `M_lower` is load-bearing for the reported dual: the primal trajectory is
 M-independent here, but the degenerate dual face at d ≈ 0 shifts with the
 M·I scaling, and `M_lower = 0.1` is what gives the ≈ 0.585 multiplier norm.
-`reduction_comparison.jl` runs the same configuration with PG and GN.
+`reduction_comparison.jl` runs the same configuration with PG and GN, which gives the table's PG and GN rows.
 
 Ipopt runs with `tol = 1e-4` and `constr_viol_tol = 1e-5`, the
 counterparts of ISFD's two tolerances in Ipopt's termination test, with
@@ -82,6 +82,7 @@ same for both methods. By design there is no `set_start_value` call in
 ```
 julia --project=scripts scripts/waternet/run_all.jl
 julia --project=scripts scripts/waternet/certify.jl
+julia --project=scripts scripts/waternet/reduction_comparison.jl
 ```
 
 The OnePhase solver of Hinder and Ye, which the original comparison also

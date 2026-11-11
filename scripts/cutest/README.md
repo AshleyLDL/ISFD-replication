@@ -116,5 +116,5 @@ with `REST` in `{PG, GN, PL}` and `ARM` in `{fo, sob}`. After the campaign:
 ```
 python3 scripts/cutest/aggregate.py                    # benchmark table
 python3 scripts/cutest/build_iteration_comparison.py   # figure input CSVs
-python3 scripts/cutest/make_scatter_split.py          # the two figures
+python3 scripts/cutest/make_scatter_split.py          # the paper's figure and a supplementary one
 ```
