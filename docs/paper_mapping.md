@@ -73,6 +73,23 @@ Implemented in `src/solver.jl`:
 Constants `TR_ETA_LOW = 0.1`, `TR_ETA_HIGH = 0.9`, `TR_GROW = 2.0`,
 `TR_SHRINK = 0.5` at the top of `src/solver.jl`.
 
+## Floating-point tolerances in the acceptance tests
+
+The three acceptance tests of the main step are checked with small
+tolerances that absorb rounding error in the subproblem solves
+(`find_M_and_solve_subproblem!` in `src/solver.jl`). No driver changes the
+first two.
+
+* Descent and equality tests: `slack_abs = 1e-6` is added to the right-hand
+  side (`slack_rel = 0`).
+* Descent test: it also counts as passed when
+  $0 < |F(x^{k+1}) - F(\tilde x^k)| < 10^{-12}\,(|F(x^{k+1})| + |F(\tilde x^k)|)$.
+* Feasibility test: `feas_slack` is added to the right-hand side, `0` in the
+  CUTEst drivers and the default `1e-7` in the QCQP and drinking-water
+  drivers. Once `M > 1e8` the test uses `1e-6` instead, in every experiment.
+
+The same tolerances apply to the curvature-enhanced variant.
+
 ## Step-1 regularization search when it does not accept
 
 The doubling search of Step 1 is capped at 20 trials (`for _ in 1:20`,

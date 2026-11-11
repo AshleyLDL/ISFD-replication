@@ -123,8 +123,10 @@ drivers):
 
 Per-experiment settings: all three experiments use `M_lower=0.1`,
 `beta=1e-3` and `theta=500`. QCQP sets `psi0 = alpha*||x||_1`, the l1 term
-of its objective. CUTEst runs the exact feasibility acceptance test with
-`feas_slack=0`, and the other two keep the default `feas_slack=1e-7`.
+of its objective. CUTEst sets `feas_slack=0` in the feasibility acceptance
+test, and the other two keep the default `feas_slack=1e-7`. The small
+floating-point tolerances of all three acceptance tests are listed in
+`docs/paper_mapping.md`.
 
 The setup of the QCQP comparison with LCPG is in `scripts/qcqp/README.md`.
 

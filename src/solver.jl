@@ -152,8 +152,8 @@ mutable struct ISFDSolver{T, S<:AbstractSubproblemSolver, R<:AbstractReductionSo
         slack_rel::Float64=0.0,                  # default (1e-6, 0) == previous fixed 1e-6 behavior
         # feas_slack: tolerance of the feasibility acceptance test, accept
         # cI_new <= cI_plus + feas_slack. Absorbs subproblem solve error on large
-        # unscaled constraints. CUTEst runs use 0 (the exact test), the QCQP and
-        # drinking-water runs keep 1e-7.
+        # unscaled constraints. CUTEst runs use 0, the QCQP and drinking-water
+        # runs keep 1e-7. Once M > 1e8 the test uses 1e-6 instead.
         feas_slack::Float64=1e-7,
         # feas_slack_quad: quadratic (5b) tolerance, accept
         # cI_new <= cI_plus + feas_slack + feas_slack_quad*||d||^2.
