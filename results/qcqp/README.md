@@ -5,7 +5,7 @@
 Each `cell_{pcvx,pncvx}_n<N>_s<SEED>.csv` holds one instance (`pcvx` convex,
 `pncvx` nonconvex): two rows, ISFD and LCPG on the same instance, with
 columns `setting,n,seed,method,obj,kkt,iters,time,certified`. `obj` is the
-final objective, `kkt` the shared fixed-point KKT residual and `time` the
+final objective, `kkt` the shared KKT proximal residual r_prox and `time` the
 wall-clock seconds. The raw files label ISFD as `ISMFD`.
 
 The 50 cells were produced on PACE on 2026-09-28 by

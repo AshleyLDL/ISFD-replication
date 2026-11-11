@@ -16,7 +16,7 @@ The solver implements the ISFD algorithm: three feasibility-reduction
 mechanisms (proximal gradient, regularized Gauss–Newton, prox-linear)
 sharing one reduction line search, and the optional curvature-enhanced
 variant (second-order subproblem with the matching acceptance tests).
-Stationarity is measured by the paper's fixed-point residual, in its
+Stationarity is measured by the paper's proximal residual r_prox, in its
 Fritz–John and KKT normalizations (see `docs/paper_mapping.md`).
 
 ## Layout

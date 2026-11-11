@@ -109,10 +109,10 @@ check("waternet: ISFD trajectory ends at the reported multiplier norm",
       ism_tail and abs(ism_tail[-1] - float(summary["ISFD"]["max_dual"])) < 1e-6,
       f"traj end {ism_tail and ism_tail[-1]}, summary {summary['ISFD']['max_dual']}")
 
-# certify.log uses the paper's residual notation, not retired names
+# certify.log labels the shared residual r_fp in the shipped file and r_prox in reruns
 log = open("results/waternet/certify.log").read()
-check("waternet: certify.log uses r_fp(w,1,lambda_hat_E)",
-      "r_fp(w,1,lambda_hat_E)" in log)
+check("waternet: certify.log reports the shared residual",
+      "r_fp(w,1,lambda_hat_E)" in log or "r_prox(w,1,lambda_hat_E)" in log)
 check("waternet: certify.log has no retired R_stat rows",
       "R_stat" not in log)
 

@@ -28,13 +28,13 @@ Combining Steps 2 and 3 (divide numerator and denominator of $`\overline{\lambda
 
 $$\overline{\lambda}_0 = \frac{1}{1 + \Vert\widehat\lambda_{\mathcal I}\Vert_1 + \Vert\widehat\lambda_{\mathcal E}\Vert_1}, \qquad \text{equivalently} \qquad \Vert\widehat\lambda_{\mathcal I}\Vert_1 + \Vert\widehat\lambda_{\mathcal E}\Vert_1 = (1/\overline{\lambda}_0) - 1.$$
 
-## 3. The fixed-point residual
+## 3. The proximal residual
 
-The stopping criterion is the paper's fixed-point residual
+The stopping criterion is the paper's proximal residual
 
-$$r_{\mathrm{fp}}(x, \lambda_0, \lambda) = \max\lbrace \Vert x - \mathrm{prox}_{\lambda_0\psi_0 + \delta_X}(x - g(x, \lambda_0, \lambda))\Vert_2, \quad \sum_{i \in \mathcal I} \lambda_i \lvert c_i(x)\rvert \rbrace,$$
+$$r_{\mathrm{prox}}(x, \lambda_0, \lambda) = \max\lbrace \Vert x - \mathrm{prox}_{\lambda_0\psi_0 + \delta_X}(x - g(x, \lambda_0, \lambda))\Vert_2, \quad \sum_{i \in \mathcal I} \lambda_i \lvert c_i(x)\rvert \rbrace,$$
 
-where $g(x, \lambda_0, \lambda) = \lambda_0 \nabla f(x) + \sum_i \lambda_i \nabla c_i(x)$ and $\delta_X$ is the indicator function of the box constraints. The reported value evaluates it with objective weight $1$ and the KKT-scaled multipliers: $`r_{\mathrm{fp}}(w, 1, \widehat\lambda)`$.
+where $g(x, \lambda_0, \lambda) = \lambda_0 \nabla f(x) + \sum_i \lambda_i \nabla c_i(x)$ and $\delta_X$ is the indicator function of the box constraints. The reported value is the KKT proximal residual $`r_{\mathrm{prox}}(x, 1, \widehat\lambda)`$, with objective weight $1$ and the KKT-scaled multipliers.
 
 ## 4. Which FJ vector is returned
 

@@ -591,7 +591,7 @@ function residual_components(
     # R2 = complementarity only, for every residual built on this routine.
     # An earlier version added the equality-feasibility term ||cE|| here for the
     # Fritz-John residual. It was dropped so that r matches the paper's
-    # fixed-point residual: primal feasibility is owned by the separate eps_feas
+    # proximal residual r_prox: primal feasibility is owned by the separate eps_feas
     # tolerance and is tested alongside r rather than folded into it.
     comp_term = isempty(λI) ? zero(eltype(x)) : sum(abs.(λI .* cI_vals))
     R2 = comp_term

@@ -112,9 +112,9 @@ the problem as given.)
 ## Stopping criteria
 
 The solver reports two stationarity residuals, `r_fj` and `kkt_residual`.
-Both are the paper's fixed-point residual
+Both are the paper's proximal residual
 
-$$r_{\mathrm{fp}}(x, \lambda_0, \lambda) = \max\lbrace \Vert x - \mathrm{prox}_{\lambda_0\psi_0 + \delta_X}(x - g(x, \lambda_0, \lambda))\Vert_2, \quad \sum_{i \in \mathcal I} \lambda_i \lvert c_i(x)\rvert \rbrace,$$
+$$r_{\mathrm{prox}}(x, \lambda_0, \lambda) = \max\lbrace \Vert x - \mathrm{prox}_{\lambda_0\psi_0 + \delta_X}(x - g(x, \lambda_0, \lambda))\Vert_2, \quad \sum_{i \in \mathcal I} \lambda_i \lvert c_i(x)\rvert \rbrace,$$
 
 where $\lambda = (\lambda_{\mathcal I}, \lambda_{\mathcal E})$ collects the
 inequality and equality multipliers,
@@ -123,8 +123,9 @@ with the sum over all constraints, and $\delta_X$ is the indicator function
 of the box constraints. The two residuals differ in the multipliers they
 are evaluated at:
 
-* `r_fj` — the Fritz–John residual.
-* `kkt_residual` — the KKT residual: objective weight $1$ and the
+* `r_fj` — the Fritz John proximal residual
+  $r_{\mathrm{prox}}(x, \overline\lambda_0, \overline\lambda)$ at the normalized multipliers.
+* `kkt_residual` — the KKT proximal residual $r_{\mathrm{prox}}(x, 1, \widehat\lambda)$: objective weight $1$ and the
   KKT-scaled multipliers $\widehat\lambda_{\mathcal I} = \lambda_{\mathcal I}/\lambda_0$,
   $\widehat\lambda_{\mathcal E} = \lambda_{\mathcal E}/\lambda_0$.
 

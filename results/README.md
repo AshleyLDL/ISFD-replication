@@ -3,7 +3,10 @@
 The method was called ISMFD while these results were produced and is now called ISFD.
 The raw result files keep the old label in their method and solver columns (for example
 `qcqp/cells_paper/*.csv` and `waternet/summary.csv`). The aggregation scripts and
-`test/check_derived_outputs.py` read both names as ISFD.
+`test/check_derived_outputs.py` read both names as ISFD. In the same way,
+`waternet/certify.log` and `waternet/reduction_comparison.csv` name the
+residual `r_fp`. The paper calls it r_prox, and `scripts/waternet/certify.jl`
+and `scripts/waternet/reduction_comparison.jl` now write `r_prox`.
 
 Every file here was produced by the scripts in `scripts/` running against the
 single `src/` tree of this repository on a Linux cluster (Julia 1.12.5, a
@@ -102,7 +105,7 @@ labels, the analytic cross-check): `results/waternet/README.md`.
 * `certify.log` — `scripts/waternet/certify.jl`: every cell of the paper's
   water-network table (status, iterations, multiplier norms, |h1-h1*|,
   the constraint violation ||c+(w)||_2, stationarity, complementarity,
-  the shared fixed-point residual) at the
+  the shared KKT proximal residual) at the
   returned points. The IPOPT dual-norm cell is the equality-multiplier norm
   `||mult_g||_inf`. The max including bound multipliers is logged as a
   diagnostic.

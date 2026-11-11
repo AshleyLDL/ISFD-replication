@@ -1,7 +1,7 @@
 # Regenerate every cell of the paper's drinking-water table from a
 # fresh ISFD run (paper config, see recorders.jl): iterations, max dual,
-# |h1 - h1*|, the shared fixed-point residual r_fp(w, 1, lambda_hat_E) of
-# eq. (10), plus ISFD diagnostics (recovered bound multipliers,
+# |h1 - h1*|, the shared KKT proximal residual r_prox(w, 1, lambda_hat_E),
+# plus ISFD diagnostics (recovered bound multipliers,
 # analytic optimality-system residuals, complementarity, strict
 # complementarity). Also regenerates the two IPOPT rows of the table
 # (default and bound_relax_factor=0) from single uncapped solves, so every
@@ -36,13 +36,13 @@ end
 # s in {+1,-1} chosen to favor IPOPT. Variable/constraint order of the raw
 # inner problem matches waternet_jump().
 
-"Shared residual for the table: r_fp(x, 1, y) of eq. (10),
+"Shared residual for the table: r_prox(x, 1, y),
 evaluated with the SOLVER'S OWN residual machinery (prox-based stationarity,
 so the nonnegativity bounds are handled by the projection --- no bound
 multipliers are reconstructed). y = equality multipliers as returned
 (ISFD: KKT-rescaled; IPOPT: its mult_g), better of the two sign
 conventions."
-function shared_rfp(v, y)
+function shared_rprox(v, y)
     nlp = waternet_nlp()
     sol = ISFDSolver(nlp; verbose = false, print_iter_details = false,
         max_iter = 1, eps_stat = 1e-4, eps_feas = 1e-5, termination = :kkt,
@@ -82,7 +82,7 @@ function ipopt_cells(; perturb::Bool)
             ynormB = ynormB,
             h1err  = abs(v[4] - H1STAR),
             feas   = norm(cons(waternet_nlp(), v), 2),   # ||c+(w)||_2; all six constraints are equalities
-            rfp    = shared_rfp(v, y))
+            rprox  = shared_rprox(v, y))
 end
 
 function main()
@@ -140,7 +140,7 @@ function main()
             @printf(o, "||c+(w)||_2              = %.3e\n", norm(cons(waternet_nlp(), v), 2))
             @printf(o, "sign convention s        = %+d\n", Int(best.s))
             @printf(o, "stationarity ||.||_inf   = %.3e   (grad f + s J'y - z, z = positive part)\n", best.stat)
-            @printf(o, "r_fp(w,1,lambda_hat_E)   = %.3e   (eq. 10, shared residual)\n", shared_rfp(v, best.s .* y))
+            @printf(o, "r_prox(w,1,lambda_hat_E) = %.3e   (shared residual)\n", shared_rprox(v, best.s .* y))
             @printf(o, "eq-system max residual   = %.3e   (y4+y5-1, y1+y2+a*y4, y1+y3+a*y5)\n", best.eqres)
             @printf(o, "complementarity max|v.z| = %.3e\n", comp)
             @printf(o, "strict comp min(v+z)     = %.6f\n", strict)
@@ -162,7 +162,7 @@ function main()
                 @printf(o, "||y||_inf (incl. bounds) = %.3e\n", c.ynormB)
                 @printf(o, "|h1 - h1*|               = %.3e\n", c.h1err)
                 @printf(o, "||c+(w)||_2              = %.3e\n", c.feas)
-                @printf(o, "r_fp(w,1,lambda_hat_E)   = %.3e   (eq. 10, shared residual)\n", c.rfp)
+                @printf(o, "r_prox(w,1,lambda_hat_E) = %.3e   (shared residual)\n", c.rprox)
             end
         end
     end

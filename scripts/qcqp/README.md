@@ -3,7 +3,7 @@
 | script | role |
 |---|---|
 | `run_qcqp.jl` | solve one instance: ISFD and LCPG on the same `.mat` instance → one two-row cell CSV |
-| `qcqp_lib.jl` | the shared library, loaded by the other Julia scripts and not run directly: the shared fixed-point residual (`shared_residual`), the problem model ISFD solves (`QCQPModel`), LCPG (`lcpg_clarabel`), the warm-up, and `run_cell`, which runs both methods on one instance |
+| `qcqp_lib.jl` | the shared library, loaded by the other Julia scripts and not run directly: the shared KKT proximal residual (`shared_residual`), the problem model ISFD solves (`QCQPModel`), LCPG (`lcpg_clarabel`), the warm-up, and `run_cell`, which runs both methods on one instance |
 | `dump_paper_exact_instances.py` | generate the instances (see `data/README.md`) |
 | `make_tables.py` | `results/qcqp/cells_paper/` → `results/qcqp/tables.tex` |
 | `custom_stopping_example.jl` | run one instance with the paper's stopping rule and with a rule of your choice (see "Trying another stopping rule") |
@@ -16,7 +16,7 @@ LCPG is `lcpg_clarabel` in `qcqp_lib.jl`, a Julia translation of the Python
 reference implementation of [Boob2025], obtained on request. Both returned
 points are graded with the same `shared_residual`.
 
-**Stopping**: both methods stop when the shared fixed-point KKT residual is
+**Stopping**: both methods stop when the shared KKT proximal residual is
 at most 1e-4 and the constraint violation at most 1e-5, as in the other two
 experiments. LCPG also exits when its relative step is at most 1e-9. Each
 method runs at most 1000 iterations (the optional MAXIT argument), and both
@@ -68,7 +68,7 @@ python3 scripts/qcqp/make_tables.py > results/qcqp/tables.tex
 ## Trying another stopping rule
 
 The table uses the stopping rule of the paper: a method stops once
-r_fp(x, 1, λ̂) ≤ 1e-4 and ‖c⁺(x)‖₂ ≤ 1e-5. To try a different rule, pass a
+r_prox(x, 1, λ̂) ≤ 1e-4 and ‖c⁺(x)‖₂ ≤ 1e-5. To try a different rule, pass a
 function to `run_cell` as `stop_callback`. The function replaces the paper's
 rule for both methods and the run stops when it returns `true`. Without it,
 both methods use their own rule (the `native_stop` field below), exactly as
@@ -82,7 +82,7 @@ After every iteration, both methods call the function with the same NamedTuple:
 | `iter` | iteration count |
 | `x` | current point |
 | `lambda` | inequality multipliers (for ISFD, bar λ_I / bar λ_0) |
-| `kkt`, `R1`, `comp` | `shared_residual` at (`x`, `lambda`): the residual r_fp and its stationarity and complementarity parts |
+| `kkt`, `R1`, `comp` | `shared_residual` at (`x`, `lambda`): the residual r_prox and its stationarity and complementarity parts |
 | `feas` | ‖c⁺(x)‖₂ |
 | `obj` | objective value, without the constant |
 | `native_stop` | whether the method's own stopping rule would stop at this iteration: for ISFD the paper's rule, for LCPG the same residual and feasibility test plus its stagnation exit |

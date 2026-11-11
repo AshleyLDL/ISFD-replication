@@ -58,8 +58,8 @@ for the two reported rows:
 
 | row | start unset (0, lifted) | start set to 10⁻² |
 |---|---|---|
-| `bound_relax_factor = 0` | 6 it, ‖y‖∞ = 2.981552e14, r_fp = 2.19e8 | identical in every digit |
-| default | 19 it, ‖y‖∞ = 4.958029e11, r_fp = 0.287 | identical in every digit |
+| `bound_relax_factor = 0` | 6 it, ‖y‖∞ = 2.981552e14, r_prox = 2.19e8 | identical in every digit |
+| default | 19 it, ‖y‖∞ = 4.958029e11, r_prox = 0.287 | identical in every digit |
 
 At the earlier tolerance of 1e-6 (job 13679282) the default row differed
 in the seventh significant figure of ‖y‖∞, from the `bound_relax_factor`

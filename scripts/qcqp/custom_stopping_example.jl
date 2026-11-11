@@ -31,7 +31,7 @@ b = [vec(vars["b"][i+1, :]) for i in 0:m]
 c = vec(vars["c"])
 
 @printf("%s, n = %d, seed %d\n", setting, n, seed)
-@printf("%-13s %-6s %6s %12s %10s %10s %8s  %s\n", "rule", "method", "iters", "obj", "r_fp", "||c+||", "time", "stop")
+@printf("%-13s %-6s %6s %12s %10s %10s %8s  %s\n", "rule", "method", "iters", "obj", "r_prox", "||c+||", "time", "stop")
 for (name, rule) in (("paper", nothing), ("my_rule", my_rule))
     res = run_cell(Q, b, c, 1.0; stop_callback = rule)
     for (meth, r, stop) in (("ISFD", res.isfd, res.isfd.status), ("LCPG", res.lcpg, res.lcpg.stop))

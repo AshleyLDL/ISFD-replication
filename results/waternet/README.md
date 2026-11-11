@@ -3,16 +3,16 @@
 ## `certify.log` — the paper's table
 
 Every cell of the paper's water-network table, from single uncapped solves:
-ISFD (3 iterations, stopping criterion met, fixed-point residual
+ISFD (3 iterations, stopping criterion met, KKT proximal residual
 1.6e-7) and two Ipopt runs, each row including the original-problem
 constraint violation ||c+(w)||_2 at the returned point. Both solvers use
 ε_stat = 10⁻⁴ and ε_feas = 10⁻⁵ (Ipopt: `tol = 1e-4`, `constr_viol_tol = 1e-5`).
 
 **The two Ipopt statuses need reading.** With `bound_relax_factor = 0`
 Ipopt aborts with `Feasible_Point_Found` after 6 iterations, at a point
-where the shared fixed-point residual is 2.2e+8. With default options it
+where the shared KKT proximal residual is 2.2e+8. With default options it
 reports `Solve_Succeeded` after 19 iterations, at a point whose equality
-multipliers have norm 5.0e11 and whose shared fixed-point residual is
+multipliers have norm 5.0e11 and whose shared KKT proximal residual is
 0.29. That status is correct on Ipopt's own terms: its termination test
 divides the dual infeasibility by a factor that grows with the multiplier
 norm (Wächter and Biegler 2006, Section 2.1, the scaling s_d), so a
@@ -82,9 +82,11 @@ and `reduction_comparison.jl`.
 The reported table uses the ProxLin reduction. This file runs the same
 configuration with all three routines, at the reported feasibility
 tolerance ε_feas = 1e-5 and at the tighter 1e-6, with ε_stat = 1e-4
-throughout, produced by `scripts/waternet/reduction_comparison.jl`.
+throughout, produced by `scripts/waternet/reduction_comparison.jl`. The shipped
+`certify.log` and `reduction_comparison.csv` label the residual `r_fp` (see
+`results/README.md`).
 
-| reduction | ε_feas | status | iters | ‖λ̂_E‖∞ | ‖c⁺(w)‖₂ | r_fp |
+| reduction | ε_feas | status | iters | ‖λ̂_E‖∞ | ‖c⁺(w)‖₂ | r_prox |
 |---|---|---|---|---|---|---|
 | ProxLin | 1e-5 | stopping criterion met | 3 | 5.9e-1 | 1.8e-10 | 1.6e-7 |
 | PG | 1e-5 | stopping criterion met | 47 | 6.2e-1 | 9.2e-6 | 3.8e-6 |
